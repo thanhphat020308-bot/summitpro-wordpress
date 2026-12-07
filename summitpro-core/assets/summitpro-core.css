@@ -1,0 +1,399 @@
+/* ==============================================================
+   SUMMITPRO CORE TOOLKIT - CSS CHO CÁC CHỨC NĂNG PLUGIN
+   ============================================================== */
+
+/* 1. Khối chứng nhận an toàn UIAA & CE trên trang chi tiết sản phẩm */
+.summit-product-safety-badge {
+  background: #ecfdf5;
+  border: 1px solid #6ee7b7;
+  padding: 14px 18px;
+  border-radius: 8px;
+  margin: 18px 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.summit-safety-icon {
+  font-size: 26px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.summit-safety-content strong {
+  color: #065f46;
+  font-size: 13.5px;
+  display: block;
+  text-transform: uppercase;
+}
+.summit-safety-content span {
+  display: block;
+  font-size: 13px;
+  color: #047857;
+  margin-top: 4px;
+  line-height: 1.5;
+}
+
+/* 2. Nút liên hệ nổi Zalo / Facebook / Hotline */
+.summit-floating-contact {
+  position: fixed;
+  right: 18px;
+  bottom: 20px;
+  z-index: 9990;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.summit-float-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  color: #ffffff !important;
+  text-decoration: none !important;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.summit-float-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.26);
+  color: #ffffff !important;
+}
+.summit-float-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+  font-size: 11px;
+  font-weight: 800;
+}
+.summit-float-zalo {
+  background: #0068ff;
+}
+.summit-float-fb {
+  background: #1877f2;
+}
+.summit-float-call {
+  background: #ff5722;
+}
+
+/* 3. Form liên hệ SummitPro ([summitpro_contact_form]) */
+.summit-contact-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 28px;
+  margin: 32px 0;
+  box-shadow: 0 8px 24px rgba(15, 56, 38, 0.06);
+}
+.summit-contact-header {
+  margin-bottom: 20px;
+}
+.summit-contact-badge {
+  display: inline-block;
+  color: #ff5722;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.summit-contact-header h3 {
+  margin: 0 0 8px 0;
+  font-size: 22px;
+  color: #0f3826;
+  font-weight: 800;
+}
+.summit-contact-header p {
+  margin: 0;
+  font-size: 14px;
+  color: #475569;
+}
+.summit-contact-alert {
+  padding: 12px 16px;
+  border-radius: 8px;
+  margin-bottom: 18px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.summit-contact-alert--success {
+  background: #ecfdf5;
+  border: 1px solid #6ee7b7;
+  color: #065f46;
+}
+.summit-contact-alert--error {
+  background: #fef2f2;
+  border: 1px solid #fca5a5;
+  color: #991b1b;
+}
+.summit-hp-field {
+  position: absolute;
+  left: -9999px;
+  opacity: 0;
+  pointer-events: none;
+}
+.summit-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.summit-form-group {
+  margin-bottom: 16px;
+}
+.summit-form-group label {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #1e293b;
+  margin-bottom: 6px;
+}
+.summit-req {
+  color: #dc2626;
+}
+.summit-form-group input,
+.summit-form-group select,
+.summit-form-group textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 13px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #f8fafc;
+  font-size: 14px;
+  color: #0f172a;
+}
+.summit-form-group input:focus,
+.summit-form-group select:focus,
+.summit-form-group textarea:focus {
+  outline: none;
+  border-color: #ff5722;
+  background: #ffffff;
+}
+.summit-contact-submit {
+  background: #0f3826 !important;
+  color: #ffffff !important;
+  border: none !important;
+  padding: 12px 24px !important;
+  border-radius: 8px !important;
+  font-size: 14.5px !important;
+  font-weight: 700 !important;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+.summit-contact-submit:hover {
+  background: #ff5722 !important;
+}
+
+@media (max-width: 768px) {
+  .summit-form-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .summit-contact-card {
+    padding: 20px 16px;
+  }
+  .summit-floating-contact {
+    right: 10px;
+    bottom: 12px;
+    flex-direction: row;
+    gap: 8px;
+  }
+  .summit-float-btn {
+    padding: 8px 11px;
+    font-size: 12px;
+  }
+  .summit-float-label {
+    display: none;
+  }
+  .summit-float-badge {
+    min-width: 30px;
+    height: 30px;
+    font-size: 12px;
+  }
+}
+
+
+/* 4. Widget Trợ lý AI Tư vấn Thiết bị Leo Núi (Góc dưới bên trái) */
+.summit-ai-widget {
+  position: fixed;
+  left: 18px;
+  bottom: 20px;
+  z-index: 9991;
+  font-family: inherit;
+}
+.summit-ai-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #0f3826 !important;
+  color: #ffffff !important;
+  border: 2px solid #ff9800 !important;
+  border-radius: 999px !important;
+  padding: 10px 16px !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(11, 41, 28, 0.28);
+}
+.summit-ai-toggle:hover {
+  background: #ff5722 !important;
+  border-color: #ffffff !important;
+}
+.summit-ai-panel {
+  position: absolute;
+  left: 0;
+  bottom: 54px;
+  width: 340px;
+  max-width: calc(100vw - 24px);
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 14px;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.22);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.summit-ai-panel[hidden] {
+  display: none !important;
+}
+.summit-ai-head {
+  background: #0b291c;
+  color: #ffffff;
+  padding: 12px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.summit-ai-head strong {
+  display: block;
+  font-size: 14px;
+  color: #ffffff;
+}
+.summit-ai-head span {
+  display: block;
+  font-size: 11px;
+  color: #cbd5e1;
+}
+.summit-ai-close {
+  background: transparent !important;
+  color: #ffffff !important;
+  border: none !important;
+  font-size: 16px !important;
+  padding: 4px 8px !important;
+  cursor: pointer;
+}
+.summit-ai-messages {
+  padding: 12px;
+  max-height: 260px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: #f8fafc;
+}
+.summit-ai-msg {
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.45;
+  max-width: 92%;
+}
+.summit-ai-msg--bot {
+  background: #ffffff;
+  color: #1e293b;
+  border: 1px solid #e2e8f0;
+  align-self: flex-start;
+}
+.summit-ai-msg--user {
+  background: #0f3826;
+  color: #ffffff;
+  align-self: flex-end;
+}
+.summit-ai-products {
+  list-style: none;
+  margin: 8px 0 0 0;
+  padding: 8px 0 0 0;
+  border-top: 1px dashed #cbd5e1;
+}
+.summit-ai-products li {
+  margin-bottom: 5px;
+}
+.summit-ai-products a {
+  color: #0f3826 !important;
+  font-weight: 700;
+  font-size: 12px;
+  text-decoration: underline;
+}
+.summit-ai-products a:hover {
+  color: #ff5722 !important;
+}
+.summit-ai-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 10px;
+  background: #ffffff;
+  border-top: 1px solid #edf2f7;
+}
+.summit-ai-chip {
+  background: #ecfdf5 !important;
+  color: #065f46 !important;
+  border: 1px solid #a7f3d0 !important;
+  border-radius: 999px !important;
+  padding: 4px 10px !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  cursor: pointer;
+}
+.summit-ai-chip:hover {
+  background: #ff5722 !important;
+  border-color: #ff5722 !important;
+  color: #ffffff !important;
+}
+.summit-ai-form {
+  display: flex;
+  gap: 6px;
+  padding: 8px 10px;
+  border-top: 1px solid #e2e8f0;
+  background: #ffffff;
+}
+.summit-ai-form input {
+  flex: 1;
+  padding: 8px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.summit-ai-form button {
+  background: #ff5722 !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 8px !important;
+  padding: 8px 14px !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  cursor: pointer;
+}
+.summit-ai-note {
+  font-size: 10.5px;
+  color: #64748b;
+  padding: 5px 10px 8px 10px;
+  background: #ffffff;
+  line-height: 1.35;
+}
+@media (max-width: 768px) {
+  .summit-ai-widget {
+    left: 10px;
+    bottom: 12px;
+  }
+  .summit-ai-toggle {
+    padding: 8px 12px !important;
+    font-size: 12px !important;
+  }
+}

@@ -1,0 +1,46 @@
+services:
+  db:
+    image: mariadb:11.4
+    container_name: wp_db
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: ${MARIADB_DATABASE:-wordpress}
+      MARIADB_USER: ${MARIADB_USER:-wp_user}
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD:?Vui long khai bao MARIADB_PASSWORD trong file .env}
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:?Vui long khai bao MARIADB_ROOT_PASSWORD trong file .env}
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - wp_net
+
+  wordpress:
+    image: wordpress:6.7-php8.3-apache
+    container_name: wp_app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${WORDPRESS_PORT:-8080}:80"
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_NAME: ${MARIADB_DATABASE:-wordpress}
+      WORDPRESS_DB_USER: ${MARIADB_USER:-wp_user}
+      WORDPRESS_DB_PASSWORD: ${MARIADB_PASSWORD:?Vui long khai bao MARIADB_PASSWORD trong file .env}
+    volumes:
+      - wp_data:/var/www/html
+    networks:
+      - wp_net
+
+volumes:
+  db_data:
+  wp_data:
+
+networks:
+  wp_net:
+    driver: bridge

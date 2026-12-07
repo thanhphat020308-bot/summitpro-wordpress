@@ -1,0 +1,11 @@
+﻿wp-config.php
+wp-config-*.php
+*.sql
+*.sql.gz
+*.zip
+*.log
+backups/
+node_modules/
+vendor/
+.DS_Store
+Thumbs.db

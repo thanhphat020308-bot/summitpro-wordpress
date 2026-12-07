@@ -1,0 +1,18 @@
+# robots.txt cho website SummitPro (https://thanhphat020308.id.vn)
+# Vai trò: Chỉ dẫn bot tìm kiếm (Googlebot, Bingbot...) không thu thập khu vực
+# quản trị và các trang giỏ hàng/thanh toán động, đồng thời trỏ tới Sitemap.
+
+User-agent: *
+Disallow: /wp-admin/
+Allow: /wp-admin/admin-ajax.php
+
+# Không lập chỉ mục các trang chức năng cá nhân / bộ lọc động tránh trùng lặp nội dung
+Disallow: /gio-hang/
+Disallow: /thanh-toan/
+Disallow: /my-account/
+Disallow: /?s=
+Disallow: /search/
+Disallow: /*?add-to-cart=*
+
+# Khai báo Sitemap (Nếu dùng Yoast SEO / Rank Math hãy đổi thành /sitemap_index.xml)
+Sitemap: https://thanhphat020308.id.vn/wp-sitemap.xml

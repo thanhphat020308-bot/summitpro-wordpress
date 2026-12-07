@@ -1,0 +1,388 @@
+<?php
+/**
+ * Storefront Mountain Pro (Child Theme) - Functions and definitions.
+ *
+ * Vai trò kiến trúc (dùng giải thích khi vấn đáp):
+ * - Child Theme chỉ chứa các thành phần thuộc về GIAO DIỆN (CSS, bố cục Topbar/Footer,
+ *   template trang chủ, Việt hóa chuỗi hiển thị).
+ * - Các chức năng nghiệp vụ độc lập với giao diện (nút Zalo/Facebook, Form liên hệ,
+ *   mã Google Analytics / Search Console, khung chứng nhận an toàn sản phẩm) được tách
+ *   sang plugin riêng "summitpro-core" để không bị mất khi đổi theme.
+ *
+ * @package Storefront_Mountain_Pro
+ */
+
+// Chặn truy cập trực tiếp vào file PHP ngoài WordPress.
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * 1. Hàm lấy URL trang Cửa hàng an toàn (không gây lỗi Fatal nếu tắt WooCommerce).
+ *
+ * @return string
+ */
+function summit_get_shop_url() {
+	if ( function_exists( 'wc_get_page_permalink' ) ) {
+		$shop_url = wc_get_page_permalink( 'shop' );
+		if ( ! empty( $shop_url ) ) {
+			return $shop_url;
+		}
+	}
+	return home_url( '/cua-hang/' );
+}
+
+/**
+ * 2. Hàm đọc cấu hình dùng chung từ plugin summitpro-core (nếu đang bật).
+ *
+ * @param string $key     Tên trường cấu hình.
+ * @param string $default Giá trị mặc định nếu chưa cấu hình.
+ * @return string
+ */
+function summit_get_setting( $key, $default = '' ) {
+	$options = get_option( 'summitpro_core_settings', array() );
+	if ( is_array( $options ) && ! empty( $options[ $key ] ) ) {
+		return (string) $options[ $key ];
+	}
+	return $default;
+}
+
+/**
+ * 3. Nạp CSS của theme cha (Storefront) và Child Theme (Storefront Mountain Pro).
+ *    Sử dụng filemtime() để trình duyệt tự làm mới CSS ngay khi chỉnh sửa file.
+ */
+function summit_mountain_enqueue_styles() {
+	$child_css_path = get_stylesheet_directory() . '/style.css';
+	$child_version  = file_exists( $child_css_path ) ? (string) filemtime( $child_css_path ) : wp_get_theme()->get( 'Version' );
+
+	wp_enqueue_style(
+		'storefront-parent-style',
+		get_template_directory_uri() . '/style.css',
+		array(),
+		wp_get_theme( 'storefront' )->get( 'Version' )
+	);
+
+	wp_enqueue_style(
+		'storefront-mountain-style',
+		get_stylesheet_uri(),
+		array( 'storefront-parent-style' ),
+		$child_version
+	);
+}
+add_action( 'wp_enqueue_scripts', 'summit_mountain_enqueue_styles', 20 );
+
+/**
+ * 4. Thanh thông báo đầu trang (Topbar) - tự ẩn trên màn hình nhỏ <= 900px.
+ */
+function summit_add_topbar() {
+	$hotline      = summit_get_setting( 'hotline', '1900 6868' );
+	$hotline_href = preg_replace( '/[^0-9+]/', '', $hotline );
+	?>
+	<div class="summit-topbar">
+		<div class="summit-container">
+			<div class="summit-topbar-left">
+				<span>🏔️ <strong>SummitPro</strong> - Trang Bị Leo Núi Chính Hãng</span>
+				<span class="summit-badge-promo">UIAA &amp; CE</span>
+				<span>🚚 Miễn phí vận chuyển từ 1.000.000₫</span>
+			</div>
+			<div class="summit-topbar-right">
+				<span>
+					<span class="summit-topbar-phone-icon">📞</span>
+					Hotline:
+					<a href="tel:<?php echo esc_attr( $hotline_href ); ?>">
+						<strong><?php echo esc_html( $hotline ); ?></strong>
+					</a>
+				</span>
+				<span>📍 Showroom: Hà Nội • TP.HCM • Sa Pa</span>
+			</div>
+		</div>
+	</div>
+	<?php
+}
+add_action( 'storefront_before_header', 'summit_add_topbar', 5 );
+
+/**
+ * 5. Việt hóa nhãn nút và một số chuỗi hiển thị WooCommerce / Storefront.
+ *    Chỉ chạy ở giao diện người dùng (! is_admin()) và đúng text-domain để tối ưu hiệu năng.
+ */
+function summit_loop_add_to_cart_text() {
+	return 'Thêm vào giỏ ➔';
+}
+add_filter( 'woocommerce_product_add_to_cart_text', 'summit_loop_add_to_cart_text' );
+
+function summit_single_add_to_cart_text( $text, $product = null ) {
+	if ( $product && method_exists( $product, 'is_type' ) && $product->is_type( 'grouped' ) ) {
+		return 'Thêm Combo đã chọn vào giỏ ➔';
+	}
+	return 'Thêm vào giỏ hàng ➔';
+}
+add_filter( 'woocommerce_product_single_add_to_cart_text', 'summit_single_add_to_cart_text', 10, 2 );
+
+/**
+ * 5b. Tự động đặt số lượng mặc định = 1 cho từng sản phẩm trong trang Combo (Grouped Product)
+ *     để khách hàng có thể bấm mua trọn bộ ngay bằng 1 cú nhấp (hoặc chỉnh về 0 với món không cần).
+ */
+function summit_grouped_combo_default_qty( $args, $product ) {
+	if ( is_product() ) {
+		$main_product = wc_get_product( get_queried_object_id() );
+		if ( $main_product && $main_product->is_type( 'grouped' ) ) {
+			$args['input_value'] = 1;
+		}
+	}
+	return $args;
+}
+add_filter( 'woocommerce_quantity_input_args', 'summit_grouped_combo_default_qty', 20, 2 );
+
+function summit_translate_frontend_strings( $translated_text, $text, $domain ) {
+	if ( is_admin() ) {
+		return $translated_text;
+	}
+
+	if ( ! in_array( $domain, array( 'woocommerce', 'storefront' ), true ) ) {
+		return $translated_text;
+	}
+
+	$translations = array(
+		'Add to cart'                 => 'Thêm vào giỏ',
+		'Sale!'                       => 'Giảm giá!',
+		'Search products&hellip;'     => 'Tìm dụng cụ leo núi...',
+		'Search products…'            => 'Tìm dụng cụ leo núi...',
+		'Search products...'          => 'Tìm dụng cụ leo núi...',
+		'Cart'                        => 'Giỏ hàng',
+		'Checkout'                    => 'Thanh toán',
+		'Description'                 => 'Mô tả chi tiết',
+		'Additional information'      => 'Thông số kỹ thuật',
+		'Reviews (%d)'                => 'Đánh giá (%d)',
+		'Related products'            => 'Sản phẩm liên quan',
+		'%d item'                     => '%d sản phẩm',
+		'%d items'                    => '%d sản phẩm',
+		'Showing all %d results'      => 'Hiển thị tất cả %d sản phẩm',
+		'Showing the single result'   => 'Hiển thị 1 sản phẩm',
+		'Showing %1$d&ndash;%2$d of %3$d results' => 'Hiển thị %1$d–%2$d trên %3$d sản phẩm',
+	);
+
+	if ( isset( $translations[ $text ] ) ) {
+		return $translations[ $text ];
+	}
+
+	return $translated_text;
+}
+add_filter( 'gettext', 'summit_translate_frontend_strings', 20, 3 );
+
+/**
+ * 5c. Việt hóa danh sách lựa chọn sắp xếp sản phẩm (Catalog Orderby).
+ */
+function summit_translate_catalog_orderby( $options ) {
+	$vi = array(
+		'menu_order' => 'Sắp xếp mặc định',
+		'popularity' => 'Phổ biến nhất',
+		'rating'     => 'Đánh giá cao nhất',
+		'date'       => 'Mới nhất',
+		'price'      => 'Giá: Thấp đến cao',
+		'price-desc' => 'Giá: Cao đến thấp',
+	);
+	foreach ( $vi as $key => $label ) {
+		if ( isset( $options[ $key ] ) ) {
+			$options[ $key ] = $label;
+		}
+	}
+	return $options;
+}
+add_filter( 'woocommerce_catalog_orderby', 'summit_translate_catalog_orderby', 20 );
+
+/**
+ * 5d. Hiển thị toàn màn hình (Full-Width, ẩn sidebar blog thừa) cho các trang bán hàng WooCommerce.
+ */
+function summit_fullwidth_woocommerce_pages() {
+	if ( function_exists( 'is_woocommerce' ) && ( is_woocommerce() || is_cart() || is_checkout() || is_account_page() ) ) {
+		remove_action( 'storefront_sidebar', 'storefront_get_sidebar', 10 );
+	}
+}
+add_action( 'wp', 'summit_fullwidth_woocommerce_pages', 20 );
+
+function summit_fullwidth_body_class( $classes ) {
+	if ( function_exists( 'is_woocommerce' ) && ( is_woocommerce() || is_cart() || is_checkout() || is_account_page() ) ) {
+		$classes[] = 'storefront-full-width-content';
+	}
+	return $classes;
+}
+add_filter( 'body_class', 'summit_fullwidth_body_class', 20 );
+
+/**
+ * 5e. Thanh lọc Danh mục con dạng nút gọn (Filter Pills) phía trên lưới sản phẩm.
+ *     Thay thế ô danh mục con dạng card lớn giúp không bị lặp ảnh với sản phẩm.
+ */
+function summit_render_subcategory_filter_pills() {
+	if ( ! is_product_category() ) {
+		return;
+	}
+
+	$current_term = get_queried_object();
+	if ( ! $current_term || empty( $current_term->term_id ) ) {
+		return;
+	}
+
+	// Nếu đang ở danh mục con, lấy danh mục cha để hiển thị đầy đủ các nhóm anh em.
+	$parent_id = (int) $current_term->parent > 0 ? (int) $current_term->parent : (int) $current_term->term_id;
+	$parent    = get_term( $parent_id, 'product_cat' );
+	if ( ! $parent || is_wp_error( $parent ) ) {
+		return;
+	}
+
+	$subcats = get_terms(
+		array(
+			'taxonomy'   => 'product_cat',
+			'parent'     => $parent_id,
+			'hide_empty' => true,
+		)
+	);
+
+	if ( empty( $subcats ) || is_wp_error( $subcats ) ) {
+		return;
+	}
+
+	$parent_link = get_term_link( $parent );
+	$is_all      = ( (int) $current_term->term_id === $parent_id );
+	?>
+	<div class="summit-subcat-filter-bar" aria-label="Lọc theo nhóm sản phẩm con">
+		<span class="summit-filter-label">Nhóm thiết bị:</span>
+		<?php if ( ! is_wp_error( $parent_link ) ) : ?>
+			<a href="<?php echo esc_url( $parent_link ); ?>" class="summit-filter-pill <?php echo $is_all ? 'is-active' : ''; ?>">
+				Tất cả <?php echo esc_html( $parent->name ); ?> (<?php echo esc_html( $parent->count ); ?>)
+			</a>
+		<?php endif; ?>
+		<?php foreach ( $subcats as $sub ) : ?>
+			<?php
+			$sub_link  = get_term_link( $sub );
+			$is_active = ( (int) $current_term->term_id === (int) $sub->term_id );
+			if ( is_wp_error( $sub_link ) ) {
+				continue;
+			}
+			?>
+			<a href="<?php echo esc_url( $sub_link ); ?>" class="summit-filter-pill <?php echo $is_active ? 'is-active' : ''; ?>">
+				<?php echo esc_html( $sub->name ); ?> (<?php echo esc_html( $sub->count ); ?>)
+			</a>
+		<?php endforeach; ?>
+	</div>
+	<?php
+}
+add_action( 'woocommerce_before_shop_loop', 'summit_render_subcategory_filter_pills', 15 );
+
+/**
+ * 6. Khối Footer 4 cột độ tương phản cao dành riêng cho SummitPro.
+ *    Gắn vào hook 'storefront_before_footer' của theme cha Storefront.
+ */
+function summit_custom_footer() {
+	$rescue_phone = summit_get_setting( 'rescue_phone', '0988.112.999 (24/7)' );
+	$contact_mail = summit_get_setting( 'contact_email', 'support@thanhphat020308.id.vn' );
+	?>
+	<div class="summit-footer-wrapper">
+		<div class="summit-footer-grid">
+			<div class="summit-footer-col">
+				<h3>VỀ SUMMITPRO</h3>
+				<p><strong>SummitPro</strong> là mô hình cửa hàng đồ án cung cấp trang thiết bị leo núi, trekking, thám hiểm hang động và cứu hộ với tiêu chuẩn tham chiếu UIAA &amp; CE EN. Bảo hành chính hãng 24 tháng.</p>
+				<div class="summit-emergency-box">
+					<strong>HỖ TRỢ KỸ THUẬT &amp; CỨU HỘ (MẪU):</strong>
+					<span><?php echo esc_html( $rescue_phone ); ?></span>
+				</div>
+			</div>
+
+			<div class="summit-footer-col">
+				<h3>HỆ THỐNG SHOWROOM (MẪU)</h3>
+				<ul>
+					<li>📍 <strong>Hà Nội:</strong> Tầng 2, 88 Hoàng Hoa Thám, Ba Đình</li>
+					<li>📍 <strong>TP. Hồ Chí Minh:</strong> 254 Nguyễn Trãi, Quận 1</li>
+					<li>📍 <strong>Đà Nẵng:</strong> 45 Nguyễn Văn Linh, Hải Châu</li>
+					<li>📍 <strong>Sa Pa:</strong> 12 Cầu Mây, Sa Pa (Fansipan Base)</li>
+					<li>✉️ <strong>Email:</strong> <a href="mailto:<?php echo esc_attr( $contact_mail ); ?>"><?php echo esc_html( $contact_mail ); ?></a></li>
+				</ul>
+			</div>
+
+			<div class="summit-footer-col">
+				<h3>HỖ TRỢ KHÁCH HÀNG</h3>
+				<ul>
+					<li><a href="<?php echo esc_url( home_url( '/gioi-thieu/' ) ); ?>">Giới thiệu &amp; chính sách bảo hành 24 tháng</a></li>
+					<li><a href="<?php echo esc_url( home_url( '/lien-he/' ) ); ?>">Liên hệ tư vấn &amp; hệ thống showroom</a></li>
+					<li><a href="<?php echo esc_url( summit_get_shop_url() ); ?>">Danh mục dụng cụ leo núi chính hãng</a></li>
+					<li><a href="<?php echo esc_url( home_url( '/checklist-sinh-ton-leo-nui/' ) ); ?>">Checklist 12 vật dụng sinh tồn khi leo núi</a></li>
+					<li><a href="<?php echo esc_url( home_url( '/phan-biet-day-dong-va-tinh/' ) ); ?>">Kiến thức chọn dây leo núi Động &amp; Tĩnh</a></li>
+				</ul>
+			</div>
+
+			<div class="summit-footer-col">
+				<h3>TIÊU CHUẨN AN TOÀN THAM CHIẾU</h3>
+				<p>Các dòng thiết bị bảo hộ cá nhân (PPE) trong leo núi cần đạt chứng nhận kiểm định quốc tế tương ứng từng loại dụng cụ:</p>
+				<p class="summit-footer-standards">
+					✓ UIAA 101 (Dây động), UIAA 121 (Carabiner)<br>
+					✓ CE EN 892 (Dây động), CE EN 12275 (Móc khóa)<br>
+					✓ Bảo hành chính hãng 24 tháng
+				</p>
+			</div>
+		</div>
+	</div>
+	<?php
+}
+add_action( 'storefront_before_footer', 'summit_custom_footer', 10 );
+
+
+/**
+ * 7. Khối "Bài viết liên quan" cuối mỗi bài blog (Tiêu chí A2: chuyên mục, tìm kiếm, bài liên quan).
+ */
+function summit_render_related_posts() {
+	if ( ! is_singular( 'post' ) ) {
+		return;
+	}
+
+	$current_id = get_the_ID();
+	$cat_ids    = wp_get_post_categories( $current_id );
+
+	$query_args = array(
+		'post_type'           => 'post',
+		'post_status'         => 'publish',
+		'posts_per_page'      => 3,
+		'post__not_in'        => array( $current_id ),
+		'ignore_sticky_posts' => true,
+	);
+	if ( ! empty( $cat_ids ) ) {
+		$query_args['category__in'] = $cat_ids;
+	}
+
+	$related = new WP_Query( $query_args );
+
+	// Nếu chuyên mục hiện tại chỉ có 1 bài, bổ sung thêm các bài mới nhất khác để luôn hiển thị gọn đẹp.
+	if ( ! $related->have_posts() ) {
+		unset( $query_args['category__in'] );
+		$related = new WP_Query( $query_args );
+	}
+
+	if ( ! $related->have_posts() ) {
+		return;
+	}
+
+	$fallback_img = trailingslashit( get_stylesheet_directory_uri() ) . 'assets/images/cat-rope-harness.jpg';
+	?>
+	<section class="summit-related-posts" aria-label="Bài viết liên quan">
+		<h3>Bài viết liên quan</h3>
+		<div class="summit-related-grid">
+			<?php
+			while ( $related->have_posts() ) :
+				$related->the_post();
+				?>
+				<a href="<?php the_permalink(); ?>" class="summit-related-card">
+					<?php if ( has_post_thumbnail() ) : ?>
+						<?php the_post_thumbnail( 'medium', array( 'loading' => 'lazy', 'decoding' => 'async' ) ); ?>
+					<?php else : ?>
+						<img src="<?php echo esc_url( $fallback_img ); ?>" alt="<?php the_title_attribute(); ?>" loading="lazy" decoding="async">
+					<?php endif; ?>
+					<div class="summit-related-body">
+						<span class="summit-related-date">📅 <?php echo esc_html( get_the_date( 'd/m/Y' ) ); ?></span>
+						<div class="summit-related-title"><?php the_title(); ?></div>
+					</div>
+				</a>
+			<?php endwhile; ?>
+			<?php wp_reset_postdata(); ?>
+		</div>
+	</section>
+	<?php
+}
+add_action( 'storefront_single_post_bottom', 'summit_render_related_posts', 15 );
