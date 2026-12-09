@@ -48,9 +48,15 @@ function summit_get_setting( $key, $default = '' ) {
 }
 
 /**
- * 3. Nạp CSS của theme cha (Storefront) và Child Theme (Storefront Mountain Pro).
- *    Sử dụng filemtime() để trình duyệt tự làm mới CSS ngay khi chỉnh sửa file.
+ * 3. Gỡ bộ Google Font mặc định của Storefront ('Source Sans Pro' thiếu bảng mã tiếng Việt)
+ *    và nạp CSS của theme cha + Child Theme với cache-busting bằng filemtime().
  */
+function summit_mountain_dequeue_broken_fonts() {
+	wp_dequeue_style( 'storefront-fonts' );
+	wp_deregister_style( 'storefront-fonts' );
+}
+add_action( 'wp_enqueue_scripts', 'summit_mountain_dequeue_broken_fonts', 100 );
+
 function summit_mountain_enqueue_styles() {
 	$child_css_path = get_stylesheet_directory() . '/style.css';
 	$child_version  = file_exists( $child_css_path ) ? (string) filemtime( $child_css_path ) : wp_get_theme()->get( 'Version' );
@@ -280,15 +286,15 @@ function summit_custom_footer() {
 		<div class="summit-footer-grid">
 			<div class="summit-footer-col">
 				<h3>VỀ SUMMITPRO</h3>
-				<p><strong>SummitPro</strong> là mô hình cửa hàng đồ án cung cấp trang thiết bị leo núi, trekking, thám hiểm hang động và cứu hộ với tiêu chuẩn tham chiếu UIAA &amp; CE EN. Bảo hành chính hãng 24 tháng.</p>
+				<p><strong>SummitPro</strong> là đơn vị cung cấp trang thiết bị leo núi, trekking, thám hiểm hang động và cứu hộ với tiêu chuẩn kiểm định quốc tế UIAA &amp; CE EN. Bảo hành chính hãng 24 tháng.</p>
 				<div class="summit-emergency-box">
-					<strong>HỖ TRỢ KỸ THUẬT &amp; CỨU HỘ (MẪU):</strong>
+					<strong>HỖ TRỢ KỸ THUẬT &amp; CỨU HỘ:</strong>
 					<span><?php echo esc_html( $rescue_phone ); ?></span>
 				</div>
 			</div>
 
 			<div class="summit-footer-col">
-				<h3>HỆ THỐNG SHOWROOM (MẪU)</h3>
+				<h3>HỆ THỐNG SHOWROOM</h3>
 				<ul>
 					<li>📍 <strong>Hà Nội:</strong> Tầng 2, 88 Hoàng Hoa Thám, Ba Đình</li>
 					<li>📍 <strong>TP. Hồ Chí Minh:</strong> 254 Nguyễn Trãi, Quận 1</li>

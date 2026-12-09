@@ -14,6 +14,7 @@ Text Domain: storefront-mountain
    1. BIẾN MÀU CHỦ ĐẠO THƯƠNG HIỆU SUMMITPRO
    ============================================================== */
 :root {
+  --summit-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --summit-green: #0b291c;
   --summit-green-card: #0f3826;
   --summit-green-light: #1b5e3f;
@@ -27,10 +28,40 @@ Text Domain: storefront-mountain
   --summit-border: #e2e8f0;
 }
 
+/* Chuẩn hóa phông chữ tiếng Việt đồng nhất trên toàn bộ các trang (không ảnh hưởng icon FontAwesome/WooCommerce) */
+html,
+body,
+button,
+input,
+select,
+textarea,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.site-title,
+.site-description,
+.main-navigation,
+.entry-title,
+.page-title,
+.widget-title,
+.woocommerce-loop-product__title,
+.woocommerce-loop-category__title,
+.product_title,
+.woocommerce-breadcrumb,
+.woocommerce-result-count,
+.woocommerce-ordering select,
+.button {
+  font-family: var(--summit-font) !important;
+}
+
 body {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   color: #1e293b;
   background-color: #f8fafc;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 /* ==============================================================

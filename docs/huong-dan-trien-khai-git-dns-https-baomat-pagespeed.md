@@ -101,15 +101,20 @@ Sau đó mở **Pull Request (PR)** trên GitHub → một thành viên khác re
 ### Phần 2: Quy trình Sao lưu (Backup) & Kiểm thử Khôi phục (Restore) thành công
 
 #### Cách 1: Trên môi trường Docker Local (lưu vào thư mục `D:\wordpress\backups\` — đã nằm trong `.gitignore`)
+> **Lưu ý quan trọng trên Windows PowerShell:** Luôn xuất/nhập file `.sql` bên trong container kèm `--default-character-set=utf8mb4` rồi dùng `docker cp` (KHÔNG dùng `>` hay `Get-Content |` trực tiếp trong PowerShell 5.1 vì dễ làm sai bảng mã tiếng Việt thành dấu `?`).
+
 ```powershell
 New-Item -ItemType Directory -Force -Path D:\wordpress\backups | Out-Null
 
-# 1. Sao lưu Database (.sql)
-docker exec wp_db sh -c 'mariadb-dump -u"$MARIADB_USER" -p"$MARIADB_PASSWORD" "$MARIADB_DATABASE"' > D:\wordpress\backups\summitpro_db_backup.sql
+# 1. Sao lưu Database chuẩn UTF-8 (.sql)
+docker exec wp_db sh -c 'mariadb-dump --default-character-set=utf8mb4 -u"$MARIADB_USER" -p"$MARIADB_PASSWORD" "$MARIADB_DATABASE" > /tmp/summitpro_db_backup.sql'
+docker cp wp_db:/tmp/summitpro_db_backup.sql D:\wordpress\backups\summitpro_db_backup.sql
+docker exec wp_db rm -f /tmp/summitpro_db_backup.sql
 
 # 2. Sao lưu thư mục wp-content (theme, plugin, uploads)
-docker exec wp_app tar -czf /tmp/wp-content-backup.tar.gz -C /var/www/html wp-content
-docker cp wp_app:/tmp/wp-content-backup.tar.gz D:\wordpress\backups\summitpro_wp_content.tar.gz
+docker exec wp_app tar -czf /tmp/summitpro_wp_content.tar.gz -C /var/www/html wp-content
+docker cp wp_app:/tmp/summitpro_wp_content.tar.gz D:\wordpress\backups\summitpro_wp_content.tar.gz
+docker exec wp_app rm -f /tmp/summitpro_wp_content.tar.gz
 ```
 
 #### Cách 2: Trên Hosting thật (`thanhphat020308.id.vn`) bằng plugin miễn phí **UpdraftPlus**
@@ -121,9 +126,10 @@ docker cp wp_app:/tmp/wp-content-backup.tar.gz D:\wordpress\backups\summitpro_wp
 1. Sau khi tạo bản sao lưu thành công, tạo thử 1 trang rác mang tên `"TEST_TRUOC_KHI_KHOI_PHUC"` (hoặc sửa thử 1 dòng tiêu đề).
 2. Chạy khôi phục từ bản sao lưu vừa tạo:
    - *Trên UpdraftPlus:* Nhấn **Khôi phục (Restore)** → chọn Database (+ Plugins/Themes/Uploads nếu cần) → xác nhận hoàn tất.
-   - *Trên Docker:*
+   - *Trên Docker (chuẩn UTF-8 không lỗi dấu tiếng Việt trên Windows):*
      ```powershell
-     Get-Content D:\wordpress\backups\summitpro_db_backup.sql | docker exec -i wp_db sh -c 'mariadb -u"$MARIADB_USER" -p"$MARIADB_PASSWORD" "$MARIADB_DATABASE"'
+     docker cp D:\wordpress\backups\summitpro_db_backup.sql wp_db:/tmp/restore_utf8.sql
+     docker exec wp_db sh -c 'mariadb --default-character-set=utf8mb4 -u"$MARIADB_USER" -p"$MARIADB_PASSWORD" "$MARIADB_DATABASE" < /tmp/restore_utf8.sql && rm -f /tmp/restore_utf8.sql'
      ```
 3. Tải lại website → xác nhận trang `"TEST_TRUOC_KHI_KHOI_PHUC"` đã biến mất, toàn bộ 33 sản phẩm, 3 Combo và bài viết trở lại nguyên vẹn → **chụp ảnh màn hình làm bằng chứng trong báo cáo đồ án**.
 
