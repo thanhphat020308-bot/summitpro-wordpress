@@ -54,7 +54,7 @@ function summitpro_render_theme_switcher() {
 			<span aria-hidden="true">🌙</span><span class="summit-mode-txt">Tối</span>
 		</button>
 		<button type="button" class="summit-mode-btn" data-theme-choice="auto" title="Tự động theo giờ thực (06:00–18:00 Sáng, 18:00–06:00 Tối)">
-			<span aria-hidden="true">🕒</span><span class="summit-mode-txt">Tự động (6h–18h)</span>
+			<span aria-hidden="true">🕒</span><span class="summit-mode-txt">Tự động</span>
 		</button>
 	</div>
 
