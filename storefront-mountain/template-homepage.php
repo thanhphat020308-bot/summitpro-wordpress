@@ -268,7 +268,7 @@ $summit_combos = array(
 			<div class="summit-section-header summit-section-header--compact">
 				<span class="summit-section-badge">COMBO GỢI Ý SẴN THEO ĐỈNH NÚI VIỆT NAM</span>
 				<h2>CHỌN NHANH BỘ TRANG BỊ PHÙ HỢP ĐỘ CAO &amp; THỜI TIẾT</h2>
-				<p>Mỗi combo đính kèm gợi ý trang phục &amp; thiết bị theo độ cao, thời tiết thực tế của từng ngọn núi — mở danh sách để xem 3D hoặc Chọn Mua Combo</p>
+				<p>Mỗi combo đính kèm gợi ý trang phục &amp; thiết bị theo độ cao, thời tiết thực tế của từng ngọn núi — mở danh sách xem chi tiết hoặc Chọn Mua Combo</p>
 			</div>
 
 			<div class="summit-combos-grid">
@@ -315,12 +315,7 @@ $summit_combos = array(
 									<span class="summit-drawer-arrow" aria-hidden="true">▾</span>
 								</summary>
 								<ul class="summit-combo-item-list">
-									<?php
-									foreach ( $child_items as $item ) :
-										$model_3d = function_exists( 'summitpro_get_product_3d_data' )
-											? summitpro_get_product_3d_data( $item->get_id() )
-											: null;
-										?>
+									<?php foreach ( $child_items as $item ) : ?>
 										<li>
 											<div class="summit-combo-item-info">
 												<a href="<?php echo esc_url( $item->get_permalink() ); ?>" class="summit-combo-item-title">
@@ -331,18 +326,6 @@ $summit_combos = array(
 												</span>
 											</div>
 											<div class="summit-combo-item-actions">
-												<?php if ( $model_3d ) : ?>
-													<button
-														type="button"
-														class="summit-btn-3d"
-														data-3d-url="<?php echo esc_url( $model_3d['url'] ); ?>"
-														data-3d-title="<?php echo esc_attr( $model_3d['title'] ); ?>"
-														data-3d-id="<?php echo esc_attr( $item->get_id() ); ?>"
-														data-3d-hotspots="<?php echo esc_attr( wp_json_encode( $model_3d['hotspots'] ) ); ?>"
-													>
-														🧊 Xem 3D
-													</button>
-												<?php endif; ?>
 												<a href="<?php echo esc_url( $item->add_to_cart_url() ); ?>" class="summit-combo-quick-add" aria-label="Thêm <?php echo esc_attr( $item->get_name() ); ?> vào giỏ">
 													+ Giỏ
 												</a>
