@@ -33,6 +33,11 @@ if ( file_exists( SUMMITPRO_CORE_DIR . 'includes/combo-cart.php' ) ) {
 	require_once SUMMITPRO_CORE_DIR . 'includes/combo-cart.php';
 }
 
+// Nạp module Chế độ Sáng / Tối / Tự động.
+if ( file_exists( SUMMITPRO_CORE_DIR . 'includes/theme-mode.php' ) ) {
+	require_once SUMMITPRO_CORE_DIR . 'includes/theme-mode.php';
+}
+
 /**
  * 1. Trả về giá trị cấu hình mặc định (dữ liệu giả lập cho đồ án, có thể sửa trong WP Admin).
  *

@@ -2039,3 +2039,234 @@ span.onsale {
 .site-info {
   background-color: #040b12 !important;
 }
+
+
+/* ==============================================================
+   18. CHẾ ĐỘ SÁNG ĐỘC ĐÁO: ALPINE DAYLIGHT (GLACIER MIST & PINE SLATE)
+   Kích hoạt khi html[data-summit-theme="light"]
+   ============================================================== */
+html[data-summit-theme="light"] body,
+html[data-summit-theme="light"] .page-template-template-homepage,
+html[data-summit-theme="light"] .page-template-template-homepage .site-content,
+html[data-summit-theme="light"] .page-template-template-homepage .site-main {
+  background: #eef4f8 !important;
+  color: #1e293b !important;
+}
+
+/* Topbar & Header sáng kính mờ */
+html[data-summit-theme="light"] .summit-topbar {
+  background: #e1ebf3 !important;
+  color: #1e293b !important;
+  border-bottom: 1px solid #cbd9e6 !important;
+}
+html[data-summit-theme="light"] .summit-topbar a {
+  color: #0f2436 !important;
+}
+html[data-summit-theme="light"] #masthead.site-header {
+  background: linear-gradient(180deg, #ffffff 0%, #f4f8fc 100%) !important;
+  border-bottom: 1px solid #d5e2ee !important;
+  box-shadow: 0 6px 24px rgba(15, 36, 54, 0.07) !important;
+}
+html[data-summit-theme="light"] #masthead .summit-brand-name,
+html[data-summit-theme="light"] #masthead .summit-brand-tagline-inline,
+html[data-summit-theme="light"] #masthead .site-branding .site-title a {
+  color: #0f2436 !important;
+}
+html[data-summit-theme="light"] #masthead .summit-brand-sub,
+html[data-summit-theme="light"] #masthead .site-branding .site-description {
+  color: #475569 !important;
+}
+html[data-summit-theme="light"] #masthead input[type="search"].search-field,
+html[data-summit-theme="light"] #masthead .site-search .widget_product_search form input[type="search"] {
+  background-color: #eef4f8 !important;
+  border-color: #cbd8e6 !important;
+  color: #0f2436 !important;
+  box-shadow: none !important;
+}
+html[data-summit-theme="light"] #masthead input[type="search"].search-field::placeholder {
+  color: #64748b !important;
+}
+html[data-summit-theme="light"] #masthead .main-navigation ul.menu,
+html[data-summit-theme="light"] #masthead .main-navigation ul.nav-menu {
+  background: #eef4f8 !important;
+  border: 1px solid #d5e2ee !important;
+  box-shadow: 0 4px 14px rgba(15, 36, 54, 0.06) !important;
+}
+html[data-summit-theme="light"] #masthead .main-navigation ul.menu > li > a,
+html[data-summit-theme="light"] #masthead .main-navigation ul.nav-menu > li > a {
+  color: #0f2436 !important;
+  text-shadow: none !important;
+}
+html[data-summit-theme="light"] #masthead .main-navigation ul.menu > li > a:hover,
+html[data-summit-theme="light"] #masthead .main-navigation ul.menu > li:hover > a {
+  background-color: rgba(255, 107, 26, 0.12) !important;
+  color: #ea580c !important;
+}
+html[data-summit-theme="light"] #masthead .main-navigation ul.menu > li.current-menu-item > a:not([href*="#"]),
+html[data-summit-theme="light"] #masthead .main-navigation ul.menu > li.current_page_item > a:not([href*="#"]) {
+  color: #ffffff !important;
+}
+html[data-summit-theme="light"] #masthead .site-header-cart .cart-contents {
+  background: #ffffff !important;
+  border: 1px solid #fed7aa !important;
+  color: #0f2436 !important;
+  box-shadow: 0 4px 14px rgba(15, 36, 54, 0.08) !important;
+}
+html[data-summit-theme="light"] #masthead .site-header-cart .cart-contents .woocommerce-Price-amount {
+  color: #0f2436 !important;
+}
+html[data-summit-theme="light"] #masthead button.menu-toggle {
+  color: #0f2436 !important;
+  background: #eef4f8 !important;
+  border-color: #cbd8e6 !important;
+}
+
+/* Hero ánh nắng núi cao (Alpine Daylight) */
+html[data-summit-theme="light"] .summit-hero-band {
+  background: #e6eff6 !important;
+  color: #0f2436 !important;
+}
+html[data-summit-theme="light"] .summit-hero-scrim {
+  background: linear-gradient(90deg, rgba(244, 248, 252, 0.95) 0%, rgba(244, 248, 252, 0.8) 46%, rgba(15, 36, 54, 0.14) 100%) !important;
+}
+html[data-summit-theme="light"] .summit-hero-kicker,
+html[data-summit-theme="light"] .summit-hero-brand {
+  color: #0f2436 !important;
+}
+html[data-summit-theme="light"] .summit-hero-brand span {
+  color: #ff5722 !important;
+}
+html[data-summit-theme="light"] .summit-hero-content p {
+  color: #334155 !important;
+}
+html[data-summit-theme="light"] .summit-btn-secondary {
+  background: rgba(255, 255, 255, 0.88) !important;
+  border-color: rgba(15, 36, 54, 0.2) !important;
+  color: #0f2436 !important;
+}
+html[data-summit-theme="light"] .summit-btn-secondary:hover {
+  background: #ffffff !important;
+  color: #ff5722 !important;
+}
+html[data-summit-theme="light"] .summit-glass-stats {
+  background: rgba(255, 255, 255, 0.88) !important;
+  border: 1px solid rgba(15, 36, 54, 0.12) !important;
+  box-shadow: 0 12px 32px rgba(15, 36, 54, 0.1) !important;
+}
+html[data-summit-theme="light"] .summit-glass-stat {
+  border-right-color: rgba(15, 36, 54, 0.1) !important;
+}
+html[data-summit-theme="light"] .summit-glass-icon {
+  background: #fff7ed !important;
+  border-color: #fed7aa !important;
+  color: #ea580c !important;
+}
+html[data-summit-theme="light"] .summit-glass-stat strong {
+  color: #ea580c !important;
+}
+html[data-summit-theme="light"] .summit-glass-stat span {
+  color: #334155 !important;
+}
+
+/* Dải Danh mục nổi bật chế độ Sáng */
+html[data-summit-theme="light"] .summit-cat-band {
+  background: linear-gradient(180deg, #e5eef5 0%, #eef4f8 100%) !important;
+  color: #0f2436 !important;
+}
+html[data-summit-theme="light"] .summit-cat-band-head h2 {
+  color: #0f2436 !important;
+}
+html[data-summit-theme="light"] .summit-cat-all-btn {
+  background: #ffffff !important;
+  color: #0f2436 !important;
+  border-color: #cbd8e6 !important;
+}
+html[data-summit-theme="light"] .summit-cat-all-btn:hover {
+  background: #ff5722 !important;
+  color: #ffffff !important;
+  border-color: #ff5722 !important;
+}
+html[data-summit-theme="light"] .summit-showcase-card {
+  border-color: #cbd8e6 !important;
+  box-shadow: 0 8px 22px rgba(15, 36, 54, 0.1);
+}
+
+/* Tiêu đề, 6 Combo, Sản phẩm & Cẩm nang chế độ Sáng */
+html[data-summit-theme="light"] .page-template-template-homepage .summit-section-badge {
+  color: #ea580c !important;
+}
+html[data-summit-theme="light"] .page-template-template-homepage .summit-section-header h2 {
+  color: #0f2436 !important;
+}
+html[data-summit-theme="light"] .page-template-template-homepage .summit-section-header p {
+  color: #475569 !important;
+}
+html[data-summit-theme="light"] .page-template-template-homepage .summit-combos-section {
+  background: linear-gradient(180deg, #ffffff 0%, #f6f9fc 100%) !important;
+  border: 1px solid #d5e2ee !important;
+  box-shadow: 0 14px 34px rgba(15, 36, 54, 0.06) !important;
+}
+html[data-summit-theme="light"] .page-template-template-homepage .summit-combo-card,
+html[data-summit-theme="light"] .page-template-template-homepage ul.products li.product,
+html[data-summit-theme="light"] .page-template-template-homepage .summit-guide-card {
+  background: #ffffff !important;
+  border: 1px solid #dce6f0 !important;
+  box-shadow: 0 8px 22px rgba(15, 36, 54, 0.06) !important;
+}
+html[data-summit-theme="light"] .page-template-template-homepage .summit-combo-body h3,
+html[data-summit-theme="light"] .page-template-template-homepage .summit-combo-body h3 a,
+html[data-summit-theme="light"] .page-template-template-homepage ul.products li.product .woocommerce-loop-product__title,
+html[data-summit-theme="light"] .page-template-template-homepage .summit-guide-title,
+html[data-summit-theme="light"] .page-template-template-homepage .summit-guide-title a {
+  color: #0f2436 !important;
+}
+html[data-summit-theme="light"] .page-template-template-homepage .summit-combo-summary,
+html[data-summit-theme="light"] .page-template-template-homepage .summit-guide-desc {
+  color: #475569 !important;
+}
+html[data-summit-theme="light"] .page-template-template-homepage .summit-combo-weather {
+  background: #ecfdf5 !important;
+  border-color: #a7f3d0 !important;
+  color: #065f46 !important;
+}
+html[data-summit-theme="light"] .page-template-template-homepage .summit-combo-drawer {
+  background: #f8fafc !important;
+  border-color: #dce6f0 !important;
+}
+html[data-summit-theme="light"] .page-template-template-homepage .summit-combo-drawer-toggle {
+  background: #fff7ed !important;
+  color: #0f2436 !important;
+}
+html[data-summit-theme="light"] .page-template-template-homepage .summit-combo-item-list {
+  border-top-color: #e2e8f0 !important;
+}
+html[data-summit-theme="light"] .page-template-template-homepage .summit-combo-item-list li {
+  border-bottom-color: #e2e8f0 !important;
+}
+html[data-summit-theme="light"] .page-template-template-homepage .summit-combo-item-title {
+  color: #1e293b !important;
+}
+html[data-summit-theme="light"] .page-template-template-homepage .summit-combo-quick-add {
+  background: #0f2436 !important;
+  border-color: #0f2436 !important;
+  color: #ffffff !important;
+}
+html[data-summit-theme="light"] .page-template-template-homepage .summit-combo-footer {
+  border-top-color: #e2e8f0 !important;
+}
+html[data-summit-theme="light"] .page-template-template-homepage ul.products li.product .button {
+  background: #0f2436 !important;
+  border-color: #0f2436 !important;
+}
+html[data-summit-theme="light"] .page-template-template-homepage ul.products li.product .button:hover {
+  background: #ff5722 !important;
+  border-color: #ff5722 !important;
+}
+html[data-summit-theme="light"] .summit-footer-wrapper {
+  background-color: #12263a !important;
+}
+html[data-summit-theme="light"] .site-footer,
+html[data-summit-theme="light"] .site-footer .col-full,
+html[data-summit-theme="light"] .site-info {
+  background-color: #0c1b2a !important;
+}
