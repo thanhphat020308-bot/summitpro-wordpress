@@ -2121,13 +2121,18 @@ html[data-summit-theme="light"] #masthead button.menu-toggle {
   border-color: #cbd8e6 !important;
 }
 
-/* Hero ánh nắng núi cao (Alpine Daylight) */
+/* Hero ánh nắng núi cao (Alpine Daylight - dùng ảnh ban ngày riêng, không bị mờ đục) */
 html[data-summit-theme="light"] .summit-hero-band {
-  background: #e6eff6 !important;
+  background: #d8e6f2 !important;
   color: #0f2436 !important;
 }
+html[data-summit-theme="light"] .summit-hero-bg {
+  background-image: url('assets/images/hero-mountain-day.jpg') !important;
+  background-position: center center !important;
+  background-size: cover !important;
+}
 html[data-summit-theme="light"] .summit-hero-scrim {
-  background: linear-gradient(90deg, rgba(244, 248, 252, 0.95) 0%, rgba(244, 248, 252, 0.8) 46%, rgba(15, 36, 54, 0.14) 100%) !important;
+  background: linear-gradient(90deg, rgba(244, 248, 252, 0.88) 0%, rgba(244, 248, 252, 0.62) 34%, rgba(244, 248, 252, 0) 58%) !important;
 }
 html[data-summit-theme="light"] .summit-hero-kicker,
 html[data-summit-theme="light"] .summit-hero-brand {
