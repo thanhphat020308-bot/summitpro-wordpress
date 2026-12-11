@@ -1,7 +1,7 @@
 ﻿# SummitPro - Website Bán Thiết Bị Leo Núi (WordPress + WooCommerce)
 
 ## Thành viên nhóm
-1. Giang Thành Phát - (thiết kế web)
+1. Giang Thành Phát - (làm all)
 
 
 ## Hướng dẫn chạy local
