@@ -285,7 +285,7 @@ function summitpro_ai_handle_request( WP_REST_Request $request ) {
 }
 
 /**
- * 6. Hiển thị nút mở & hộp chat Trợ lý AI gọn ở góc dưới bên TRÁI màn hình.
+ * 6. Hiển thị Robot AI Mascot có chuyển động chào/nhảy & hộp chat ở góc dưới bên TRÁI.
  */
 function summitpro_ai_render_widget() {
 	$opts = summitpro_core_get_settings();
@@ -293,33 +293,43 @@ function summitpro_ai_render_widget() {
 		return;
 	}
 
-	$rest_url = esc_url_raw( rest_url( 'summitpro/v1/ai-advisor' ) );
-	$nonce    = wp_create_nonce( 'wp_rest' );
+	$rest_url   = esc_url_raw( rest_url( 'summitpro/v1/ai-advisor' ) );
+	$nonce      = wp_create_nonce( 'wp_rest' );
+	$mascot_url = SUMMITPRO_CORE_URL . 'assets/images/summit-robot-mascot.png';
 	?>
 	<div class="summit-ai-widget" id="summit-ai-widget" data-endpoint="<?php echo esc_attr( $rest_url ); ?>" data-nonce="<?php echo esc_attr( $nonce ); ?>">
-		<button type="button" class="summit-ai-toggle" id="summit-ai-toggle" aria-expanded="false" aria-controls="summit-ai-panel">
-			<span aria-hidden="true">🤖</span>
-			<span>Trợ lý AI SummitPro</span>
+		<div class="summit-ai-speech" id="summit-ai-speech" role="status">
+			<span id="summit-ai-speech-text">Xin chào! Cần mình tư vấn đồ leo núi không? 👋</span>
+			<button type="button" class="summit-ai-speech-close" id="summit-ai-speech-close" aria-label="Ẩn lời chào">✕</button>
+		</div>
+
+		<button type="button" class="summit-ai-toggle summit-ai-mascot-btn" id="summit-ai-toggle" aria-expanded="false" aria-controls="summit-ai-panel" aria-label="Mở Trợ lý AI SummitPro">
+			<img src="<?php echo esc_url( $mascot_url ); ?>" alt="Robot Trợ lý AI SummitPro" class="summit-robot-img">
+			<span class="summit-robot-shadow" aria-hidden="true"></span>
+			<span class="summit-robot-pill">Trợ lý AI</span>
 		</button>
 
 		<div class="summit-ai-panel" id="summit-ai-panel" hidden>
 			<div class="summit-ai-head">
-				<div>
-					<strong>Trợ lý AI Tư vấn Thiết bị</strong>
-					<span>Gợi ý đồ leo núi &amp; Combo từ dữ liệu SummitPro</span>
+				<div class="summit-ai-head-left">
+					<img src="<?php echo esc_url( $mascot_url ); ?>" alt="SummitPro AI" class="summit-ai-head-avatar">
+					<div>
+						<strong>Trợ lý AI SummitPro <span class="summit-ai-online" title="Trực tuyến">●</span></strong>
+						<span>Tư vấn Combo 6 đỉnh núi &amp; đồ leo núi</span>
+					</div>
 				</div>
 				<button type="button" class="summit-ai-close" id="summit-ai-close" aria-label="Đóng hộp chat">✕</button>
 			</div>
 
 			<div class="summit-ai-messages" id="summit-ai-messages">
 				<div class="summit-ai-msg summit-ai-msg--bot">
-					Chào bạn! Mình là Trợ lý AI SummitPro. Bạn muốn tư vấn thiết bị leo núi, combo Fansipan hay mã giảm giá?
+					Xin chào! 👋 Mình là Robot AI SummitPro. Bạn muốn tìm Combo cho Bà Đen, Tà Xùa, Fansipan, Bạch Mộc hay cần tư vấn đồ bảo hộ?
 				</div>
 			</div>
 
 			<div class="summit-ai-quick">
-				<button type="button" class="summit-ai-chip" data-q="Gợi ý combo leo Fansipan 3N2Đ">Combo Fansipan</button>
-				<button type="button" class="summit-ai-chip" data-q="Tư vấn dây leo núi và đai an toàn">Dây &amp; Đai UIAA</button>
+				<button type="button" class="summit-ai-chip" data-q="Gợi ý combo leo núi Bà Đen">Combo Bà Đen</button>
+				<button type="button" class="summit-ai-chip" data-q="Tư vấn combo Bạch Mộc Lương Tử">Bạch Mộc 3.046m</button>
 				<button type="button" class="summit-ai-chip" data-q="Có mã giảm giá nào đang dùng được không?">Mã giảm giá</button>
 			</div>
 
@@ -338,15 +348,55 @@ function summitpro_ai_render_widget() {
 		var toggle = document.getElementById('summit-ai-toggle');
 		var panel = document.getElementById('summit-ai-panel');
 		var closeBtn = document.getElementById('summit-ai-close');
+		var speech = document.getElementById('summit-ai-speech');
+		var speechText = document.getElementById('summit-ai-speech-text');
+		var speechClose = document.getElementById('summit-ai-speech-close');
 		var form = document.getElementById('summit-ai-form');
 		var input = document.getElementById('summit-ai-input');
 		var msgs = document.getElementById('summit-ai-messages');
 		var sendBtn = document.getElementById('summit-ai-send');
+		var speechDismissed = false;
+
+		var greetings = [
+			'Xin chào! Cần mình tư vấn đồ leo núi không? 👋',
+			'Xem ngay 6 Combo đỉnh núi Việt Nam nhé! ⛰️',
+			'Hỏi mình về mã giảm giá SUMMIT10 nha! 🎁'
+		];
+		var gIdx = 0;
+
+		function triggerJump() {
+			toggle.classList.remove('is-jumping');
+			void toggle.offsetWidth;
+			toggle.classList.add('is-jumping');
+		}
+
+		// Cứ 6 giây robot nhảy chào 1 lần và đổi câu chào thân thiện
+		setInterval(function() {
+			if (panel.hidden && !speechDismissed && speechText) {
+				gIdx = (gIdx + 1) % greetings.length;
+				speechText.textContent = greetings[gIdx];
+				triggerJump();
+			}
+		}, 6000);
+
+		if (speechClose && speech) {
+			speechClose.addEventListener('click', function(e) {
+				e.stopPropagation();
+				speechDismissed = true;
+				speech.hidden = true;
+			});
+		}
 
 		function openPanel(show) {
 			panel.hidden = !show;
 			toggle.setAttribute('aria-expanded', show ? 'true' : 'false');
-			if (show) input.focus();
+			if (speech && !speechDismissed) {
+				speech.hidden = show;
+			}
+			if (show) {
+				triggerJump();
+				input.focus();
+			}
 		}
 		toggle.addEventListener('click', function() { openPanel(panel.hidden); });
 		closeBtn.addEventListener('click', function() { openPanel(false); });
