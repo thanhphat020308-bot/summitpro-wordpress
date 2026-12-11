@@ -108,6 +108,21 @@ function summit_add_topbar() {
 add_action( 'storefront_before_header', 'summit_add_topbar', 5 );
 
 /**
+ * 4b. Luôn hiển thị tên thương hiệu SUMMITPRO trắng sáng cạnh Logo (tránh ẩn chữ khi dùng Custom Logo).
+ */
+function summit_site_title_next_to_logo( $html ) {
+	if ( empty( $html ) ) {
+		return $html;
+	}
+	$brand_badge = '<div class="summit-brand-text">'
+		. '<a href="' . esc_url( home_url( '/' ) ) . '" class="summit-brand-name">SUMMIT<span>PRO</span> <small class="summit-brand-tagline-inline">— BÁN DỤNG CỤ LEO NÚI &amp; THÁM HIỂM CHUYÊN NGHIỆP</small></a>'
+		. '<span class="summit-brand-sub">Dụng Cụ Leo Núi, Dây Đai An Toàn, Giày Trekking Đạt Chuẩn An Toàn UIAA &amp; CE</span>'
+		. '</div>';
+	return $html . $brand_badge;
+}
+add_filter( 'get_custom_logo', 'summit_site_title_next_to_logo', 20 );
+
+/**
  * 5. Việt hóa nhãn nút và một số chuỗi hiển thị WooCommerce / Storefront.
  *    Chỉ chạy ở giao diện người dùng (! is_admin()) và đúng text-domain để tối ưu hiệu năng.
  */
@@ -162,6 +177,7 @@ function summit_translate_frontend_strings( $translated_text, $text, $domain ) {
 		'Related products'            => 'Sản phẩm liên quan',
 		'%d item'                     => '%d sản phẩm',
 		'%d items'                    => '%d sản phẩm',
+		'%d mục'                      => '%d sản phẩm',
 		'Showing all %d results'      => 'Hiển thị tất cả %d sản phẩm',
 		'Showing the single result'   => 'Hiển thị 1 sản phẩm',
 		'Showing %1$d&ndash;%2$d of %3$d results' => 'Hiển thị %1$d–%2$d trên %3$d sản phẩm',
@@ -392,3 +408,26 @@ function summit_render_related_posts() {
 	<?php
 }
 add_action( 'storefront_single_post_bottom', 'summit_render_related_posts', 15 );
+
+
+/**
+ * 8. Ẩn các gói Combo (danh mục combo-tham-hiem) khỏi trang /cua-hang/
+ *    để trang Cửa Hàng chỉ hiển thị các sản phẩm thiết bị lẻ gọn gàng.
+ *    Các Combo vẫn hiển thị đầy đủ trên Trang chủ (#featured-combos) và trang chi tiết Combo.
+ */
+function summit_exclude_combos_from_shop_archive( $q ) {
+	if ( is_admin() || ! $q->is_main_query() ) {
+		return;
+	}
+	if ( function_exists( 'is_shop' ) && is_shop() ) {
+		$tax_query   = (array) $q->get( 'tax_query' );
+		$tax_query[] = array(
+			'taxonomy' => 'product_cat',
+			'field'    => 'slug',
+			'terms'    => array( 'combo-tham-hiem' ),
+			'operator' => 'NOT IN',
+		);
+		$q->set( 'tax_query', $tax_query );
+	}
+}
+add_action( 'woocommerce_product_query', 'summit_exclude_combos_from_shop_archive' );

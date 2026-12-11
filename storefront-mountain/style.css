@@ -65,11 +65,11 @@ body {
 }
 
 /* ==============================================================
-   2. THANH THÔNG BÁO ĐẦU TRANG (TOPBAR)
+   2. THANH THÔNG BÁO ĐẦU TRANG (TOPBAR - DARK ALPINE)
    ============================================================== */
 .summit-topbar {
-  background: #071c13;
-  color: #e2e8f0;
+  background: #061018;
+  color: #cbd5e1;
   font-size: 12.5px;
   padding: 7px 0;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
@@ -78,9 +78,9 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  max-width: 1240px;
+  max-width: 1280px;
   margin: 0 auto;
-  padding: 0 15px;
+  padding: 0 18px;
   gap: 12px;
 }
 .summit-topbar-left,
@@ -91,7 +91,7 @@ body {
   white-space: nowrap;
 }
 .summit-topbar a {
-  color: #f1f5f9;
+  color: #f8fafc;
   text-decoration: none;
   font-weight: 600;
   transition: color 0.2s;
@@ -104,168 +104,335 @@ body {
   font-weight: 700;
 }
 .summit-badge-promo {
-  background: var(--summit-orange);
+  background: linear-gradient(135deg, #ff6b1a, #ff5722);
   color: #ffffff;
-  padding: 2px 7px;
-  border-radius: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
   font-weight: 700;
-  font-size: 11px;
+  font-size: 10.5px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
 
 /* ==============================================================
-   3. HEADER, THANH TÌM KIẾM, MENU & GIỎ HÀNG (GHI ĐÈ STOREFRONT)
+   3. HEADER DARK GLASS, PILL NAVIGATION, TÌM KIẾM & GIỎ HÀNG (ĐỘ TƯƠNG PHẢN CAO)
    ============================================================== */
-.site-header {
-  background-color: #ffffff !important;
-  border-bottom: 1px solid var(--summit-border);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+#masthead.site-header {
+  background: linear-gradient(180deg, #0a1722 0%, #0e2030 100%) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.32);
   padding-top: 12px !important;
   padding-bottom: 12px !important;
+  position: relative;
+  z-index: 999;
 }
-.site-branding .site-title a {
-  color: var(--summit-green-card) !important;
+#masthead.site-header .col-full {
+  max-width: 1280px;
+}
+#masthead .site-branding {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+#masthead .site-branding .custom-logo-link {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+#masthead .site-branding .custom-logo {
+  max-height: 46px;
+  width: auto;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 107, 26, 0.55);
+}
+#masthead .summit-brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+#masthead .summit-brand-name {
+  color: #ffffff !important;
+  font-weight: 900 !important;
+  font-size: 19px !important;
+  letter-spacing: 0.4px;
+  text-decoration: none !important;
+}
+#masthead .summit-brand-name span {
+  color: #ff6b1a !important;
+}
+#masthead .summit-brand-tagline-inline {
+  color: #f8fafc !important;
+  font-size: 13px !important;
   font-weight: 800 !important;
-  font-size: 21px !important;
-  letter-spacing: -0.5px;
-  text-transform: uppercase;
+  letter-spacing: 0.2px;
 }
-.site-branding .site-description {
-  color: #64748b !important;
-  font-size: 11px !important;
-  margin-top: 2px;
+#masthead .summit-brand-sub {
+  color: #e2e8f0 !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  margin-top: 3px;
+}
+#masthead .site-branding .site-title a,
+#masthead .site-branding h1 a {
+  color: #ffffff !important;
+  font-weight: 900 !important;
+  font-size: 20px !important;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  text-decoration: none !important;
+}
+#masthead .site-branding .site-description {
+  color: #cbd5e1 !important;
+  font-size: 11.5px !important;
+  margin: 2px 0 0 0 !important;
 }
 
-/* Thanh tìm kiếm: chừa khoảng trống bên trái cho biểu tượng kính lúp */
-.site-search {
+/* Thanh tìm kiếm tối sang trọng, chữ trắng rõ */
+#masthead .site-search {
   margin-bottom: 0 !important;
 }
-.site-search .widget_product_search form {
+#masthead .site-search .widget_product_search form {
   position: relative !important;
 }
-input[type="search"].search-field,
-.site-search .widget_product_search form input[type="search"] {
-  border-radius: 20px !important;
-  border: 1px solid #cbd5e1 !important;
+#masthead .site-search .widget_product_search form::before {
+  color: #fb923c !important;
+  z-index: 2;
+}
+#masthead input[type="search"].search-field,
+#masthead .site-search .widget_product_search form input[type="search"] {
+  border-radius: 999px !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
   padding: 9px 18px 9px 44px !important;
-  font-size: 13px !important;
-  background-color: #f8fafc !important;
+  font-size: 13.5px !important;
+  background-color: rgba(255, 255, 255, 0.1) !important;
+  color: #ffffff !important;
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.25) !important;
 }
-input[type="search"].search-field:focus,
-.site-search .widget_product_search form input[type="search"]:focus {
-  border-color: var(--summit-orange) !important;
-  background-color: #ffffff !important;
+#masthead input[type="search"].search-field::placeholder,
+#masthead .site-search .widget_product_search form input[type="search"]::placeholder {
+  color: #cbd5e1 !important;
+  opacity: 1 !important;
 }
-
-/* Menu điều hướng chính */
-.main-navigation ul.menu > li > a,
-.main-navigation ul.nav-menu > li > a {
-  color: #1e293b !important;
-  font-weight: 600 !important;
-  font-size: 13px !important;
-  padding: 7px 10px !important;
-  border-radius: 6px;
-  transition: all 0.2s ease;
-}
-.main-navigation ul.menu > li > a:hover,
-.main-navigation ul.nav-menu > li > a:hover {
-  color: var(--summit-orange) !important;
-  background-color: #fff7ed;
+#masthead input[type="search"].search-field:focus,
+#masthead .site-search .widget_product_search form input[type="search"]:focus {
+  border-color: #ff6b1a !important;
+  background-color: rgba(255, 255, 255, 0.16) !important;
+  outline: none !important;
 }
 
-/* Nút giỏ hàng trên Header */
-.site-header-cart .cart-contents {
-  background-color: #fff7ed !important;
-  border: 1px solid #ffedd5 !important;
-  color: #c2410c !important;
-  border-radius: 20px !important;
-  padding: 6px 14px !important;
+/* Thanh menu điều hướng dạng Pill kính mờ - chữ trắng nổi bật */
+#masthead .storefront-primary-navigation {
+  background: transparent !important;
+}
+#masthead .main-navigation ul.menu,
+#masthead .main-navigation ul.nav-menu {
+  background: rgba(16, 34, 51, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  padding: 4px 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
+}
+#masthead .main-navigation ul.menu > li > a,
+#masthead .main-navigation ul.nav-menu > li > a {
+  color: #f8fafc !important;
   font-weight: 700 !important;
   font-size: 13px !important;
+  padding: 8px 14px !important;
+  border-radius: 999px;
+  transition: all 0.2s ease;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+#masthead .main-navigation ul.menu > li > a:hover,
+#masthead .main-navigation ul.nav-menu > li > a:hover,
+#masthead .main-navigation ul.menu > li:hover > a {
+  color: #ffffff !important;
+  background-color: rgba(255, 107, 26, 0.24) !important;
+}
+#masthead .main-navigation ul.menu > li.current-menu-item > a,
+#masthead .main-navigation ul.menu > li.current_page_item > a,
+#masthead .main-navigation ul.menu > li.current-menu-ancestor > a {
+  background: linear-gradient(135deg, #ff6b1a 0%, #ff5722 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(255, 87, 34, 0.45);
+}
+#masthead button.menu-toggle {
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.35) !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-radius: 8px !important;
+}
+
+/* Thiết kế lại nút Giỏ hàng trên Header (Dark Glass + Badge cam nổi bật + Icon rõ đẹp) */
+#masthead .site-header-cart .cart-contents {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  background: linear-gradient(135deg, rgba(255, 107, 26, 0.18) 0%, rgba(16, 34, 51, 0.94) 100%) !important;
+  border: 1px solid rgba(255, 122, 41, 0.58) !important;
+  color: #ffffff !important;
+  border-radius: 999px !important;
+  padding: 8px 16px !important;
+  font-weight: 700 !important;
+  font-size: 13.5px !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+#masthead .site-header-cart .cart-contents:hover {
+  transform: translateY(-1px);
+  border-color: #ff7a29 !important;
+  box-shadow: 0 6px 20px rgba(255, 87, 34, 0.35);
+}
+#masthead .site-header-cart .cart-contents .woocommerce-Price-amount {
+  color: #ffffff !important;
+  font-weight: 800 !important;
+}
+#masthead .site-header-cart .cart-contents .count {
+  background: linear-gradient(135deg, #ff6b1a, #ff5722) !important;
+  color: #ffffff !important;
+  opacity: 1 !important;
+  border-radius: 999px !important;
+  padding: 2px 9px !important;
+  font-size: 11.5px !important;
+  font-weight: 800 !important;
+  line-height: 1.4 !important;
+}
+#masthead .site-header-cart .cart-contents::after {
+  color: #fb923c !important;
+  font-size: 15px !important;
+  margin-left: 2px !important;
+}
+#masthead .site-header-cart .widget_shopping_cart {
+  background: #0f2030 !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 12px !important;
+  color: #f8fafc !important;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.4) !important;
+}
+#masthead .site-header-cart .widget_shopping_cart a {
+  color: #ffffff !important;
+}
+#masthead .site-header-cart .widget_shopping_cart .button.checkout {
+  background: #ff5722 !important;
+  color: #ffffff !important;
 }
 
 /* ==============================================================
-   4. HERO BANNER TRANG CHỦ
+   4. HERO BANNER FULL-WIDTH & THANH THỐNG KÊ KÍNH MỜ (THEO MẪU)
    ============================================================== */
-.summit-hero {
-  position: relative;
-  /* Ảnh nền lưu cục bộ & tối ưu dung lượng (Nguồn: Unsplash, đã kê khai trong docs/giay-phep-va-ghi-nguon.md) */
-  background: linear-gradient(135deg, rgba(7, 28, 19, 0.92) 0%, rgba(15, 56, 38, 0.85) 50%, rgba(30, 58, 47, 0.72) 100%),
-              url('assets/images/hero-mountain.jpg') center/cover no-repeat;
-  color: #ffffff;
-  padding: 60px 28px;
-  border-radius: 16px;
-  margin: 15px auto 35px auto;
-  max-width: 1240px;
-  box-shadow: 0 16px 36px rgba(11, 41, 28, 0.18);
-  overflow: hidden;
+.page-template-template-homepage .site-content > .col-full {
+  max-width: 100% !important;
+  padding: 0 !important;
+  margin: 0 !important;
 }
-.summit-hero-content {
-  max-width: 680px;
+.page-template-template-homepage .content-area {
+  margin-bottom: 0 !important;
+}
+.summit-hero-band {
+  position: relative;
+  background: #07131d;
+  color: #ffffff;
+  overflow: hidden;
+  padding: 64px 18px 34px 18px;
+}
+.summit-hero-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center right;
+  z-index: 0;
+}
+.summit-hero-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(90deg, rgba(6, 16, 25, 0.92) 0%, rgba(6, 16, 25, 0.72) 48%, rgba(6, 16, 25, 0.16) 100%);
+}
+.summit-hero-inner {
   position: relative;
   z-index: 2;
+  max-width: 1240px;
+  margin: 0 auto;
+}
+.summit-hero-content {
+  max-width: 610px;
 }
 .summit-hero-tag {
   display: inline-block;
-  background: var(--summit-orange);
+  background: linear-gradient(135deg, #ff6b1a, #ff5722);
   color: #ffffff;
   padding: 5px 14px;
-  border-radius: 30px;
+  border-radius: 999px;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: 1px;
   text-transform: uppercase;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
 }
-.summit-hero h1 {
-  font-size: 38px;
-  font-weight: 800;
-  line-height: 1.25;
-  margin-bottom: 16px;
+.summit-hero-content h1 {
+  margin: 0 0 14px 0;
+  line-height: 1.08;
   color: #ffffff;
 }
-.summit-hero h1 span {
-  color: var(--summit-gold);
+.summit-hero-kicker {
+  display: block;
+  font-size: 26px;
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: 0.4px;
+  color: #f8fafc;
+  margin-bottom: 4px;
 }
-.summit-hero p {
-  font-size: 15.5px;
+.summit-hero-brand {
+  display: block;
+  font-size: 62px;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: -1px;
+  color: #ffffff;
+}
+.summit-hero-brand span {
+  color: #ff6b1a;
+}
+.summit-hero-content p {
+  font-size: 15px;
   line-height: 1.6;
-  color: #e2e8f0;
-  margin-bottom: 26px;
+  color: #cbd5e1;
+  margin: 0 0 24px 0;
 }
 .summit-hero-buttons {
   display: flex;
-  gap: 14px;
+  gap: 12px;
   flex-wrap: wrap;
 }
 .summit-btn-primary {
-  background: linear-gradient(135deg, #ff5722 0%, #f4511e 100%);
+  background: linear-gradient(135deg, #ff6b1a 0%, #f4511e 100%);
   color: #ffffff !important;
   font-weight: 700;
   padding: 12px 24px;
-  border-radius: 8px;
+  border-radius: 999px;
   text-decoration: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   transition: transform 0.2s, box-shadow 0.2s;
-  box-shadow: 0 4px 14px rgba(255, 87, 34, 0.4);
+  box-shadow: 0 6px 20px rgba(255, 87, 34, 0.42);
 }
 .summit-btn-primary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(255, 87, 34, 0.5);
+  box-shadow: 0 8px 24px rgba(255, 87, 34, 0.55);
   color: #ffffff !important;
 }
 .summit-btn-secondary {
-  background: rgba(255, 255, 255, 0.15);
+  background: rgba(15, 29, 44, 0.65);
   backdrop-filter: blur(8px);
   color: #ffffff !important;
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.28);
   font-weight: 600;
   padding: 12px 22px;
-  border-radius: 8px;
+  border-radius: 999px;
   text-decoration: none;
   display: inline-flex;
   align-items: center;
@@ -274,86 +441,176 @@ input[type="search"].search-field:focus,
   transition: background 0.2s;
 }
 .summit-btn-secondary:hover {
-  background: rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.2);
   color: #ffffff !important;
 }
 .summit-btn-sm {
   padding: 9px 18px;
   font-size: 13px;
 }
-.summit-hero-stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 18px 28px;
-  margin-top: 32px;
-  padding-top: 24px;
-  border-top: 1px solid rgba(255, 255, 255, 0.15);
-}
-.summit-stat-item {
-  min-width: 115px;
-}
-.summit-stat-item h4 {
-  font-size: 22px;
-  font-weight: 800;
-  color: var(--summit-gold);
-  margin: 0 0 3px 0;
-}
-.summit-stat-item span {
-  font-size: 12.5px;
-  color: #cbd5e1;
-}
 
-/* ==============================================================
-   5. THANH CAM KẾT GIÁ TRỊ (FEATURES BAR)
-   ============================================================== */
-.summit-features-bar {
+/* Thanh thống kê kính mờ ở đáy Hero */
+.summit-glass-stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 18px;
-  max-width: 1240px;
-  margin: -15px auto 35px auto;
-  padding: 0 15px;
-  position: relative;
-  z-index: 5;
+  grid-template-columns: repeat(4, 1fr);
+  margin-top: 42px;
+  background: rgba(11, 23, 35, 0.68);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  padding: 16px 26px;
 }
-.summit-feature-card {
-  background: #ffffff;
-  padding: 18px;
-  border-radius: 12px;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.05);
-  border: 1px solid #edf2f7;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  transition: transform 0.2s, box-shadow 0.2s;
-}
-.summit-feature-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.09);
-}
-.summit-feature-icon {
-  font-size: 28px;
-  width: 50px;
-  height: 50px;
-  background: #ecfdf5;
-  border-radius: 10px;
+.summit-glass-stat {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #059669;
+  gap: 14px;
+  padding: 6px 14px;
+  border-right: 1px solid rgba(255, 255, 255, 0.14);
+}
+.summit-glass-stat:last-child {
+  border-right: none;
+}
+.summit-glass-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: rgba(255, 107, 26, 0.14);
+  border: 1px solid rgba(255, 138, 61, 0.35);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
   flex-shrink: 0;
 }
-.summit-feature-text h3 {
-  font-size: 14.5px;
-  font-weight: 700;
-  color: #0f172a;
-  margin: 0 0 3px 0;
+.summit-glass-icon svg {
+  width: 24px;
+  height: 24px;
+  display: block;
 }
-.summit-feature-text p {
-  font-size: 12px;
-  color: #64748b;
+.summit-glass-stat strong {
+  display: block;
+  font-size: 22px;
+  font-weight: 900;
+  color: #ff8a3d;
+  line-height: 1.15;
+}
+.summit-glass-stat span {
+  font-size: 13px;
+  color: #e2e8f0;
+}
+
+/* ==============================================================
+   5. DẢI DANH MỤC NỔI BẬT (DARK BAND GIỐNG MẪU 5 THẺ)
+   ============================================================== */
+.summit-cat-band {
+  background: linear-gradient(180deg, #07131d 0%, #0c1c2a 100%);
+  color: #ffffff;
+  padding: 26px 18px 46px 18px;
+  margin-bottom: 34px;
+}
+.summit-cat-band-inner {
+  max-width: 1240px;
+  margin: 0 auto;
+}
+.summit-cat-band-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+.summit-cat-kicker {
+  display: block;
+  color: #ff7a29;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.summit-cat-band-head h2 {
   margin: 0;
-  line-height: 1.4;
+  font-size: 24px;
+  font-weight: 900;
+  color: #ffffff;
+  letter-spacing: 0.2px;
+}
+.summit-cat-all-btn {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  border-radius: 999px !important;
+  padding: 8px 16px !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.summit-cat-all-btn:hover {
+  background: #ff5722 !important;
+  border-color: #ff5722 !important;
+}
+.summit-cat-showcase-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
+}
+.summit-showcase-card {
+  position: relative;
+  height: 175px;
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  text-decoration: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #0f2233;
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+.summit-showcase-card[hidden] {
+  display: none !important;
+}
+.summit-showcase-card:hover {
+  transform: translateY(-4px);
+  border-color: #ff6b1a;
+}
+.summit-showcase-card img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+  transition: transform 0.35s ease;
+}
+.summit-showcase-card:hover img {
+  transform: scale(1.06);
+}
+.summit-showcase-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(7, 19, 29, 0.08) 0%, rgba(7, 19, 29, 0.88) 88%);
+}
+.summit-showcase-meta {
+  position: relative;
+  z-index: 2;
+  padding: 14px 16px;
+  width: 100%;
+}
+.summit-showcase-meta h3 {
+  margin: 0 0 3px 0;
+  font-size: 15.5px;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.25;
+}
+.summit-showcase-meta span {
+  display: block;
+  font-size: 12px;
+  color: #cbd5e1;
+  line-height: 1.3;
 }
 
 /* ==============================================================
@@ -921,6 +1178,12 @@ span.onsale {
   font-weight: 700;
   color: var(--summit-orange);
 }
+.summit-combo-item-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
 .summit-combo-quick-add {
   flex-shrink: 0;
   background: var(--summit-green-card);
@@ -1331,6 +1594,18 @@ span.onsale {
    14. RESPONSIVE CHO TABLET & ĐIỆN THOẠI (TIÊU CHÍ A1)
    ============================================================== */
 @media (max-width: 1024px) {
+  .summit-cat-showcase-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .summit-glass-stats {
+    grid-template-columns: repeat(2, 1fr);
+    border-radius: 16px;
+    gap: 14px;
+  }
+  .summit-glass-stat {
+    border-right: none;
+    justify-content: flex-start;
+  }
   ul.products,
   .summit-products-section ul.products,
   .storefront-full-width-content ul.products {
@@ -1356,19 +1631,25 @@ span.onsale {
 }
 
 @media (max-width: 768px) {
-  .summit-hero {
-    padding: 38px 20px;
-    margin: 10px 12px 24px 12px;
-    border-radius: 12px;
+  .summit-hero-band {
+    padding: 36px 14px 26px 14px;
   }
-  .summit-hero h1 {
-    font-size: 26px;
+  .summit-hero-scrim {
+    background: linear-gradient(180deg, rgba(6, 16, 25, 0.88) 0%, rgba(6, 16, 25, 0.78) 100%);
   }
-  .summit-hero p {
-    font-size: 14px;
+  .summit-hero-kicker {
+    font-size: 18px;
   }
-  .summit-features-bar {
-    margin: 0 auto 28px auto;
+  .summit-hero-brand {
+    font-size: 40px;
+  }
+  .summit-cat-band-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .summit-glass-stats {
+    grid-template-columns: repeat(2, 1fr);
+    padding: 14px;
   }
   .summit-section-header h2 {
     font-size: 21px;
@@ -1482,6 +1763,100 @@ span.onsale {
 }
 @media (max-width: 768px) {
   .summit-related-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* ==============================================================
+   16. GỢI Ý TRANG BỊ THEO ĐỘ CAO & THỜI TIẾT + LỌC COMBO
+   ============================================================== */
+.summit-altitude-guide {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0 0 22px 0;
+}
+.summit-alt-card {
+  background: #ffffff;
+  border: 1px solid #dbe4ee;
+  border-radius: 12px;
+  padding: 15px 16px;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+}
+.summit-alt-card:hover,
+.summit-alt-card.is-active {
+  border-color: var(--summit-orange);
+  box-shadow: 0 8px 22px rgba(255, 87, 34, 0.14);
+  transform: translateY(-2px);
+}
+.summit-alt-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 800;
+  color: #ffffff;
+  background: var(--summit-green-card);
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+.summit-alt-card.is-active .summit-alt-badge {
+  background: var(--summit-orange);
+}
+.summit-alt-card h3 {
+  margin: 0 0 6px 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: #0f172a;
+}
+.summit-alt-card p {
+  margin: 0;
+  font-size: 12.5px;
+  color: #475569;
+  line-height: 1.5;
+}
+.summit-combo-filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 0 24px 0;
+}
+.summit-combo-pill {
+  background: #ffffff !important;
+  color: #1e293b !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 999px !important;
+  padding: 7px 16px !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.summit-combo-pill:hover,
+.summit-combo-pill.is-active {
+  background: var(--summit-orange) !important;
+  border-color: var(--summit-orange) !important;
+  color: #ffffff !important;
+}
+.summit-combo-card[hidden] {
+  display: none !important;
+}
+.summit-combo-weather {
+  font-size: 12px;
+  color: #0f3826;
+  background: #ecfdf5;
+  border: 1px solid #bbf7d0;
+  border-radius: 8px;
+  padding: 7px 10px;
+  margin: 0 0 12px 0;
+  line-height: 1.45;
+}
+@media (max-width: 900px) {
+  .summit-altitude-guide {
     grid-template-columns: 1fr;
   }
 }

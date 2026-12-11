@@ -28,6 +28,11 @@ if ( file_exists( SUMMITPRO_CORE_DIR . 'includes/ai-advisor.php' ) ) {
 	require_once SUMMITPRO_CORE_DIR . 'includes/ai-advisor.php';
 }
 
+// Nạp module Xem vật phẩm 3D, Thêm Combo 1 chạm & Sự kiện GA4.
+if ( file_exists( SUMMITPRO_CORE_DIR . 'includes/viewer-3d.php' ) ) {
+	require_once SUMMITPRO_CORE_DIR . 'includes/viewer-3d.php';
+}
+
 /**
  * 1. Trả về giá trị cấu hình mặc định (dữ liệu giả lập cho đồ án, có thể sửa trong WP Admin).
  *

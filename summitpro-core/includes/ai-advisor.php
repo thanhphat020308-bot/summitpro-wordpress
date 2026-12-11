@@ -49,7 +49,7 @@ function summitpro_ai_find_matching_products( $question ) {
 
 	// Ánh xạ nhóm từ khóa leo núi sang slug danh mục WooCommerce tương ứng.
 	$keyword_map = array(
-		'combo-tham-hiem'                   => array( 'combo', 'fansipan', 'tà xùa', 'ta xua', 'trọn bộ', 'tron bo', '3n2đ', 'tuyết', 'tuyet' ),
+		'combo-tham-hiem'                   => array( 'combo', 'bà đen', 'ba den', 'tà năng', 'ta nang', 'bidoup', 'lảo thẩn', 'fansipan', 'putaleng', 'tà xùa', 'ta xua', 'cát bà', 'hữu lũng', 'trọn bộ', '3n2đ', '2n1đ', 'tuyết' ),
 		'day-leo-nui-dai-an-toan'           => array( 'dây', 'day', 'đai', 'dai', 'harness', 'động', 'tĩnh', 'beal', 'avao' ),
 		'moc-khoa-carabiner-thiet-bi-ham'   => array( 'carabiner', 'móc', 'moc', 'hãm', 'ham', 'grigri', 'reverso', 'tụt dây', 'số 8' ),
 		'mu-bao-hiem-kinh-bao-ho'           => array( 'mũ', 'mu', 'nón', 'non', 'kính', 'kinh', 'helmet', 'julbo', 'boreo' ),
@@ -117,8 +117,8 @@ function summitpro_ai_build_local_reply( $question, $items ) {
 		return "Các thiết bị bảo hộ cá nhân (PPE) tại SummitPro tham chiếu tiêu chuẩn quốc tế như UIAA 101 / EN 892 (dây động), UIAA 121 / EN 12275 (móc khóa Carabiner), UIAA 106 / EN 12492 (mũ bảo hiểm) và áp dụng chính sách bảo hành chính hãng 24 tháng. Bạn nên đối chiếu ký hiệu kiểm định trực tiếp trên thân thiết bị và tài liệu nhà sản xuất trước khi leo.";
 	}
 
-	if ( false !== strpos( $q_lower, 'combo' ) || false !== strpos( $q_lower, 'fansipan' ) || false !== strpos( $q_lower, 'tà xùa' ) ) {
-		return "Với hành trình trekking hoặc leo núi trọn gói, bạn có thể xem 3 Gói Combo dạng Nhóm của SummitPro (Fansipan 3N2Đ, Rock Climbing vách đá, hoặc Leo núi tuyết) để chọn mua đủ 5 thiết bị tương thích ngay trong 1 lần đặt hàng.";
+	if ( false !== strpos( $q_lower, 'combo' ) || false !== strpos( $q_lower, 'bà đen' ) || false !== strpos( $q_lower, 'ba den' ) || false !== strpos( $q_lower, 'tà năng' ) || false !== strpos( $q_lower, 'fansipan' ) || false !== strpos( $q_lower, 'tà xùa' ) ) {
+		return "SummitPro hiện có sẵn 6 Gói Combo theo từng đỉnh núi Việt Nam (Núi Bà Đen 986m, Bidoup – Tà Năng, Tà Xùa – Lảo Thẩn 2.860m, Fansipan – Putaleng 3.143m, Vách đá Hữu Lũng – Cát Bà, và Núi tuyết >3.500m). Bạn có thể bấm 'Xem danh sách' để xoay Xem 3D từng món hoặc bấm 'Chọn Mua Combo' để thêm trọn bộ vào giỏ!";
 	}
 
 	if ( ! empty( $items ) ) {
