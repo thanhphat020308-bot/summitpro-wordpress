@@ -132,13 +132,13 @@ $summit_combos = array(
 		'fallback_id' => array( 19, 13, 29, 30, 21, 70 ),
 	),
 	array(
-		'slug'        => 'combo-leo-nui-tuyet-cao-do',
-		'badge'       => 'CỰC HÀN • > 3.500M',
-		'fallback'    => 'Combo Leo Núi Tuyết & Cao Độ Lớn (> 3.500 m)',
-		'summary'     => 'Băng giá, gió bão, nhiệt độ âm sâu (< 0°C) và tia UV tuyết gắt.',
-		'weather'     => '❄️ Trang bị bắt buộc: Giày đinh 12 răng, rìu băng, kính Cat 4, lều 4 mùa & túi ngủ -15°C.',
-		'img'         => $img_base . 'combo-snow-peak.jpg',
-		'fallback_id' => array( 46, 41, 25, 55, 59 ),
+		'slug'        => 'combo-bach-moc-luong-tu',
+		'badge'       => 'NÚI MUỐI • 3.046M',
+		'fallback'    => 'Combo Chinh Phục Bạch Mộc Lương Tử (3.046 m • 3N2Đ)',
+		'summary'     => 'Đỉnh Kỳ Quan San (Lai Châu – Lào Cai) nhiều gió, biển mây & đêm rét (2–10°C).',
+		'weather'     => '🧥 Nên mặc: Áo giữ nhiệt + áo gió ấm, giày chống trượt, lều 2 người, túi ngủ ấm & bếp nấu.',
+		'img'         => $img_base . 'combo-bach-moc.jpg',
+		'fallback_id' => array( 50, 37, 57, 59, 64 ),
 	),
 );
 ?>
