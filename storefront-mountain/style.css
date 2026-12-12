@@ -2358,6 +2358,24 @@ html[data-summit-theme="dark"] body:not(.page-template-template-homepage) .summi
 html[data-summit-theme="dark"] body:not(.page-template-template-homepage) .summit-contact-header p {
   color: #cbd5e1 !important;
 }
+html[data-summit-theme="dark"] body:not(.page-template-template-homepage) .entry-content div[style*="background: #f8fafc"],
+html[data-summit-theme="dark"] body:not(.page-template-template-homepage) .entry-content div[style*="background:#f8fafc"],
+html[data-summit-theme="dark"] body:not(.page-template-template-homepage) .entry-content div[style*="background: #fff"],
+html[data-summit-theme="dark"] body:not(.page-template-template-homepage) .entry-content div[style*="background: #ffffff"] {
+  background: #0d1d2d !important;
+  color: #e2e8f0 !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28) !important;
+}
+html[data-summit-theme="dark"] body:not(.page-template-template-homepage) .entry-content div[style*="background: #f8fafc"] h3[style*="#ff5722"],
+html[data-summit-theme="dark"] body:not(.page-template-template-homepage) .entry-content div[style*="background:#f8fafc"] h3[style*="#ff5722"] {
+  color: #ff7849 !important;
+}
+html[data-summit-theme="dark"] body:not(.page-template-template-homepage) .entry-content div[style*="border-left: 4px solid #0f3826"] {
+  border-left-color: #22c55e !important;
+}
 
 
 
