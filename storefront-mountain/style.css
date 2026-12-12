@@ -115,85 +115,31 @@ body {
 }
 
 /* ==============================================================
-   3. HEADER DARK GLASS 1 HÀNG (LOGO + MENU PILL + TÌM KIẾM + GIỎ HÀNG)
+   3. HEADER DARK GLASS, PILL NAVIGATION, TÌM KIẾM & GIỎ HÀNG (ĐỘ TƯƠNG PHẢN CAO)
    ============================================================== */
 #masthead.site-header {
   background: linear-gradient(180deg, #050d16 0%, #091726 100%) !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
-  padding-top: 10px !important;
-  padding-bottom: 10px !important;
+  padding-top: 12px !important;
+  padding-bottom: 12px !important;
   position: relative;
   z-index: 999;
 }
-#masthead.site-header > .col-full {
-  max-width: 1320px;
-}
-@media (min-width: 1025px) {
-  #masthead.site-header > .col-full {
-    display: flex !important;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px 18px;
-  }
-  #masthead .site-branding {
-    order: 1;
-    flex: 0 1 auto;
-    margin-bottom: 0 !important;
-    width: auto !important;
-    float: none !important;
-  }
-  #masthead .storefront-primary-navigation {
-    order: 2;
-    flex: 1 1 auto;
-    margin: 0 !important;
-    padding: 0 !important;
-    width: auto !important;
-    display: flex;
-    justify-content: center;
-    border: none !important;
-  }
-  #masthead .storefront-primary-navigation > .col-full {
-    display: flex !important;
-    align-items: center;
-    gap: 12px;
-    padding: 0 !important;
-    margin: 0 !important;
-    max-width: none !important;
-  }
-  #masthead .site-search {
-    order: 3;
-    width: 210px !important;
-    flex: 0 0 210px;
-    float: none !important;
-    margin: 0 !important;
-    clear: none !important;
-  }
-  #masthead .site-header-cart {
-    order: 4;
-    width: auto !important;
-    flex: 0 0 auto;
-    float: none !important;
-    margin: 0 !important;
-  }
-  #masthead .main-navigation {
-    width: auto !important;
-    float: none !important;
-    margin-right: 0 !important;
-  }
+#masthead.site-header .col-full {
+  max-width: 1280px;
 }
 #masthead .site-branding {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+  display: flex !important;
+  align-items: center !important;
+  gap: 14px;
 }
 #masthead .site-branding .custom-logo-link {
   display: inline-flex;
   flex-shrink: 0;
 }
 #masthead .site-branding .custom-logo {
-  max-height: 42px !important;
+  max-height: 48px !important;
   width: auto !important;
   border-radius: 10px;
   border: 1px solid rgba(255, 107, 26, 0.55);
@@ -201,12 +147,12 @@ body {
 #masthead .summit-brand-text {
   display: flex;
   flex-direction: column;
-  line-height: 1.15;
+  line-height: 1.25;
 }
 #masthead .summit-brand-name {
   color: #ffffff !important;
   font-weight: 900 !important;
-  font-size: 18px !important;
+  font-size: 19px !important;
   letter-spacing: 0.4px;
   text-decoration: none !important;
 }
@@ -214,11 +160,14 @@ body {
   color: #ff6b1a !important;
 }
 #masthead .summit-brand-tagline-inline {
-  display: none !important;
+  color: #f8fafc !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.2px;
 }
 #masthead .summit-brand-sub {
   color: #cbd5e1 !important;
-  font-size: 10.5px !important;
+  font-size: 12px !important;
   font-weight: 600 !important;
   margin-top: 2px;
 }

@@ -274,11 +274,11 @@
   letter-spacing: 0.3px;
 }
 
-/* Bong bóng lời chào cạnh Robot */
+/* Bong bóng lời chào nằm phía trên nón Robot (không che chữ thanh thống kê) */
 .summit-ai-speech {
   position: absolute;
-  left: 88px;
-  bottom: 42px;
+  left: 6px;
+  bottom: 132px;
   width: 215px;
   background: #ffffff;
   color: #0f2436;
@@ -511,10 +511,10 @@
 
 
 
-/* 5. Cụm nút chuyển chế độ Sáng / Tối / Tự động */
+/* 5. Cụm nút chuyển chế độ Sáng / Tối / Tự động (không đè lên Topbar/Showroom) */
 .summit-theme-switcher {
   position: fixed;
-  top: 52px;
+  top: 175px;
   right: 18px;
   z-index: 9992;
   display: inline-flex;
@@ -526,6 +526,9 @@
   border-radius: 999px;
   padding: 4px;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+}
+body.admin-bar .summit-theme-switcher {
+  top: 205px;
 }
 .summit-mode-btn {
   display: inline-flex;
