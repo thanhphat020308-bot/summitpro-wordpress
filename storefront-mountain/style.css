@@ -2359,3 +2359,319 @@ html[data-summit-theme="dark"] body:not(.page-template-template-homepage) .summi
   color: #cbd5e1 !important;
 }
 
+
+
+/* ==============================================================
+   20. THIẾT KẾ LẠI TRANG GIỎ HÀNG (THEO MẪU ALPINE HERO + 2 CỘT + SÁNG/TỐI)
+   ============================================================== */
+.woocommerce-cart .storefront-breadcrumb,
+.woocommerce-cart .entry-header {
+  display: none !important;
+}
+.woocommerce-cart .site-content > .col-full {
+  max-width: 1280px !important;
+}
+.woocommerce-cart .content-area {
+  margin-bottom: 24px !important;
+}
+
+/* Banner Giỏ Hàng */
+.summit-cart-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 38px 18px 74px 18px;
+  background: #07131d;
+}
+.summit-cart-hero-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center 40%;
+  z-index: 0;
+}
+.summit-cart-hero-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(90deg, rgba(6, 16, 25, 0.92) 0%, rgba(6, 16, 25, 0.65) 45%, rgba(6, 16, 25, 0.16) 100%);
+}
+.summit-cart-hero-inner {
+  position: relative;
+  z-index: 2;
+  max-width: 1240px;
+  margin: 0 auto;
+}
+.summit-cart-crumb {
+  font-size: 13px;
+  font-weight: 600;
+  color: #cbd5e1;
+  margin-bottom: 8px;
+}
+.summit-cart-crumb a {
+  color: #fb923c !important;
+  text-decoration: none;
+}
+.summit-cart-hero-inner h1 {
+  margin: 0 0 6px 0;
+  font-size: 42px;
+  font-weight: 900;
+  font-style: italic;
+  color: #ffffff !important;
+  line-height: 1.1;
+}
+.summit-cart-hero-inner p {
+  margin: 0 0 10px 0;
+  font-size: 15px;
+  font-style: italic;
+  color: #e2e8f0;
+}
+.summit-cart-accent-line {
+  display: block;
+  width: 240px;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ff6b1a 0%, rgba(255, 107, 26, 0) 100%);
+}
+
+/* Đẩy khung Giỏ Hàng WooCommerce Blocks nổi lên chồng nhẹ lên đáy Banner */
+.woocommerce-cart .wp-block-woocommerce-cart {
+  position: relative;
+  z-index: 5;
+  margin-top: -46px !important;
+}
+.woocommerce-cart .wc-block-cart {
+  gap: 24px !important;
+  align-items: flex-start !important;
+}
+.woocommerce-cart .wc-block-cart__main,
+.woocommerce-cart .wc-block-cart__sidebar {
+  background: #0d1d2d !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 18px !important;
+  padding: 24px !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.32) !important;
+}
+.woocommerce-cart table.wc-block-cart-items {
+  margin: 0 !important;
+}
+.woocommerce-cart table.wc-block-cart-items th {
+  background: transparent !important;
+  color: #94a3b8 !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+  padding-bottom: 12px !important;
+}
+.woocommerce-cart table.wc-block-cart-items td {
+  background: transparent !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  padding: 18px 8px !important;
+  vertical-align: middle !important;
+}
+.woocommerce-cart .wc-block-cart-item__image img {
+  border-radius: 12px !important;
+  background: #ffffff;
+  padding: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+.woocommerce-cart .wc-block-components-product-name {
+  color: #ffffff !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  text-decoration: none !important;
+}
+.woocommerce-cart .wc-block-components-product-name:hover {
+  color: #ff8a3d !important;
+}
+.woocommerce-cart .wc-block-cart-item__prices,
+.woocommerce-cart .wc-block-cart-item__total .wc-block-formatted-money-amount {
+  color: #ff8a3d !important;
+  font-weight: 800 !important;
+}
+.woocommerce-cart .wc-block-components-product-badge {
+  background: rgba(16, 185, 129, 0.16) !important;
+  color: #6ee7b7 !important;
+  border: 1px solid rgba(52, 211, 153, 0.3) !important;
+  border-radius: 999px !important;
+}
+.woocommerce-cart .wc-block-components-quantity-selector {
+  border-radius: 999px !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  background: #08131e !important;
+  overflow: hidden;
+}
+.woocommerce-cart .wc-block-components-quantity-selector__button {
+  color: #ff8a3d !important;
+  font-weight: 800 !important;
+}
+.woocommerce-cart .wc-block-components-quantity-selector__input {
+  color: #ffffff !important;
+  font-weight: 700 !important;
+}
+.woocommerce-cart .wc-block-cart-item__remove-link {
+  color: #94a3b8 !important;
+  font-size: 12px !important;
+  text-decoration: underline !important;
+}
+.woocommerce-cart .wc-block-cart-item__remove-link:hover {
+  color: #f87171 !important;
+}
+
+/* Cột Tổng đơn hàng bên phải */
+.woocommerce-cart .wc-block-cart__totals-title {
+  color: #ffffff !important;
+  font-size: 17px !important;
+  font-weight: 800 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+  padding-bottom: 12px !important;
+}
+.woocommerce-cart .wc-block-components-totals-item__label,
+.woocommerce-cart .wc-block-components-totals-item__description {
+  color: #cbd5e1 !important;
+}
+.woocommerce-cart .wc-block-components-totals-item__value,
+.woocommerce-cart .wc-block-components-totals-footer-item .wc-block-components-totals-item__value {
+  color: #ff8a3d !important;
+  font-weight: 900 !important;
+}
+.woocommerce-cart .wc-block-components-totals-footer-item .wc-block-components-totals-item__value {
+  font-size: 22px !important;
+}
+.woocommerce-cart .wc-block-cart__submit-button {
+  background: linear-gradient(135deg, #ff6b1a 0%, #ff5722 100%) !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 999px !important;
+  font-weight: 800 !important;
+  font-size: 15px !important;
+  padding: 14px 20px !important;
+  box-shadow: 0 8px 22px rgba(255, 87, 34, 0.38) !important;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.woocommerce-cart .wc-block-cart__submit-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 26px rgba(255, 87, 34, 0.5) !important;
+}
+
+/* Hàng nút Xóa tất cả + Tiếp tục mua sắm & Thanh cam kết dưới Giỏ hàng */
+.summit-cart-extras-wrap {
+  margin-top: 20px;
+}
+.summit-cart-quick-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 26px;
+}
+.summit-cart-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #0d1d2d !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  border-radius: 999px !important;
+  padding: 9px 18px !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  text-decoration: none !important;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.summit-cart-action-btn:hover {
+  border-color: #ff6b1a !important;
+  color: #ff8a3d !important;
+}
+.summit-cart-action-btn--danger:hover {
+  background: rgba(220, 38, 38, 0.15) !important;
+  border-color: #ef4444 !important;
+  color: #fca5a5 !important;
+}
+.summit-cart-trust-bar {
+  margin-top: 8px !important;
+}
+
+/* Chế độ Sáng (Alpine Daylight) cho Trang Giỏ Hàng */
+html[data-summit-theme="light"] .summit-cart-hero {
+  background: #e6eff6;
+}
+html[data-summit-theme="light"] .summit-cart-hero-bg {
+  background-image: url('assets/images/hero-mountain-day.jpg') !important;
+}
+html[data-summit-theme="light"] .summit-cart-hero-scrim {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.68) 42%, rgba(255, 255, 255, 0) 68%) !important;
+}
+html[data-summit-theme="light"] .summit-cart-crumb {
+  color: #475569;
+}
+html[data-summit-theme="light"] .summit-cart-hero-inner h1 {
+  color: #0f2436 !important;
+}
+html[data-summit-theme="light"] .summit-cart-hero-inner p {
+  color: #334155;
+}
+html[data-summit-theme="light"] .woocommerce-cart .wc-block-cart__main,
+html[data-summit-theme="light"] .woocommerce-cart .wc-block-cart__sidebar {
+  background: rgba(255, 255, 255, 0.97) !important;
+  border: 1px solid #dce6f0 !important;
+  box-shadow: 0 14px 36px rgba(15, 36, 54, 0.1) !important;
+}
+html[data-summit-theme="light"] .woocommerce-cart table.wc-block-cart-items th {
+  color: #475569 !important;
+  border-bottom-color: #e2e8f0 !important;
+}
+html[data-summit-theme="light"] .woocommerce-cart table.wc-block-cart-items td {
+  border-bottom-color: #edf2f7 !important;
+}
+html[data-summit-theme="light"] .woocommerce-cart .wc-block-cart-item__image img {
+  border-color: #e2e8f0;
+}
+html[data-summit-theme="light"] .woocommerce-cart .wc-block-components-product-name,
+html[data-summit-theme="light"] .woocommerce-cart .wc-block-cart__totals-title {
+  color: #0f2436 !important;
+}
+html[data-summit-theme="light"] .woocommerce-cart .wc-block-cart__totals-title {
+  border-bottom-color: #e2e8f0 !important;
+}
+html[data-summit-theme="light"] .woocommerce-cart .wc-block-components-totals-item__label,
+html[data-summit-theme="light"] .woocommerce-cart .wc-block-components-totals-item__description {
+  color: #475569 !important;
+}
+html[data-summit-theme="light"] .woocommerce-cart .wc-block-components-quantity-selector {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+}
+html[data-summit-theme="light"] .woocommerce-cart .wc-block-components-quantity-selector__input {
+  color: #0f2436 !important;
+}
+html[data-summit-theme="light"] .woocommerce-cart .wc-block-components-product-badge {
+  background: #ecfdf5 !important;
+  color: #047857 !important;
+  border-color: #a7f3d0 !important;
+}
+html[data-summit-theme="light"] .summit-cart-action-btn {
+  background: #ffffff !important;
+  color: #0f2436 !important;
+  border-color: #cbd5e1 !important;
+  box-shadow: 0 4px 12px rgba(15, 36, 54, 0.06);
+}
+html[data-summit-theme="light"] .summit-cart-action-btn--danger:hover {
+  background: #fef2f2 !important;
+  color: #dc2626 !important;
+}
+@media (max-width: 768px) {
+  .summit-cart-hero {
+    padding: 26px 14px 56px 14px;
+  }
+  .summit-cart-hero-inner h1 {
+    font-size: 30px;
+  }
+  .woocommerce-cart .wc-block-cart__main,
+  .woocommerce-cart .wc-block-cart__sidebar {
+    padding: 16px !important;
+  }
+}

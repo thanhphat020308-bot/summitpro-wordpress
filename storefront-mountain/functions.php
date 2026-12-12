@@ -431,3 +431,108 @@ function summit_exclude_combos_from_shop_archive( $q ) {
 	}
 }
 add_action( 'woocommerce_product_query', 'summit_exclude_combos_from_shop_archive' );
+
+
+/**
+ * 9. Thiết kế trang Giỏ Hàng theo mẫu Alpine (Banner núi + Nút Xóa tất cả / Tiếp tục mua sắm + Thanh cam kết).
+ *    Giữ nguyên 100% logic WooCommerce Cart Block (cập nhật số lượng, xóa món, mã giảm giá, thanh toán).
+ */
+function summit_cart_clear_handler() {
+	if ( isset( $_POST['summit_clear_cart'] ) && function_exists( 'WC' ) && WC()->cart ) {
+		if ( isset( $_POST['summit_clear_cart_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['summit_clear_cart_nonce'] ) ), 'summit_clear_cart_action' ) ) {
+			WC()->cart->empty_cart();
+			wp_safe_redirect( wc_get_cart_url() );
+			exit;
+		}
+	}
+}
+add_action( 'template_redirect', 'summit_cart_clear_handler' );
+
+function summit_render_cart_hero_banner() {
+	if ( ! function_exists( 'is_cart' ) || ! is_cart() ) {
+		return;
+	}
+	$img_base = trailingslashit( get_stylesheet_directory_uri() ) . 'assets/images/';
+	?>
+	<section class="summit-cart-hero" aria-label="Tiêu đề Giỏ Hàng">
+		<div class="summit-cart-hero-bg" style="background-image: url('<?php echo esc_url( $img_base . 'hero-mountain.jpg' ); ?>');"></div>
+		<div class="summit-cart-hero-scrim"></div>
+		<div class="summit-cart-hero-inner">
+			<div class="summit-cart-crumb">
+				<a href="<?php echo esc_url( home_url( '/' ) ); ?>">Trang chủ</a>
+				<span aria-hidden="true"> › </span>
+				<span>Giỏ Hàng</span>
+			</div>
+			<h1>Giỏ Hàng</h1>
+			<p>Chuẩn bị hành trang, sẵn sàng cho hành trình tiếp theo!</p>
+			<span class="summit-cart-accent-line" aria-hidden="true"></span>
+		</div>
+	</section>
+	<?php
+}
+add_action( 'storefront_before_content', 'summit_render_cart_hero_banner', 10 );
+
+function summit_render_cart_footer_extras() {
+	if ( ! function_exists( 'is_cart' ) || ! is_cart() ) {
+		return;
+	}
+	$shop_url = function_exists( 'summit_get_shop_url' ) ? summit_get_shop_url() : home_url( '/cua-hang/' );
+	$is_empty = function_exists( 'WC' ) && WC()->cart ? WC()->cart->is_empty() : true;
+	?>
+	<div class="summit-cart-extras-wrap">
+		<div class="summit-cart-quick-actions">
+			<?php if ( ! $is_empty ) : ?>
+				<form method="post" action="<?php echo esc_url( wc_get_cart_url() ); ?>" class="summit-clear-cart-form">
+					<?php wp_nonce_field( 'summit_clear_cart_action', 'summit_clear_cart_nonce' ); ?>
+					<button type="submit" name="summit_clear_cart" value="1" class="summit-cart-action-btn summit-cart-action-btn--danger" onclick="return confirm('Bạn có chắc muốn xóa toàn bộ sản phẩm trong giỏ hàng?');">
+						🗑️ Xóa tất cả
+					</button>
+				</form>
+			<?php endif; ?>
+			<a href="<?php echo esc_url( $shop_url ); ?>" class="summit-cart-action-btn">
+				← Tiếp tục mua sắm
+			</a>
+		</div>
+
+		<div class="summit-glass-stats summit-cart-trust-bar" aria-label="Cam kết SummitPro">
+			<div class="summit-glass-stat">
+				<span class="summit-glass-icon" aria-hidden="true">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+				</span>
+				<div>
+					<strong>100%</strong>
+					<span>Kiểm định an toàn</span>
+				</div>
+			</div>
+			<div class="summit-glass-stat">
+				<span class="summit-glass-icon" aria-hidden="true">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg>
+				</span>
+				<div>
+					<strong>33+</strong>
+					<span>Mẫu thiết bị chuyên dụng</span>
+				</div>
+			</div>
+			<div class="summit-glass-stat">
+				<span class="summit-glass-icon" aria-hidden="true">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+				</span>
+				<div>
+					<strong>24 Tháng</strong>
+					<span>Bảo hành chính hãng</span>
+				</div>
+			</div>
+			<div class="summit-glass-stat">
+				<span class="summit-glass-icon" aria-hidden="true">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+				</span>
+				<div>
+					<strong>24/7</strong>
+					<span>Tư vấn kỹ thuật</span>
+				</div>
+			</div>
+		</div>
+	</div>
+	<?php
+}
+add_action( 'storefront_page_after', 'summit_render_cart_footer_extras', 15 );
