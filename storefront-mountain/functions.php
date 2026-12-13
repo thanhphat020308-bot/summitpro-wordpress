@@ -536,3 +536,25 @@ function summit_render_cart_footer_extras() {
 	<?php
 }
 add_action( 'storefront_page_after', 'summit_render_cart_footer_extras', 15 );
+
+/**
+ * 10. Đồng bộ URL tài nguyên (CSS/JS/Font icon) khi truy cập qua localhost:8080
+ * Tránh trình duyệt chặn FontAwesome theo chính sách CORS gây lỗi ô vuông (□).
+ */
+function summit_local_asset_url_fix( $src ) {
+	if ( empty( $_SERVER['HTTP_HOST'] ) ) {
+		return $src;
+	}
+	$host = strtolower( wp_unslash( $_SERVER['HTTP_HOST'] ) );
+	if ( strpos( $host, 'localhost' ) === 0 || strpos( $host, '127.0.0.1' ) === 0 ) {
+		$scheme   = is_ssl() ? 'https://' : 'http://';
+		$site_url = untrailingslashit( home_url() );
+		$local    = $scheme . $host;
+		if ( strpos( $src, $site_url ) === 0 ) {
+			return $local . substr( $src, strlen( $site_url ) );
+		}
+	}
+	return $src;
+}
+add_filter( 'style_loader_src', 'summit_local_asset_url_fix', 99 );
+add_filter( 'script_loader_src', 'summit_local_asset_url_fix', 99 );

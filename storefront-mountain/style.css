@@ -2693,3 +2693,20 @@ html[data-summit-theme="light"] .summit-cart-action-btn--danger:hover {
     padding: 16px !important;
   }
 }
+
+/* ==============================================================
+   21. BẢO VỆ ICON FONT AWESOME 5 FREE (TRÁNH LỖI Ô VUÔNG □)
+   ============================================================== */
+.widget_search form:not(.wp-block-search)::before,
+.widget_product_search form:not(.wp-block-search)::before,
+.main-navigation ul.menu > li.menu-item-has-children > a::after,
+.main-navigation ul.menu > li.page_item_has_children > a::after,
+.main-navigation ul.nav-menu > li.menu-item-has-children > a::after,
+.main-navigation ul.nav-menu > li.page_item_has_children > a::after,
+.site-header-cart .cart-contents::after,
+.handheld-navigation ul.menu li button::after,
+.site-main nav.navigation .nav-previous a::before,
+.site-main nav.navigation .nav-next a::after {
+  font-family: "Font Awesome 5 Free" !important;
+  font-weight: 900 !important;
+}
