@@ -343,9 +343,10 @@ $summit_combos = array(
 									</span>
 								</div>
 								<a
-									href="<?php echo esc_url( $combo_url ); ?>"
+									href="<?php echo esc_url( $combo_id ? $combo_url : ( function_exists( 'wc_get_cart_url' ) ? wc_get_cart_url() : $shop_url ) ); ?>"
 									class="summit-btn-primary summit-btn-sm summit-combo-buy-btn"
 									data-combo-id="<?php echo esc_attr( $combo_id ); ?>"
+									data-item-ids="<?php echo esc_attr( implode( ',', array_map( function( $item ) { return $item->get_id(); }, $child_items ) ) ); ?>"
 									data-combo-slug="<?php echo esc_attr( $combo_cfg['slug'] ); ?>"
 									data-combo-name="<?php echo esc_attr( $combo_name ); ?>"
 									data-combo-value="<?php echo esc_attr( $total_price ); ?>"
