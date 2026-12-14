@@ -459,6 +459,7 @@ function summit_render_cart_hero_banner() {
 		<div class="summit-cart-hero-scrim"></div>
 		<div class="summit-cart-hero-inner">
 			<div class="summit-cart-crumb">
+				<svg class="summit-cart-crumb-icon" viewBox="0 0 28 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 14L8.5 3.5L14 11L19.5 4.5L27 14"/></svg>
 				<a href="<?php echo esc_url( home_url( '/' ) ); ?>">Trang chủ</a>
 				<span aria-hidden="true"> › </span>
 				<span>Giỏ Hàng</span>
@@ -533,6 +534,47 @@ function summit_render_cart_footer_extras() {
 			</div>
 		</div>
 	</div>
+	<script>
+	(function() {
+		function enhanceCartLayout() {
+			var sidebar = document.querySelector('.woocommerce-cart .wc-block-cart__sidebar');
+			if (sidebar && !sidebar.querySelector('.summit-cart-pay-methods')) {
+				var payHtml = document.createElement('div');
+				payHtml.className = 'summit-cart-pay-methods';
+				payHtml.innerHTML =
+					'<div class="summit-cart-pay-divider"><span>Hoặc thanh toán với</span></div>' +
+					'<div class="summit-cart-pay-badges">' +
+						'<span class="summit-pay-badge summit-pay-visa">VISA</span>' +
+						'<span class="summit-pay-badge summit-pay-mc"><i class="mc-r"></i><i class="mc-y"></i></span>' +
+						'<span class="summit-pay-badge summit-pay-atm">ATM</span>' +
+						'<span class="summit-pay-badge summit-pay-momo">MOMO</span>' +
+						'<span class="summit-pay-badge summit-pay-cod">COD</span>' +
+					'</div>';
+				sidebar.appendChild(payHtml);
+			}
+
+			var mainCol = document.querySelector('.woocommerce-cart .wc-block-cart__main');
+			var actions = document.querySelector('.summit-cart-quick-actions');
+			if (mainCol && actions && !mainCol.contains(actions)) {
+				mainCol.appendChild(actions);
+			}
+		}
+
+		if (document.readyState === 'loading') {
+			document.addEventListener('DOMContentLoaded', enhanceCartLayout);
+		} else {
+			enhanceCartLayout();
+		}
+
+		var target = document.querySelector('.woocommerce-cart .wp-block-woocommerce-cart') || document.body;
+		if (window.MutationObserver && target) {
+			var obs = new MutationObserver(function() {
+				enhanceCartLayout();
+			});
+			obs.observe(target, { childList: true, subtree: true });
+		}
+	})();
+	</script>
 	<?php
 }
 add_action( 'storefront_page_after', 'summit_render_cart_footer_extras', 15 );

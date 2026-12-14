@@ -2443,10 +2443,19 @@ html[data-summit-theme="dark"] body:not(.page-template-template-homepage) .entry
   margin: 0 auto;
 }
 .summit-cart-crumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font-size: 13px;
   font-weight: 600;
   color: #cbd5e1;
   margin-bottom: 8px;
+}
+.summit-cart-crumb-icon {
+  width: 28px;
+  height: 16px;
+  color: #ff6b1a;
+  flex-shrink: 0;
 }
 .summit-cart-crumb a {
   color: #fb923c !important;
@@ -2704,6 +2713,135 @@ html[data-summit-theme="light"] .summit-cart-action-btn--danger:hover {
   background: #fef2f2 !important;
   color: #dc2626 !important;
 }
+
+/* Nút Xóa tất cả & Tiếp tục mua sắm khi nằm trong thẻ trái + Khối phương thức thanh toán & Coupon */
+.woocommerce-cart .wc-block-cart__main .summit-cart-quick-actions {
+  margin-top: 18px;
+  margin-bottom: 0;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+html[data-summit-theme="light"] .woocommerce-cart .wc-block-cart__main .summit-cart-quick-actions {
+  border-top-color: #edf2f7;
+}
+.woocommerce-cart .wc-block-components-totals-coupon__link,
+.woocommerce-cart .wc-block-components-panel__button {
+  color: #f8fafc !important;
+  font-weight: 700 !important;
+}
+html[data-summit-theme="light"] .woocommerce-cart .wc-block-components-totals-coupon__link,
+html[data-summit-theme="light"] .woocommerce-cart .wc-block-components-panel__button {
+  color: #0f2436 !important;
+}
+.woocommerce-cart .wc-block-components-totals-coupon__input input {
+  background: #08131e !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  border-radius: 10px !important;
+}
+html[data-summit-theme="light"] .woocommerce-cart .wc-block-components-totals-coupon__input input {
+  background: #ffffff !important;
+  color: #0f2436 !important;
+  border-color: #cbd5e1 !important;
+}
+.woocommerce-cart .wc-block-cart__empty-cart {
+  background: #0d1d2d;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 18px;
+  padding: 40px 24px;
+  text-align: center;
+  color: #e2e8f0;
+}
+html[data-summit-theme="light"] .woocommerce-cart .wc-block-cart__empty-cart {
+  background: #ffffff;
+  border-color: #dce6f0;
+  color: #334155;
+}
+.summit-cart-pay-methods {
+  margin-top: 16px;
+  padding-top: 4px;
+}
+.summit-cart-pay-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #94a3b8;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+.summit-cart-pay-divider::before,
+.summit-cart-pay-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.14);
+}
+html[data-summit-theme="light"] .summit-cart-pay-divider {
+  color: #64748b;
+}
+html[data-summit-theme="light"] .summit-cart-pay-divider::before,
+html[data-summit-theme="light"] .summit-cart-pay-divider::after {
+  background: #e2e8f0;
+}
+.summit-cart-pay-badges {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.summit-pay-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  color: #0f2436;
+}
+.summit-pay-visa {
+  color: #1d4ed8;
+  font-style: italic;
+}
+.summit-pay-mc {
+  gap: 0;
+}
+.summit-pay-mc i {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+.summit-pay-mc .mc-r {
+  background: #ef4444;
+}
+.summit-pay-mc .mc-y {
+  background: #f59e0b;
+  margin-left: -4px;
+  opacity: 0.9;
+}
+.summit-pay-atm {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  color: #ffffff;
+}
+.summit-pay-momo {
+  background: #be185d;
+  border-color: #be185d;
+  color: #ffffff;
+}
+.summit-pay-cod {
+  background: #0f766e;
+  border-color: #0f766e;
+  color: #ffffff;
+}
+
 @media (max-width: 768px) {
   .summit-cart-hero {
     padding: 26px 14px 56px 14px;
