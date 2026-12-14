@@ -2304,10 +2304,26 @@ html[data-summit-theme="dark"] body:not(.page-template-template-homepage) .site-
 html[data-summit-theme="dark"] body:not(.page-template-template-homepage) h1,
 html[data-summit-theme="dark"] body:not(.page-template-template-homepage) h2,
 html[data-summit-theme="dark"] body:not(.page-template-template-homepage) h3,
+html[data-summit-theme="dark"] body:not(.page-template-template-homepage) h1 a,
+html[data-summit-theme="dark"] body:not(.page-template-template-homepage) h2 a,
+html[data-summit-theme="dark"] body:not(.page-template-template-homepage) h3 a,
 html[data-summit-theme="dark"] body:not(.page-template-template-homepage) .woocommerce-products-header__title,
 html[data-summit-theme="dark"] body:not(.page-template-template-homepage) .entry-title,
+html[data-summit-theme="dark"] body:not(.page-template-template-homepage) .entry-title a,
 html[data-summit-theme="dark"] body:not(.page-template-template-homepage) .product_title {
   color: #ffffff !important;
+}
+html[data-summit-theme="dark"] body:not(.page-template-template-homepage) .entry-title a:hover {
+  color: #fb923c !important;
+}
+html[data-summit-theme="dark"] body:not(.page-template-template-homepage) .entry-meta,
+html[data-summit-theme="dark"] body:not(.page-template-template-homepage) .entry-meta a,
+html[data-summit-theme="dark"] body:not(.page-template-template-homepage) .posted-on,
+html[data-summit-theme="dark"] body:not(.page-template-template-homepage) .posted-on a,
+html[data-summit-theme="dark"] body:not(.page-template-template-homepage) .cat-links,
+html[data-summit-theme="dark"] body:not(.page-template-template-homepage) .cat-links a,
+html[data-summit-theme="dark"] body:not(.page-template-template-homepage) .comments-link a {
+  color: #94a3b8 !important;
 }
 html[data-summit-theme="dark"] body:not(.page-template-template-homepage) .woocommerce-breadcrumb,
 html[data-summit-theme="dark"] body:not(.page-template-template-homepage) .woocommerce-breadcrumb a,
