@@ -107,7 +107,8 @@ Sau đó mở **Pull Request (PR)** trên GitHub → một thành viên khác re
 New-Item -ItemType Directory -Force -Path D:\wordpress\backups | Out-Null
 
 # 1. Sao lưu Database chuẩn UTF-8 (.sql)
-docker exec wp_db sh -c 'mariadb-dump --default-character-set=utf8mb4 -u"$MARIADB_USER" -p"$MARIADB_PASSWORD" "$MARIADB_DATABASE" > /tmp/summitpro_db_backup.sql'
+docker exec wp_db sh -c 'mariadb-dump --default-character-set=utf8mb4 -u"$MARIADB_USER" -p"$MARIADB_PASSWORD" "$MARIADB_DATABASE" > /tmp/
+'
 docker cp wp_db:/tmp/summitpro_db_backup.sql D:\wordpress\backups\summitpro_db_backup.sql
 docker exec wp_db rm -f /tmp/summitpro_db_backup.sql
 
