@@ -185,6 +185,13 @@ body {
   font-size: 11.5px !important;
   margin: 2px 0 0 0 !important;
 }
+#masthead .site-branding .summit-brand-text ~ .site-title,
+#masthead .site-branding .summit-brand-text ~ .site-description,
+#masthead .site-branding .summit-brand-text ~ h1.site-title,
+#masthead .site-branding::after {
+  content: none !important;
+  display: none !important;
+}
 
 /* Thanh tìm kiếm tối sang trọng, chữ trắng rõ */
 #masthead .site-search {
