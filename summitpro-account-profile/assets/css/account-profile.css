@@ -1,32 +1,199 @@
-/* SummitPro Account & Profile — Scoped strictly to /my-account/ & [summitpro_auth] */
+/* SummitPro Account & Profile — Scoped strictly to /my-account/* & [summitpro_auth] */
+
+/* 1. Xóa triệt để glyph Font Awesome lỗi trên menu My Account */
+.woocommerce-MyAccount-navigation ul li a::before,
+.woocommerce-MyAccount-navigation ul li a::after {
+  content: none !important;
+  display: none !important;
+}
+
+/* 2. Menu điều hướng bên trái /my-account/ */
+.woocommerce-MyAccount-navigation {
+  background: #0f2030;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  border-radius: 16px;
+  padding: 12px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.24);
+}
+.woocommerce-MyAccount-navigation ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.woocommerce-MyAccount-navigation ul li {
+  border: 0 !important;
+  margin: 0;
+}
+.woocommerce-MyAccount-navigation ul li a {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 14px !important;
+  border-radius: 10px;
+  color: #e2e8f0 !important;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none !important;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid transparent;
+  transition: all 0.16s ease;
+}
+.woocommerce-MyAccount-navigation ul li a:hover {
+  background: rgba(255, 107, 26, 0.16);
+  border-color: rgba(255, 107, 26, 0.38);
+  color: #ffffff !important;
+}
+.woocommerce-MyAccount-navigation ul li.is-active a {
+  background: linear-gradient(135deg, #ff6b1a 0%, #ff5722 100%) !important;
+  color: #ffffff !important;
+  font-weight: 700;
+  box-shadow: 0 4px 14px rgba(255, 87, 34, 0.35);
+}
+
+/* 3. Khung nội dung bên phải /my-account/ */
+.woocommerce-MyAccount-content {
+  color: #e2e8f0;
+}
+.woocommerce-MyAccount-content h2,
+.woocommerce-MyAccount-content h3,
+.woocommerce-MyAccount-content legend {
+  color: #ffffff;
+}
+.woocommerce-MyAccount-content a:not(.button) {
+  color: #ff8a3d;
+  font-weight: 600;
+}
+.woocommerce-MyAccount-content a:not(.button):hover {
+  color: #fdba74;
+}
+
+/* 4. Hai cột Địa chỉ thanh toán & Địa chỉ giao hàng */
+.woocommerce-Addresses {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+.woocommerce-Addresses .woocommerce-Address {
+  width: 100% !important;
+  float: none !important;
+  background: rgba(15, 32, 48, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-radius: 14px;
+  padding: 18px 20px;
+}
+.woocommerce-Addresses .woocommerce-Address-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+}
+.woocommerce-Addresses .woocommerce-Address-title h2,
+.woocommerce-Addresses .woocommerce-Address-title h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: #f8fafc;
+}
+.woocommerce-Addresses .woocommerce-Address-title a.edit {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(255, 107, 26, 0.16);
+  border: 1px solid rgba(255, 107, 26, 0.45);
+  color: #ff8a3d !important;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: none !important;
+}
+.woocommerce-Addresses .woocommerce-Address-title a.edit:hover {
+  background: #ff6b1a;
+  color: #ffffff !important;
+}
+.woocommerce-Addresses .woocommerce-Address address {
+  font-style: normal;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: #cbd5e1;
+  margin: 0;
+}
+
+/* 5. Form Hồ sơ & Bảng đơn hàng */
+.woocommerce-EditAccountForm label,
+.woocommerce-address-fields label,
+.woocommerce-form-login label,
+.woocommerce-form-register label {
+  color: #cbd5e1 !important;
+  font-weight: 600;
+  font-size: 13px;
+}
+.woocommerce-EditAccountForm input.input-text,
+.woocommerce-address-fields input.input-text,
+.woocommerce-address-fields select,
+.woocommerce-form-login input.input-text,
+.woocommerce-form-register input.input-text {
+  background: #0b1622 !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(148, 163, 184, 0.35) !important;
+  border-radius: 10px !important;
+  padding: 10px 12px !important;
+}
+.woocommerce-EditAccountForm button.button,
+.woocommerce-address-fields button.button,
+.woocommerce-form-login button.button,
+.woocommerce-form-register button.button {
+  background: #ff6b1a !important;
+  color: #ffffff !important;
+  border-radius: 10px !important;
+  font-weight: 700 !important;
+  padding: 11px 20px !important;
+  border: 0 !important;
+}
+.woocommerce-orders-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: rgba(15, 32, 48, 0.78);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.woocommerce-orders-table th,
+.woocommerce-orders-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+  color: #e2e8f0;
+}
+.woocommerce-orders-table th {
+  background: rgba(255, 255, 255, 0.04);
+  color: #f8fafc;
+  font-weight: 700;
+}
+
 .summitpro-profile-fieldset {
   margin-top: 22px;
   padding: 18px 20px;
   border-radius: 14px;
   border: 1px solid rgba(148, 163, 184, 0.28);
-  background: rgba(15, 23, 42, 0.45);
+  background: rgba(15, 23, 42, 0.55);
 }
 .summitpro-profile-fieldset legend {
   padding: 0 8px;
   font-weight: 800;
   font-size: 14px;
-  color: #ff8a3d;
-}
-html[data-summit-theme="light"] .summitpro-profile-fieldset {
-  background: #f8fafc;
-  border-color: #cbd5e1;
-}
-html[data-summit-theme="light"] .summitpro-profile-fieldset legend {
-  color: #c2410c;
+  color: #ff8a3d !important;
 }
 
 .summitpro-profile-passport-box,
 .summitpro-profile-dash-card {
   margin-top: 16px;
-  padding: 14px 16px;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 107, 26, 0.35);
-  background: rgba(255, 107, 26, 0.1);
+  padding: 16px 18px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 107, 26, 0.42);
+  background: rgba(255, 107, 26, 0.12);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -40,15 +207,23 @@ html[data-summit-theme="light"] .summitpro-profile-fieldset legend {
 }
 .summitpro-profile-dash-info strong {
   font-size: 15px;
+  color: #ffffff;
 }
 .summitpro-profile-dash-info span {
   font-size: 13px;
-  opacity: 0.88;
+  color: #cbd5e1;
 }
 .summitpro-profile-dash-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+.summitpro-profile-dash-actions .button:not(.summitpro-profile-passport-btn) {
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  border-radius: 8px !important;
+  font-weight: 700 !important;
 }
 .summitpro-profile-passport-btn {
   background: #ff6b1a !important;
@@ -59,4 +234,94 @@ html[data-summit-theme="light"] .summitpro-profile-fieldset legend {
 }
 .summitpro-profile-passport-btn:hover {
   background: #e55a10 !important;
+}
+
+/* 6. Light Mode đồng bộ hoàn toàn */
+html[data-summit-theme="light"] .woocommerce-MyAccount-navigation {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
+}
+html[data-summit-theme="light"] .woocommerce-MyAccount-navigation ul li a {
+  color: #1e293b !important;
+  background: #f8fafc;
+}
+html[data-summit-theme="light"] .woocommerce-MyAccount-navigation ul li a:hover {
+  background: rgba(255, 107, 26, 0.12);
+  color: #c2410c !important;
+}
+html[data-summit-theme="light"] .woocommerce-MyAccount-navigation ul li.is-active a {
+  color: #ffffff !important;
+}
+html[data-summit-theme="light"] .woocommerce-MyAccount-content {
+  color: #1e293b;
+}
+html[data-summit-theme="light"] .woocommerce-MyAccount-content h2,
+html[data-summit-theme="light"] .woocommerce-MyAccount-content h3,
+html[data-summit-theme="light"] .woocommerce-MyAccount-content legend {
+  color: #0f172a;
+}
+html[data-summit-theme="light"] .woocommerce-MyAccount-content a:not(.button) {
+  color: #c2410c;
+}
+html[data-summit-theme="light"] .woocommerce-Addresses .woocommerce-Address {
+  background: #ffffff;
+  border-color: #cbd5e1;
+}
+html[data-summit-theme="light"] .woocommerce-Addresses .woocommerce-Address-title h2,
+html[data-summit-theme="light"] .woocommerce-Addresses .woocommerce-Address-title h3 {
+  color: #0f172a;
+}
+html[data-summit-theme="light"] .woocommerce-Addresses .woocommerce-Address address {
+  color: #334155;
+}
+html[data-summit-theme="light"] .woocommerce-EditAccountForm label,
+html[data-summit-theme="light"] .woocommerce-address-fields label,
+html[data-summit-theme="light"] .woocommerce-form-login label,
+html[data-summit-theme="light"] .woocommerce-form-register label {
+  color: #334155 !important;
+}
+html[data-summit-theme="light"] .woocommerce-EditAccountForm input.input-text,
+html[data-summit-theme="light"] .woocommerce-address-fields input.input-text,
+html[data-summit-theme="light"] .woocommerce-address-fields select,
+html[data-summit-theme="light"] .woocommerce-form-login input.input-text,
+html[data-summit-theme="light"] .woocommerce-form-register input.input-text {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+html[data-summit-theme="light"] .woocommerce-orders-table {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+}
+html[data-summit-theme="light"] .woocommerce-orders-table th {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+html[data-summit-theme="light"] .woocommerce-orders-table td {
+  color: #1e293b;
+}
+html[data-summit-theme="light"] .summitpro-profile-fieldset {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
+html[data-summit-theme="light"] .summitpro-profile-fieldset legend {
+  color: #c2410c !important;
+}
+html[data-summit-theme="light"] .summitpro-profile-dash-info strong {
+  color: #0f172a;
+}
+html[data-summit-theme="light"] .summitpro-profile-dash-info span {
+  color: #475569;
+}
+html[data-summit-theme="light"] .summitpro-profile-dash-actions .button:not(.summitpro-profile-passport-btn) {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+
+@media (max-width: 768px) {
+  .woocommerce-Addresses {
+    grid-template-columns: 1fr;
+  }
 }

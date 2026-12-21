@@ -2912,3 +2912,31 @@ html[data-summit-theme="light"] .summit-cart-pay-divider::after {
   content: " →" !important;
   font-family: inherit !important;
 }
+.woocommerce-breadcrumb a:first-of-type::before {
+  content: "" !important;
+  display: inline-block !important;
+  width: 14px !important;
+  height: 14px !important;
+  margin-right: 6px !important;
+  vertical-align: -2px !important;
+  font-family: inherit !important;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fb923c' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3Cpolyline points='9 22 9 12 15 12 15 22'/%3E%3C/svg%3E") center/contain no-repeat !important;
+}
+.woocommerce-breadcrumb .breadcrumb-separator {
+  text-indent: 0 !important;
+  font-size: 0 !important;
+  margin: 0 8px !important;
+}
+.woocommerce-breadcrumb .breadcrumb-separator::after {
+  content: "›" !important;
+  font-family: inherit !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  opacity: 0.75 !important;
+  display: inline-block !important;
+}
+.woocommerce-MyAccount-navigation ul li a::before,
+.woocommerce-MyAccount-navigation ul li a::after {
+  content: none !important;
+  display: none !important;
+}
