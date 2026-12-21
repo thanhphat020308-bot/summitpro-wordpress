@@ -677,9 +677,23 @@ function summitpro_auth_login_welcome_banner() {
 	?>
 	<div class="summitpro-auth-gate-hero">
 		<span class="summitpro-auth-gate-badge">SUMMITPRO • CỘNG ĐỒNG LEO NÚI &amp; AN TOÀN UIAA/CE</span>
-		<h2>Đăng nhập hoặc Tạo tài khoản để vào cửa hàng SummitPro</h2>
-		<p>Quản lý đơn hàng, lưu thông số chiều cao/cân nặng/cỡ chân và theo dõi Hộ chiếu Thiết bị Bảo hộ cá nhân.</p>
+		<h2>Chào mừng đến với SummitPro</h2>
+		<p>Đăng nhập hoặc tạo tài khoản mới để khám phá thiết bị leo núi chuẩn UIAA/CE, mô phỏng trang phục và lưu Hộ chiếu Thiết bị cá nhân.</p>
 	</div>
 	<?php
 }
 add_action( 'woocommerce_before_customer_login_form', 'summitpro_auth_login_welcome_banner' );
+
+/**
+ * Gắn body class khi khách chưa đăng nhập đang ở cổng /my-account/ để ẩn khung menu/tìm kiếm cửa hàng.
+ *
+ * @param array $classes Danh sách body class.
+ * @return array
+ */
+function summitpro_auth_gate_body_class( $classes ) {
+	if ( ! is_user_logged_in() && function_exists( 'is_account_page' ) && is_account_page() ) {
+		$classes[] = 'summitpro-auth-gate-screen';
+	}
+	return $classes;
+}
+add_filter( 'body_class', 'summitpro_auth_gate_body_class' );

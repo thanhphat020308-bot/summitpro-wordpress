@@ -320,38 +320,66 @@ html[data-summit-theme="light"] .summitpro-profile-dash-actions .button:not(.sum
   border-color: #cbd5e1 !important;
 }
 
-/* 7. Cổng Đăng nhập / Đăng ký 2 cột cân đối (giống Facebook) */
+/* 7. Cổng Đăng nhập / Đăng ký độc lập (ẩn menu/tìm kiếm/breadcrumb cửa hàng khi chưa đăng nhập) */
+body.summitpro-auth-gate-screen #masthead .site-search,
+body.summitpro-auth-gate-screen #masthead .storefront-primary-navigation,
+body.summitpro-auth-gate-screen #masthead .summitpro-header-account-wrap,
+body.summitpro-auth-gate-screen .storefront-breadcrumb,
+body.summitpro-auth-gate-screen .entry-header {
+  display: none !important;
+}
+body.summitpro-auth-gate-screen #masthead {
+  border-bottom: 1px solid rgba(255, 107, 26, 0.25) !important;
+  padding-bottom: 14px !important;
+}
+body.summitpro-auth-gate-screen #masthead > .col-full {
+  justify-content: center !important;
+}
+body.summitpro-auth-gate-screen #masthead > .col-full > .site-branding {
+  margin: 0 auto !important;
+}
+body.summitpro-auth-gate-screen #content .col-full {
+  max-width: 980px !important;
+  padding-top: 26px !important;
+  padding-bottom: 40px !important;
+}
+
 .summitpro-auth-gate-hero {
   margin-bottom: 22px;
-  padding: 20px 22px;
-  border-radius: 16px;
+  padding: 22px 26px;
+  border-radius: 18px;
+  text-align: center;
   border: 1px solid rgba(255, 107, 26, 0.38);
-  background: linear-gradient(135deg, rgba(15, 32, 48, 0.92), rgba(255, 107, 26, 0.14));
+  background: linear-gradient(135deg, rgba(15, 32, 48, 0.94), rgba(255, 107, 26, 0.16));
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
 }
 .summitpro-auth-gate-badge {
   display: inline-block;
   font-size: 11px;
   font-weight: 800;
-  letter-spacing: 0.6px;
-  padding: 4px 10px;
+  letter-spacing: 0.7px;
+  padding: 5px 12px;
   border-radius: 999px;
   background: #ff6b1a;
   color: #ffffff;
   margin-bottom: 10px;
 }
 .summitpro-auth-gate-hero h2 {
-  margin: 0 0 6px;
-  font-size: 22px;
+  margin: 0 0 8px;
+  font-size: 26px;
   font-weight: 800;
   color: #ffffff;
 }
 .summitpro-auth-gate-hero p {
-  margin: 0;
-  font-size: 13.5px;
+  margin: 0 auto;
+  max-width: 660px;
+  font-size: 14px;
+  line-height: 1.55;
   color: #cbd5e1;
 }
 html[data-summit-theme="light"] .summitpro-auth-gate-hero {
-  background: linear-gradient(135deg, #ffffff, rgba(255, 107, 26, 0.08));
+  background: linear-gradient(135deg, #ffffff, rgba(255, 107, 26, 0.1));
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
 }
 html[data-summit-theme="light"] .summitpro-auth-gate-hero h2 {
   color: #0f172a;
@@ -363,29 +391,41 @@ html[data-summit-theme="light"] .summitpro-auth-gate-hero p {
 .woocommerce-account .u-columns.col2-set {
   display: grid !important;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
+  gap: 22px;
 }
 .woocommerce-account .u-columns.col2-set > .u-column1,
 .woocommerce-account .u-columns.col2-set > .u-column2 {
   width: 100% !important;
   float: none !important;
-  background: rgba(15, 32, 48, 0.88);
+  background: rgba(15, 32, 48, 0.9);
   border: 1px solid rgba(148, 163, 184, 0.28);
-  border-radius: 16px;
-  padding: 22px 24px;
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28);
+  border-radius: 18px;
+  padding: 24px 26px;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.32);
+}
+.woocommerce-account .u-columns.col2-set > .u-column2 {
+  border-color: rgba(255, 107, 26, 0.42);
 }
 .woocommerce-account .u-columns.col2-set h2 {
   margin-top: 0;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
   font-size: 20px;
   font-weight: 800;
   color: #ffffff;
+}
+.woocommerce-account .u-columns.col2-set button.button {
+  width: 100%;
+  margin-top: 8px;
+  padding: 12px 18px !important;
+  font-size: 14.5px !important;
 }
 html[data-summit-theme="light"] .woocommerce-account .u-columns.col2-set > .u-column1,
 html[data-summit-theme="light"] .woocommerce-account .u-columns.col2-set > .u-column2 {
   background: #ffffff;
   border-color: #cbd5e1;
-  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
 }
 html[data-summit-theme="light"] .woocommerce-account .u-columns.col2-set h2 {
   color: #0f172a;
