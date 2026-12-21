@@ -36,6 +36,9 @@
 
     var thermoValEl = document.getElementById('sp-lay-thermo-val');
     var thermoFillEl = document.getElementById('sp-lay-thermo-fill');
+    var zoneUpperEl = document.getElementById('sp-lay-zone-upper');
+    var zoneLowerEl = document.getElementById('sp-lay-zone-lower');
+    var zoneFeetEl = document.getElementById('sp-lay-zone-feet');
     var alertEl = document.getElementById('sp-lay-alert');
     var listEl = document.getElementById('sp-lay-product-list');
     var fitSumEl = document.getElementById('sp-lay-fit-summary');
@@ -212,25 +215,43 @@
       var ex = exEl ? exEl.value : 'medium';
       if (tempVal) tempVal.textContent = ambient + '°C';
 
-      // Tính nhiệt độ cơ thể cảm nhận theo thời gian thực dựa trên các món đang Mặc
+      // Tính nhiệt độ cảm nhận tách biệt 3 vùng: Thân trên, Thân dưới, Bàn chân (không tự ý mặc/cởi đồ)
       var windPenalty = hum === 'high' ? -5 : (hum === 'medium' ? -2 : 0);
-      if (equipped.shell && hum === 'high') windPenalty += 4;
+      var upperWind = equipped.shell ? (windPenalty * 0.2) : windPenalty;
+      var lowerWind = equipped.pants ? (windPenalty * 0.35) : windPenalty;
+      var feetWind = equipped.boots ? (windPenalty * 0.25) : windPenalty;
       var exBonus = ex === 'high' ? 7 : (ex === 'medium' ? 3 : -2);
-      var gearWarmth =
-        (equipped.base ? 3 : 0) +
-        (equipped.mid ? 7 : 0) +
+
+      var upperWarmth =
+        (equipped.base ? 4 : 0) +
+        (equipped.mid ? 8 : 0) +
         (equipped.shell ? 4 : 0) +
-        (equipped.pants ? 3 : 0) +
-        (equipped.boots ? 2 : 0) +
-        (equipped.sock ? 1 : 0) +
-        (equipped.hat ? 1 : 0) +
+        (equipped.hat ? 2 : 0) +
         (equipped.gloves ? 1 : 0);
-      var bodyTemp = Math.round(ambient + windPenalty + exBonus + gearWarmth);
+      var lowerWarmth = equipped.pants ? (ambient < 12 ? 7 : 4) : 0;
+      var feetWarmth = (equipped.boots ? 5 : 0) + (equipped.sock ? 3 : 0);
+
+      var upperTemp = Math.round(ambient + upperWind + exBonus + upperWarmth);
+      var lowerTemp = Math.round(ambient + lowerWind + Math.round(exBonus * 0.7) + lowerWarmth);
+      var feetTemp = Math.round(ambient + feetWind + Math.round(exBonus * 0.4) + feetWarmth);
+      var bodyTemp = Math.round(upperTemp * 0.5 + lowerTemp * 0.3 + feetTemp * 0.2);
+
+      function updateZonePill(el, label, tempVal) {
+        if (!el) return;
+        el.textContent = label + ': ' + tempVal + '°C';
+        el.classList.remove('is-cold', 'is-ok', 'is-hot');
+        if (tempVal < 14) el.classList.add('is-cold');
+        else if (tempVal <= 26) el.classList.add('is-ok');
+        else el.classList.add('is-hot');
+      }
+      updateZonePill(zoneUpperEl, 'Thân trên', upperTemp);
+      updateZonePill(zoneLowerEl, 'Thân dưới', lowerTemp);
+      updateZonePill(zoneFeetEl, 'Bàn chân', feetTemp);
 
       var pct = Math.max(5, Math.min(100, Math.round(((bodyTemp + 10) / 52) * 100)));
       var thermoColor = '#38bdf8';
-      if (bodyTemp >= 14 && bodyTemp <= 26) thermoColor = '#10b981';
-      else if (bodyTemp > 26) thermoColor = bodyTemp > 29 ? '#ef4444' : '#f97316';
+      if (bodyTemp >= 14 && bodyTemp <= 26 && lowerTemp >= 13 && feetTemp >= 13) thermoColor = '#10b981';
+      else if (bodyTemp > 26 || upperTemp > 28) thermoColor = bodyTemp > 29 ? '#ef4444' : '#f97316';
 
       if (thermoValEl) thermoValEl.textContent = bodyTemp + '°C';
       if (thermoFillEl) {
@@ -238,25 +259,15 @@
         thermoFillEl.style.background = thermoColor;
       }
 
-      var isColdWarn = bodyTemp < 14 || (ambient < 12 && (!equipped.mid || !equipped.pants));
-      var isHotWarn = bodyTemp > 27 || (ambient > 25 && (equipped.mid || equipped.shell || equipped.pants || equipped.gloves)) || (equipped.shell && ambient >= 22 && ex === 'high');
+      var isUpperWarmLowerCold = upperTemp >= 15 && (lowerTemp < 13 || feetTemp < 13);
+      var isLowerWarmUpperCold = lowerTemp >= 15 && upperTemp < 13;
+      var isColdWarn = bodyTemp < 14 || isUpperWarmLowerCold || isLowerWarmUpperCold || (ambient < 12 && (!equipped.mid || !equipped.pants || !equipped.boots));
+      var isHotWarn = bodyTemp > 27 || upperTemp > 28 || (ambient > 25 && (equipped.mid || equipped.shell || equipped.pants || equipped.gloves)) || (equipped.shell && ambient >= 22 && ex === 'high');
       syncSvgCharacter(ambient, hum, bodyTemp, isHotWarn, isColdWarn);
 
       if (alertEl) {
         alertEl.classList.remove('is-cold-warn', 'is-hot-warn');
-        if (isColdWarn) {
-          alertEl.classList.add('is-cold-warn');
-          var needWear = [];
-          if (!equipped.base) needWear.push('áo giữ nhiệt');
-          if (!equipped.mid) needWear.push('áo phao/nỉ');
-          if (!equipped.shell) needWear.push('áo khoác chống gió');
-          if (!equipped.pants) needWear.push('quần dài');
-          if (!equipped.sock) needWear.push('tất dày');
-          if (!equipped.boots) needWear.push('giày leo núi');
-          if (!equipped.hat) needWear.push('mũ len');
-          alertEl.innerHTML = '<strong>❄️ Nguy cơ nhiễm lạnh (Cảm nhận ' + esc(bodyTemp) + '°C):</strong> ' +
-            (needWear.length ? 'Hãy bấm <b>Mặc</b>: ' + esc(needWear.join(', ')) + '.' : 'Đã mặc đủ đồ giữ ấm cho thời tiết lạnh.');
-        } else if (isHotWarn) {
+        if (isHotWarn) {
           alertEl.classList.add('is-hot-warn');
           var needTakeOff = [];
           if (equipped.shell) needTakeOff.push('áo khoác Shell');
@@ -264,9 +275,39 @@
           if (equipped.gloves) needTakeOff.push('găng tay');
           if (equipped.pants && ambient > 25) needTakeOff.push('quần dài');
           alertEl.innerHTML = '<strong>🔥 Cảnh báo quá nhiệt / bí mồ hôi (Cảm nhận ' + esc(bodyTemp) + '°C):</strong> ' +
-            (needTakeOff.length ? 'Nên bấm <b>Cởi</b>: ' + esc(needTakeOff.join(', ')) + ' để thoáng khí.' : 'Cơ thể đang nóng, giữ áo phông & quần đùi thoáng khí.');
+            (needTakeOff.length
+              ? 'Nhiệt độ thân trên đang lên tới ' + esc(upperTemp) + '°C. Nên bấm <b>Cởi</b>: ' + esc(needTakeOff.join(', ')) + ' để thoát nhiệt.'
+              : 'Thời tiết nóng (' + esc(ambient) + '°C), giữ áo phông & quần đùi thoáng khí.');
+        } else if (isUpperWarmLowerCold) {
+          alertEl.classList.add('is-cold-warn');
+          var lowerMiss = [];
+          if (!equipped.pants) lowerMiss.push('quần dài giữ nhiệt/trekking');
+          if (!equipped.boots) lowerMiss.push('giày leo núi');
+          if (!equipped.sock) lowerMiss.push('tất len Merino');
+          alertEl.innerHTML = '<strong>⚠️ Thân trên đang ấm (' + esc(upperTemp) + '°C), nhưng thân dưới (' + esc(lowerTemp) + '°C) &amp; bàn chân (' + esc(feetTemp) + '°C) vẫn bị lạnh!</strong> ' +
+            'Bạn đang mặc quần đùi / chưa mang giày giữ ấm. Hãy bấm <b>Mặc</b>: ' + esc(lowerMiss.join(', ')) + ' bên dưới.';
+        } else if (isLowerWarmUpperCold) {
+          alertEl.classList.add('is-cold-warn');
+          var upperMiss = [];
+          if (!equipped.base) upperMiss.push('áo giữ nhiệt Base');
+          if (!equipped.mid) upperMiss.push('áo lông vũ Mid');
+          if (!equipped.shell) upperMiss.push('áo khoác chống gió Shell');
+          alertEl.innerHTML = '<strong>⚠️ Thân dưới đã ổn (' + esc(lowerTemp) + '°C), nhưng thân trên vẫn lạnh (' + esc(upperTemp) + '°C)!</strong> ' +
+            'Hãy bấm <b>Mặc</b> thêm: ' + esc(upperMiss.join(', ')) + '.';
+        } else if (isColdWarn) {
+          alertEl.classList.add('is-cold-warn');
+          var needWear = [];
+          if (!equipped.base) needWear.push('áo giữ nhiệt');
+          if (!equipped.mid && ambient < 18) needWear.push('áo lông vũ/nỉ');
+          if (!equipped.shell && (ambient < 15 || hum === 'high')) needWear.push('áo khoác chống gió');
+          if (!equipped.pants) needWear.push('quần dài');
+          if (!equipped.boots) needWear.push('giày leo núi');
+          if (!equipped.sock && ambient < 16) needWear.push('tất len Merino');
+          if (!equipped.hat && ambient < 12) needWear.push('mũ len');
+          alertEl.innerHTML = '<strong>❄️ Nguy cơ nhiễm lạnh (Thân trên ' + esc(upperTemp) + '°C • Thân dưới ' + esc(lowerTemp) + '°C • Chân ' + esc(feetTemp) + '°C):</strong> ' +
+            (needWear.length ? 'Bạn đang mặc thiếu đồ cho mức ' + esc(ambient) + '°C. Hãy bấm <b>Mặc</b>: ' + esc(needWear.join(', ')) + '.' : 'Đã mặc đủ đồ giữ ấm cho thời tiết lạnh.');
         } else {
-          alertEl.innerHTML = '<strong>✅ Trạng thái cân bằng (Cảm nhận ' + esc(bodyTemp) + '°C):</strong> Trang phục đang phù hợp với điều kiện thời tiết & vận động.';
+          alertEl.innerHTML = '<strong>✅ Phối đồ cân bằng (Cảm nhận ' + esc(bodyTemp) + '°C):</strong> Thân trên (' + esc(upperTemp) + '°C), thân dưới (' + esc(lowerTemp) + '°C) và bàn chân (' + esc(feetTemp) + '°C) đều đang ở ngưỡng thoải mái.';
         }
       }
 

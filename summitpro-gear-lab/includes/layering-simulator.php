@@ -29,17 +29,20 @@ add_filter( 'body_class', 'summitpro_lab_layering_body_class' );
  * Đăng ký CSS/JS riêng cho Layering Simulator (chỉ nạp khi có shortcode [summitpro_layering]).
  */
 function summitpro_lab_register_layering_assets() {
+	$css_ver = SUMMITPRO_LAB_VERSION . '.' . ( file_exists( SUMMITPRO_LAB_PATH . 'assets/css/layering-sim.css' ) ? filemtime( SUMMITPRO_LAB_PATH . 'assets/css/layering-sim.css' ) : '4' );
+	$js_ver  = SUMMITPRO_LAB_VERSION . '.' . ( file_exists( SUMMITPRO_LAB_PATH . 'assets/js/layering-sim.js' ) ? filemtime( SUMMITPRO_LAB_PATH . 'assets/js/layering-sim.js' ) : '4' );
+
 	wp_register_style(
 		'summitpro-lab-layering-css',
 		SUMMITPRO_LAB_URL . 'assets/css/layering-sim.css',
 		array( 'summitpro-lab-css' ),
-		SUMMITPRO_LAB_VERSION . '.3'
+		$css_ver
 	);
 	wp_register_script(
 		'summitpro-lab-layering-js',
 		SUMMITPRO_LAB_URL . 'assets/js/layering-sim.js',
 		array(),
-		SUMMITPRO_LAB_VERSION . '.3',
+		$js_ver,
 		true
 	);
 }
@@ -81,17 +84,6 @@ function summitpro_lab_get_layering_catalog() {
 		'helmet'      => 'PETZL-BOREO-W',
 	);
 
-	$custom_imgs = array(
-		'base'        => SUMMITPRO_LAB_URL . 'assets/img/item-base-merino.svg',
-		'mid'         => SUMMITPRO_LAB_URL . 'assets/img/item-mid-down.svg',
-		'pants_trek'  => SUMMITPRO_LAB_URL . 'assets/img/item-pants-trek.svg',
-		'pants_therm' => SUMMITPRO_LAB_URL . 'assets/img/item-pants-therm.svg',
-		'shoe_low'    => SUMMITPRO_LAB_URL . 'assets/img/item-shoe-low.svg',
-		'sock'        => SUMMITPRO_LAB_URL . 'assets/img/item-sock-merino.svg',
-		'hat_sun'     => SUMMITPRO_LAB_URL . 'assets/img/item-hat-sun.svg',
-		'beanie'      => SUMMITPRO_LAB_URL . 'assets/img/item-beanie-wool.svg',
-	);
-
 	$placeholder = function_exists( 'wc_placeholder_img_src' ) ? wc_placeholder_img_src( 'thumbnail' ) : '';
 	$result      = array();
 
@@ -103,9 +95,7 @@ function summitpro_lab_get_layering_catalog() {
 		}
 
 		$img_id  = $p->get_image_id();
-		$img_url = isset( $custom_imgs[ $slot ] )
-			? $custom_imgs[ $slot ]
-			: ( $img_id ? wp_get_attachment_image_url( $img_id, 'thumbnail' ) : $placeholder );
+		$img_url = $img_id ? ( wp_get_attachment_image_url( $img_id, 'medium' ) ?: wp_get_attachment_image_url( $img_id, 'thumbnail' ) ) : $placeholder;
 		$sizes   = array();
 		$vars    = array();
 
@@ -414,6 +404,11 @@ function summitpro_lab_layering_shortcode() {
 					</div>
 					<div class="summitpro_lab_thermo_track">
 						<div class="summitpro_lab_thermo_fill" id="sp-lay-thermo-fill"></div>
+					</div>
+					<div class="summitpro_lab_zones">
+						<span class="summitpro_lab_zone_pill" id="sp-lay-zone-upper">Thân trên: --°C</span>
+						<span class="summitpro_lab_zone_pill" id="sp-lay-zone-lower">Thân dưới: --°C</span>
+						<span class="summitpro_lab_zone_pill" id="sp-lay-zone-feet">Bàn chân: --°C</span>
 					</div>
 				</div>
 			</div>
