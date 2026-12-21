@@ -122,6 +122,7 @@ function summitpro_lab_render_tech_filter_bar() {
 		<?php if ( $std || $water ) : ?>
 			<a href="<?php echo esc_url( remove_query_arg( array( 'sp_std', 'sp_water' ) ) ); ?>" class="sp-lab-filter-reset">Xóa lọc</a>
 		<?php endif; ?>
+		<a href="<?php echo esc_url( home_url( '/gear-lab/' ) ); ?>" class="sp-lab-btn-primary" style="margin-left:auto;text-decoration:none;padding:7px 14px;font-size:12.5px;">⚖️ Tính tải trọng &amp; Cảnh báo đồ →</a>
 	</form>
 	<?php
 }
