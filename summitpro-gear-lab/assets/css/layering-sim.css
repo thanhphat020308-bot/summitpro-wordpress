@@ -408,6 +408,67 @@ html[data-summit-theme="light"] .summitpro_lab_btn_view {
   margin-bottom: 10px;
   font-size: 13px;
 }
+.summitpro_lab_fit_toolbar {
+  display: grid;
+  grid-template-columns: 1.6fr 0.85fr 0.85fr auto;
+  gap: 10px;
+  margin-bottom: 10px;
+  align-items: end;
+}
+.summitpro_lab_fit_search_wrap input[type="search"] {
+  width: 100%;
+  background: #08131e;
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 13.5px;
+}
+html[data-summit-theme="light"] .summitpro_lab_fit_search_wrap input[type="search"] {
+  background: #f8fafc;
+  color: #0f2436;
+  border-color: #cbd5e1;
+}
+.summitpro_lab_fit_badge {
+  display: inline-block;
+  background: rgba(16, 185, 129, 0.18);
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  color: #6ee7b7;
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: 11px;
+  font-weight: 800;
+}
+html[data-summit-theme="light"] .summitpro_lab_fit_badge {
+  background: #ecfdf5;
+  color: #047857;
+}
+.summitpro_lab_fit_chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.summitpro_lab_fit_chip {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #f8fafc;
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+html[data-summit-theme="light"] .summitpro_lab_fit_chip {
+  background: #eef2f6;
+  border-color: #cbd5e1;
+  color: #0f2436;
+}
+@media (max-width: 900px) {
+  .summitpro_lab_fit_toolbar {
+    grid-template-columns: 1fr;
+  }
+}
 
 /* Subtle Animations */
 @keyframes summitpro_lab_shiver {

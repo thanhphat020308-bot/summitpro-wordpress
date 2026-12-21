@@ -21,6 +21,8 @@
     var hEl = document.getElementById('sp-lay-height');
     var wEl = document.getElementById('sp-lay-weight');
     var euEl = document.getElementById('sp-lay-shoe-eu');
+    var euWrapEl = document.getElementById('sp-lay-shoe-eu-wrap');
+    var fitSearchEl = document.getElementById('sp-lay-fit-search');
     var resetBtn = document.getElementById('sp-lay-reset-btn');
     var autoBtn = document.getElementById('sp-lay-auto-btn');
 
@@ -299,19 +301,149 @@
         listEl.innerHTML = html;
       }
 
-      if (fitSumEl) {
-        var slopeNote = ex === 'high' ? ' (đã cộng +1 EU cho leo dốc gắt)' : ' (vừa vặn tiêu chuẩn)';
-        fitSumEl.innerHTML = '<strong>Size khuyến nghị:</strong> Áo/Quần <strong>' + esc(rec.apparel) + '</strong> &bull; Đai an toàn <strong>' + esc(rec.harness) + '</strong> &bull; Giày/Tất EU <strong>' + esc(rec.shoe) + '</strong>' + esc(slopeNote);
+      if (fitSumEl || fitListEl) {
+        renderFitTab(hEl, wEl, euEl, ex, rec);
       }
+    }
+
+    function normVi(str) {
+      return String(str || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd');
+    }
+
+    var fitSlotMeta = {
+      base: { group: 'apparel', role: 'Áo Base Layer giữ nhiệt', kw: 'ao base giu nhiet merino thun' },
+      mid: { group: 'apparel', role: 'Áo Mid Layer lông vũ', kw: 'ao mid long vu am khoac' },
+      shell: { group: 'apparel', role: 'Áo khoác chống bão Gore-Tex', kw: 'ao khoac gore tex shell chong nuoc gio' },
+      pants_trek: { group: 'pants', role: 'Quần trekking nhanh khô', kw: 'quan trekking dai leo nui' },
+      pants_therm: { group: 'pants', role: 'Quần giữ nhiệt lót nỉ', kw: 'quan giu nhiet lot ni am' },
+      shoe_low: { group: 'shoe', role: 'Giày trekking cổ thấp', kw: 'giay trekking co thap leo nui' },
+      shoe_mid: { group: 'shoe', role: 'Giày trekking cổ lửng', kw: 'giay trekking co lung bam da' },
+      shoe_high: { group: 'shoe', role: 'Giày leo núi cổ cao GTX', kw: 'giay leo nui co cao gore tex' },
+      sock: { group: 'shoe', role: 'Tất len Merino', kw: 'tat vo len merino giay' },
+      harness: { group: 'harness', role: 'Đai an toàn bán thân', kw: 'dai an toan harness uiaa ce' },
+      harness_full: { group: 'harness', role: 'Đai an toàn toàn thân', kw: 'dai an toan toan than petzl avao' },
+      backpack: { group: 'backpack', role: 'Balo leo núi chuyên dụng', kw: 'balo tui deo lung osprey' },
+      hat_sun: { group: 'gear', role: 'Mũ rộng vành chống nắng', kw: 'mu non rong vanh chong nang' },
+      beanie: { group: 'gear', role: 'Mũ len giữ nhiệt', kw: 'mu non len giu nhiet' },
+      gloves: { group: 'gear', role: 'Găng tay leo núi', kw: 'gang tay bao ho' },
+      helmet: { group: 'gear', role: 'Mũ bảo hiểm leo núi', kw: 'mu bao hiem petzl uiaa' },
+      sunglasses: { group: 'gear', role: 'Kính râm chống tia UV', kw: 'kinh mat ram uv' },
+      poles: { group: 'gear', role: 'Gậy trekking hỗ trợ dốc', kw: 'gay trekking leo nui' }
+    };
+
+    function renderFitTab(heightInput, weightInput, shoeInput, ex, rec) {
+      var h = parseFloat(heightInput ? heightInput.value : '170') || 170;
+      var w = parseFloat(weightInput ? weightInput.value : '64') || 64;
+      var eu = parseInt(shoeInput ? shoeInput.value : '41', 10) || 41;
+      var bmi = h > 0 ? (w / ((h / 100) * (h / 100))) : 22.1;
+
+      var rawQuery = fitSearchEl ? fitSearchEl.value.trim() : '';
+      var qNorm = normVi(rawQuery);
+
+      var matches = [];
+      Object.keys(fitSlotMeta).forEach(function (slotKey) {
+        var prod = catalog[slotKey];
+        if (!prod) return;
+        var meta = fitSlotMeta[slotKey];
+        if (!qNorm) {
+          if (['base', 'shell', 'pants_trek', 'shoe_mid', 'harness', 'backpack'].indexOf(slotKey) !== -1) {
+            matches.push({ key: slotKey, prod: prod, meta: meta });
+          }
+          return;
+        }
+        var hay = normVi(prod.name + ' ' + prod.sku + ' ' + meta.role + ' ' + meta.kw);
+        var matched = false;
+        if (qNorm.length <= 3) {
+          var escQ = qNorm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          matched = new RegExp('(^|[\\s\\-_/])' + escQ + '($|[\\s\\-_/])').test(hay);
+        } else {
+          matched = hay.indexOf(qNorm) !== -1;
+        }
+        if (matched) {
+          matches.push({ key: slotKey, prod: prod, meta: meta });
+        }
+      });
+
+      var isShoeQuery = qNorm.indexOf('giay') !== -1 || qNorm.indexOf('tat') !== -1 || qNorm.indexOf('vo') !== -1 ||
+        matches.some(function (m) { return m.meta.group === 'shoe'; });
+      if (euWrapEl) {
+        euWrapEl.hidden = !isShoeQuery;
+      }
+
+      var primaryGroup = 'apparel';
+      if (qNorm.indexOf('giay') !== -1 || qNorm.indexOf('tat') !== -1) primaryGroup = 'shoe';
+      else if (qNorm.indexOf('dai') !== -1 || qNorm.indexOf('harness') !== -1) primaryGroup = 'harness';
+      else if (qNorm.indexOf('balo') !== -1) primaryGroup = 'backpack';
+      else if (qNorm.indexOf('quan') !== -1) primaryGroup = 'pants';
+      else if (matches.length > 0) primaryGroup = matches[0].meta.group;
+
+      var bmiNote = '';
+      if (bmi < 18.5) {
+        bmiNote = 'Dáng gọn (BMI ' + bmi.toFixed(1) + ') • ôm vừa chuẩn, giữ nhiệt tốt.';
+      } else if (bmi <= 24.5) {
+        bmiNote = 'Cân đối (BMI ' + bmi.toFixed(1) + ') • có thể tăng +1 size nếu mặc đè 2–3 lớp.';
+      } else {
+        bmiNote = 'Form rộng (BMI ' + bmi.toFixed(1) + ') • ưu tiên độ thoáng và biên độ cử động.';
+      }
+
+      var packVol = h >= 175 ? '60L–75L (Lưng L)' : (h >= 163 ? '50L–65L (Lưng M)' : '35L–50L (Lưng S)');
+      var badgeText = '';
+      var detailText = '';
+      if (primaryGroup === 'shoe') {
+        badgeText = 'Size Giày EU ' + rec.shoe;
+        detailText = (ex === 'high'
+          ? 'Đã cộng +1 EU (từ ' + eu + ' → ' + rec.shoe + ') để tránh dồn mũi chân khi đổ dốc gắt.'
+          : 'Khuyến nghị ' + rec.shoe + ' EU (+0.5 đến +1 size so với giày thường khi đi trek dài).');
+      } else if (primaryGroup === 'harness') {
+        badgeText = 'Size Đai an toàn ' + rec.harness;
+        detailText = 'Vòng eo & đùi theo ' + Math.round(h) + 'cm / ' + Math.round(w) + 'kg • Chuẩn bảo hộ UIAA/CE.';
+      } else if (primaryGroup === 'backpack') {
+        badgeText = 'Dung tích ' + packVol;
+        detailText = 'Chọn khung lưng theo chiều cao ' + Math.round(h) + 'cm để phân bổ tải trọng lên hông.';
+      } else if (primaryGroup === 'pants') {
+        badgeText = 'Size Quần ' + rec.apparel;
+        detailText = bmiNote;
+      } else {
+        badgeText = 'Size Áo ' + rec.apparel;
+        detailText = bmiNote;
+      }
+
+      if (fitSumEl) {
+        var extraQuick = 'Áo/Quần: <strong>' + esc(rec.apparel) + '</strong> &bull; Đai: <strong>' + esc(rec.harness) + '</strong> &bull; Giày: <strong>EU ' + esc(rec.shoe) + '</strong>';
+        if (matches.length === 0 && qNorm) {
+          fitSumEl.innerHTML =
+            '<div class="summitpro_lab_fit_badge">Gợi ý chung: ' + esc(badgeText) + '</div>' +
+            '<div>Không tìm thấy sản phẩm khớp từ khóa <strong>"' + esc(rawQuery) + '"</strong>. Tham khảo nhanh: ' + extraQuick + '.</div>';
+        } else {
+          fitSumEl.innerHTML =
+            '<div class="summitpro_lab_fit_badge">' + esc(badgeText) + '</div>' +
+            '<div>' + esc(detailText) + ' <span style="opacity:.85">(' + extraQuick + ')</span></div>';
+        }
+      }
+
       if (fitListEl) {
-        var fHtml = '';
-        fHtml += buildProductCard(catalog.base, 'Áo Base Layer', rec.apparel, 'base');
-        fHtml += buildProductCard(catalog.shell, 'Áo khoác Gore-Tex', rec.apparel, 'shell');
-        fHtml += buildProductCard(catalog.pants_trek, 'Quần trekking', rec.apparel, 'pants');
-        fHtml += buildProductCard(ambient < 12 ? catalog.shoe_high : catalog.shoe_mid, 'Giày leo núi', rec.shoe, 'boots');
-        fHtml += buildProductCard(catalog.sock, 'Tất len Merino', rec.shoe, 'sock');
-        fHtml += buildProductCard(catalog.harness, 'Đai an toàn UIAA/CE', rec.harness, null);
-        fitListEl.innerHTML = fHtml;
+        if (matches.length === 0) {
+          var chips = ['áo', 'quần', 'giày', 'đai', 'balo', 'tất'];
+          fitListEl.innerHTML =
+            '<div class="summitpro_lab_fit_chips">' +
+              '<span style="font-size:12.5px;opacity:.85;align-self:center;">Thử nhanh từ khóa:</span>' +
+              chips.map(function (kw) {
+                return '<button type="button" class="summitpro_lab_fit_chip" data-fit-kw="' + esc(kw) + '">' + esc(kw) + '</button>';
+              }).join('') +
+            '</div>';
+        } else {
+          fitListEl.innerHTML = matches.map(function (item) {
+            var itemRecSize = '';
+            if (item.meta.group === 'shoe') itemRecSize = rec.shoe;
+            else if (item.meta.group === 'harness') itemRecSize = rec.harness;
+            else if (item.meta.group === 'apparel' || item.meta.group === 'pants') itemRecSize = rec.apparel;
+            return buildProductCard(item.prod, item.meta.role, itemRecSize, null);
+          }).join('');
+        }
       }
     }
 
@@ -432,11 +564,21 @@
       });
     });
 
-    [tempEl, humEl, exEl, hEl, wEl, euEl].forEach(function (el) {
+    [tempEl, humEl, exEl, hEl, wEl, euEl, fitSearchEl].forEach(function (el) {
       if (!el) return;
       el.addEventListener('input', renderAll);
       el.addEventListener('change', renderAll);
+      el.addEventListener('search', renderAll);
     });
+
+    if (fitListEl) {
+      fitListEl.addEventListener('click', function (e) {
+        var chip = e.target.closest('[data-fit-kw]');
+        if (!chip || !fitSearchEl) return;
+        fitSearchEl.value = chip.getAttribute('data-fit-kw') || '';
+        renderAll();
+      });
+    }
 
     // Mở trang mặc định: áo phông + quần đùi ở 20°C
     resetCasualOutfit();

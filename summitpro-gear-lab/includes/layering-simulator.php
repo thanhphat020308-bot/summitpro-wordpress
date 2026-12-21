@@ -76,6 +76,9 @@ function summitpro_lab_get_layering_catalog() {
 		'sunglasses'  => 'JULBO-EXPLORER-2',
 		'poles'       => 'LEKI-MAKALU-AS',
 		'harness'     => 'BD-MOMENTUM-H',
+		'harness_full'=> 'PETZL-AVAO-FAST',
+		'backpack'    => 'OSPREY-ATMOS-65',
+		'helmet'      => 'PETZL-BOREO-W',
 	);
 
 	$custom_imgs = array(
@@ -454,7 +457,19 @@ function summitpro_lab_layering_shortcode() {
 
 				<!-- TAB 2: SIZE & BẢO HỘ -->
 				<div class="summitpro_lab_tab_panel" id="sp-lay-panel-fit" role="tabpanel" hidden>
-					<div class="summitpro_lab_inputs_3">
+					<div class="summitpro_lab_fit_toolbar">
+						<label class="sp-lab-field summitpro_lab_field_clean summitpro_lab_fit_search_wrap">
+							<span class="summitpro_lab_lbl">Tìm sản phẩm cần đo size</span>
+							<input type="search" id="sp-lay-fit-search" list="sp-lay-fit-datalist" value="áo" placeholder="Gõ: áo, quần, giày, đai, balo..." autocomplete="off">
+							<datalist id="sp-lay-fit-datalist">
+								<option value="áo">
+								<option value="quần">
+								<option value="giày">
+								<option value="đai">
+								<option value="balo">
+								<option value="tất">
+							</datalist>
+						</label>
 						<label class="sp-lab-field summitpro_lab_field_clean">
 							<span class="summitpro_lab_lbl">Chiều cao (cm)</span>
 							<input type="number" id="sp-lay-height" min="140" max="205" value="170">
@@ -463,7 +478,7 @@ function summitpro_lab_layering_shortcode() {
 							<span class="summitpro_lab_lbl">Cân nặng (kg)</span>
 							<input type="number" id="sp-lay-weight" min="40" max="130" value="64">
 						</label>
-						<label class="sp-lab-field summitpro_lab_field_clean">
+						<label class="sp-lab-field summitpro_lab_field_clean" id="sp-lay-shoe-eu-wrap" hidden>
 							<span class="summitpro_lab_lbl">Cỡ chân EU</span>
 							<select id="sp-lay-shoe-eu">
 								<option value="37">37</option>
