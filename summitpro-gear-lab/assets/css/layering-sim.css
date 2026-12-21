@@ -558,6 +558,27 @@ html[data-summit-theme="light"] .summitpro_lab_warmth_tag {
   display: none !important;
 }
 
+.summitpro_lab_product_list {
+  max-height: 460px;
+  overflow-y: auto;
+  padding-right: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 107, 26, 0.55) transparent;
+}
+.summitpro_lab_product_list::-webkit-scrollbar {
+  width: 6px;
+}
+.summitpro_lab_product_list::-webkit-scrollbar-track {
+  background: transparent;
+}
+.summitpro_lab_product_list::-webkit-scrollbar-thumb {
+  background: rgba(255, 107, 26, 0.55);
+  border-radius: 999px;
+}
+.summitpro_lab_product_list::-webkit-scrollbar-thumb:hover {
+  background: #ff6b1a;
+}
+
 @media (max-width: 900px) {
   .summitpro_lab_fit_toolbar {
     grid-template-columns: 1fr;
@@ -729,6 +750,27 @@ html[data-summit-theme="light"] .summitpro_lab_warmth_tag {
 }
 .summitpro_lab_foot_dims[hidden] {
   display: none !important;
+}
+
+.summitpro_lab_product_list {
+  max-height: 460px;
+  overflow-y: auto;
+  padding-right: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 107, 26, 0.55) transparent;
+}
+.summitpro_lab_product_list::-webkit-scrollbar {
+  width: 6px;
+}
+.summitpro_lab_product_list::-webkit-scrollbar-track {
+  background: transparent;
+}
+.summitpro_lab_product_list::-webkit-scrollbar-thumb {
+  background: rgba(255, 107, 26, 0.55);
+  border-radius: 999px;
+}
+.summitpro_lab_product_list::-webkit-scrollbar-thumb:hover {
+  background: #ff6b1a;
 }
 
 @media (max-width: 900px) {

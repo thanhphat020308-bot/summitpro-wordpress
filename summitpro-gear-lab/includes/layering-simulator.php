@@ -669,7 +669,7 @@ function summitpro_lab_layering_shortcode() {
 					<div class="summitpro_lab_alert" id="sp-lay-alert" role="status"></div>
 
 					<div class="summitpro_lab_cat_filters" id="sp-lay-cat-filters" role="group" aria-label="Lọc nhóm trang bị">
-						<button type="button" class="summitpro_lab_cat_btn is-active" data-filter="all">Tất cả (<?php echo count( $wearable_items ); ?>)</button>
+						<button type="button" class="summitpro_lab_cat_btn is-active" data-filter="all">Tất cả</button>
 						<button type="button" class="summitpro_lab_cat_btn" data-filter="tops">Áo</button>
 						<button type="button" class="summitpro_lab_cat_btn" data-filter="bottoms">Quần</button>
 						<button type="button" class="summitpro_lab_cat_btn" data-filter="footwear">Giày &amp; Tất</button>
