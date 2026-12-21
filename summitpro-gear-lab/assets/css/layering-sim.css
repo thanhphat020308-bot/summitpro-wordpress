@@ -464,6 +464,40 @@ html[data-summit-theme="light"] .summitpro_lab_fit_chip {
   border-color: #cbd5e1;
   color: #0f2436;
 }
+.summitpro_lab_prod_link {
+  text-decoration: none;
+  color: inherit;
+  display: inline-flex;
+  align-items: center;
+}
+.summitpro_lab_prod_link:hover .summitpro_lab_prod_title {
+  color: #ff8a3d;
+  text-decoration: underline;
+}
+.summitpro_lab_prod_hint {
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fbbf24;
+}
+html[data-summit-theme="light"] .summitpro_lab_prod_hint {
+  color: #b45309;
+}
+.summitpro_lab_fit_search_wrap input[type="search"] {
+  background: #0f172a !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(148, 163, 184, 0.35) !important;
+  border-radius: 10px;
+  padding: 9px 12px;
+  width: 100%;
+  box-sizing: border-box;
+}
+html[data-summit-theme="light"] .summitpro_lab_fit_search_wrap input[type="search"] {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+
 @media (max-width: 900px) {
   .summitpro_lab_fit_toolbar {
     grid-template-columns: 1fr;
@@ -541,6 +575,40 @@ html[data-summit-theme="light"] .summitpro_lab_zone_pill.is-ok {
 }
 html[data-summit-theme="light"] .summitpro_lab_zone_pill.is-hot {
   color: #c2410c;
+}
+
+.summitpro_lab_prod_link {
+  text-decoration: none;
+  color: inherit;
+  display: inline-flex;
+  align-items: center;
+}
+.summitpro_lab_prod_link:hover .summitpro_lab_prod_title {
+  color: #ff8a3d;
+  text-decoration: underline;
+}
+.summitpro_lab_prod_hint {
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fbbf24;
+}
+html[data-summit-theme="light"] .summitpro_lab_prod_hint {
+  color: #b45309;
+}
+.summitpro_lab_fit_search_wrap input[type="search"] {
+  background: #0f172a !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(148, 163, 184, 0.35) !important;
+  border-radius: 10px;
+  padding: 9px 12px;
+  width: 100%;
+  box-sizing: border-box;
+}
+html[data-summit-theme="light"] .summitpro_lab_fit_search_wrap input[type="search"] {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
 }
 
 @media (max-width: 900px) {

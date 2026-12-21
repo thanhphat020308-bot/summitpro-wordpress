@@ -165,7 +165,7 @@
       if (fxSweatEl) fxSweatEl.classList.toggle('is-on', isHotWarn);
     }
 
-    function buildProductCard(prod, roleLabel, recSize, wearKey) {
+    function buildProductCard(prod, roleLabel, recSize, wearKey, sizeHint) {
       if (!prod) return '';
       var sizes = Array.isArray(prod.sizes) ? prod.sizes : [];
       var selectedSize = sizes.indexOf(recSize) !== -1 ? recSize : (sizes[0] || '');
@@ -190,13 +190,18 @@
         wearHtml = '<button type="button" class="summitpro_lab_toggle_pill ' + (isWearing ? 'is-on' : '') + '" data-wear-slot="' + esc(wearKey) + '">' + (isWearing ? 'Cởi' : 'Mặc') + '</button>';
       }
 
+      var hintHtml = sizeHint ? '<div class="summitpro_lab_prod_hint">👉 ' + esc(sizeHint) + '</div>' : '';
+
       return '<div class="summitpro_lab_prod_card" data-pid="' + esc(prod.id) + '" data-base-url="' + esc(prod.url) + '" data-vars="' + esc(JSON.stringify(prod.vars || {})) + '">' +
         '<div class="summitpro_lab_prod_left">' +
-          '<img class="summitpro_lab_prod_thumb" src="' + esc(prod.image) + '" alt="' + esc(prod.name) + '" loading="lazy">' +
+          '<a class="summitpro_lab_prod_link" href="' + esc(viewUrl) + '">' +
+            '<img class="summitpro_lab_prod_thumb" src="' + esc(prod.image) + '" alt="' + esc(prod.name) + '" loading="lazy">' +
+          '</a>' +
           '<div class="summitpro_lab_prod_info">' +
             '<div class="summitpro_lab_prod_slot">' + esc(roleLabel) + '</div>' +
-            '<div class="summitpro_lab_prod_title">' + esc(prod.name) + '</div>' +
+            '<a class="summitpro_lab_prod_link" href="' + esc(viewUrl) + '"><div class="summitpro_lab_prod_title">' + esc(prod.name) + '</div></a>' +
             '<div class="summitpro_lab_prod_meta">' + esc(prod.price_html) + (prod.std ? ' • ' + esc(prod.std) : '') + '</div>' +
+            hintHtml +
           '</div>' +
         '</div>' +
         '<div class="summitpro_lab_prod_right">' +
@@ -479,10 +484,20 @@
         } else {
           fitListEl.innerHTML = matches.map(function (item) {
             var itemRecSize = '';
-            if (item.meta.group === 'shoe') itemRecSize = rec.shoe;
-            else if (item.meta.group === 'harness') itemRecSize = rec.harness;
-            else if (item.meta.group === 'apparel' || item.meta.group === 'pants') itemRecSize = rec.apparel;
-            return buildProductCard(item.prod, item.meta.role, itemRecSize, null);
+            var itemHint = '';
+            if (item.meta.group === 'shoe') {
+              itemRecSize = rec.shoe;
+              itemHint = 'Bạn nên mang size EU ' + rec.shoe + (ex === 'high' ? ' (đã cộng +1 EU cho dốc gắt)' : ' (với cỡ chân ' + eu + ' EU)');
+            } else if (item.meta.group === 'harness') {
+              itemRecSize = rec.harness;
+              itemHint = 'Bạn nên dùng đai an toàn size ' + rec.harness + ' (' + Math.round(h) + 'cm / ' + Math.round(w) + 'kg)';
+            } else if (item.meta.group === 'backpack') {
+              itemHint = 'Bạn nên chọn dung tích ' + packVol + ' theo chiều cao ' + Math.round(h) + 'cm';
+            } else if (item.meta.group === 'apparel' || item.meta.group === 'pants') {
+              itemRecSize = rec.apparel;
+              itemHint = 'Bạn nên mặc size ' + rec.apparel + ' (theo chỉ số ' + Math.round(h) + 'cm / ' + Math.round(w) + 'kg)';
+            }
+            return buildProductCard(item.prod, item.meta.role, itemRecSize, null, itemHint);
           }).join('');
         }
       }
@@ -496,10 +511,11 @@
         if (!sel) return;
         var card = sel.closest('.summitpro_lab_prod_card');
         if (!card) return;
-        var viewLink = card.querySelector('.summitpro_lab_btn_view');
+        var viewLinks = card.querySelectorAll('.summitpro_lab_btn_view, .summitpro_lab_prod_link');
         var baseUrl = card.getAttribute('data-base-url') || '';
-        if (viewLink && baseUrl) {
-          viewLink.href = baseUrl + (baseUrl.indexOf('?') === -1 ? '?' : '&') + 'attribute_pa_size=' + encodeURIComponent(sel.value.toLowerCase());
+        if (baseUrl) {
+          var nextHref = baseUrl + (baseUrl.indexOf('?') === -1 ? '?' : '&') + 'attribute_pa_size=' + encodeURIComponent(sel.value.toLowerCase());
+          viewLinks.forEach(function (lnk) { lnk.href = nextHref; });
         }
       });
 

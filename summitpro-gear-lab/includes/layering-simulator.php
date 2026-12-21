@@ -222,7 +222,6 @@ function summitpro_lab_layering_shortcode() {
 				<h3>Mô Phỏng Trang Phục &amp; Gợi Ý Đồ Theo Thời Tiết</h3>
 			</div>
 			<div class="summitpro_lab_top_actions">
-				<button type="button" class="summitpro_lab_auto_btn" id="sp-lay-auto-btn">✨ Mặc theo đề xuất</button>
 				<button type="button" class="summitpro_lab_preset_btn" id="sp-lay-reset-btn">↺ Đặt lại</button>
 			</div>
 		</div>
