@@ -579,3 +579,80 @@ function summitpro_auth_header_icon_styles() {
 	<?php
 }
 add_action( 'wp_head', 'summitpro_auth_header_icon_styles', 99 );
+
+/**
+ * Gỡ mục "Địa chỉ" (edit-address) khỏi menu Tài khoản của tôi.
+ *
+ * @param array $items Danh sách menu My Account.
+ * @return array
+ */
+function summitpro_auth_remove_address_menu( $items ) {
+	if ( isset( $items['edit-address'] ) ) {
+		unset( $items['edit-address'] );
+	}
+	return $items;
+}
+add_filter( 'woocommerce_account_menu_items', 'summitpro_auth_remove_address_menu', 99 );
+
+/**
+ * Cổng bắt buộc đăng nhập / đăng ký (giống Facebook):
+ * Khách chưa đăng nhập truy cập trang chủ hoặc trang nội dung sẽ được chuyển tới /my-account/.
+ */
+function summitpro_auth_gate_unauthenticated() {
+	if ( is_user_logged_in() || is_admin() || wp_doing_ajax() || wp_doing_cron() || ( defined( 'WP_CLI' ) && WP_CLI ) || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+		return;
+	}
+	if ( function_exists( 'is_account_page' ) && is_account_page() ) {
+		return;
+	}
+
+	$req_uri = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '/';
+	if ( preg_match( '#^/(wp-login\.php|wp-register\.php|wp-cron\.php|wp-sitemap|robots\.txt|wp-json/)#i', $req_uri ) ) {
+		return;
+	}
+
+	$account_url = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'myaccount' ) : wp_login_url();
+	if ( ! $account_url ) {
+		return;
+	}
+
+	if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+		define( 'DONOTCACHEPAGE', true );
+	}
+	nocache_headers();
+	wp_safe_redirect( $account_url, 302 );
+	exit;
+}
+add_action( 'template_redirect', 'summitpro_auth_gate_unauthenticated', 1 );
+
+/**
+ * Sau khi đăng nhập hoặc đăng ký thành công trên /my-account/, đưa thẳng về trang chủ SummitPro.
+ *
+ * @param string $redirect URL mặc định.
+ * @return string
+ */
+function summitpro_auth_after_login_redirect( $redirect ) {
+	if ( empty( $redirect ) || false !== strpos( $redirect, 'my-account' ) ) {
+		return home_url( '/' );
+	}
+	return $redirect;
+}
+add_filter( 'woocommerce_login_redirect', 'summitpro_auth_after_login_redirect', 99 );
+add_filter( 'woocommerce_registration_redirect', 'summitpro_auth_after_login_redirect', 99 );
+
+/**
+ * Banner chào mừng gọn phía trên cổng Đăng nhập / Đăng ký khi khách chưa đăng nhập.
+ */
+function summitpro_auth_login_welcome_banner() {
+	if ( is_user_logged_in() ) {
+		return;
+	}
+	?>
+	<div class="summitpro-auth-gate-hero">
+		<span class="summitpro-auth-gate-badge">SUMMITPRO • CỘNG ĐỒNG LEO NÚI &amp; AN TOÀN UIAA/CE</span>
+		<h2>Đăng nhập hoặc Tạo tài khoản để vào cửa hàng SummitPro</h2>
+		<p>Quản lý đơn hàng, lưu thông số chiều cao/cân nặng/cỡ chân và theo dõi Hộ chiếu Thiết bị Bảo hộ cá nhân.</p>
+	</div>
+	<?php
+}
+add_action( 'woocommerce_before_customer_login_form', 'summitpro_auth_login_welcome_banner' );

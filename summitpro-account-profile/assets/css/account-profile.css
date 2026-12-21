@@ -320,8 +320,80 @@ html[data-summit-theme="light"] .summitpro-profile-dash-actions .button:not(.sum
   border-color: #cbd5e1 !important;
 }
 
+/* 7. Cổng Đăng nhập / Đăng ký 2 cột cân đối (giống Facebook) */
+.summitpro-auth-gate-hero {
+  margin-bottom: 22px;
+  padding: 20px 22px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 107, 26, 0.38);
+  background: linear-gradient(135deg, rgba(15, 32, 48, 0.92), rgba(255, 107, 26, 0.14));
+}
+.summitpro-auth-gate-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #ff6b1a;
+  color: #ffffff;
+  margin-bottom: 10px;
+}
+.summitpro-auth-gate-hero h2 {
+  margin: 0 0 6px;
+  font-size: 22px;
+  font-weight: 800;
+  color: #ffffff;
+}
+.summitpro-auth-gate-hero p {
+  margin: 0;
+  font-size: 13.5px;
+  color: #cbd5e1;
+}
+html[data-summit-theme="light"] .summitpro-auth-gate-hero {
+  background: linear-gradient(135deg, #ffffff, rgba(255, 107, 26, 0.08));
+}
+html[data-summit-theme="light"] .summitpro-auth-gate-hero h2 {
+  color: #0f172a;
+}
+html[data-summit-theme="light"] .summitpro-auth-gate-hero p {
+  color: #475569;
+}
+
+.woocommerce-account .u-columns.col2-set {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.woocommerce-account .u-columns.col2-set > .u-column1,
+.woocommerce-account .u-columns.col2-set > .u-column2 {
+  width: 100% !important;
+  float: none !important;
+  background: rgba(15, 32, 48, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-radius: 16px;
+  padding: 22px 24px;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28);
+}
+.woocommerce-account .u-columns.col2-set h2 {
+  margin-top: 0;
+  font-size: 20px;
+  font-weight: 800;
+  color: #ffffff;
+}
+html[data-summit-theme="light"] .woocommerce-account .u-columns.col2-set > .u-column1,
+html[data-summit-theme="light"] .woocommerce-account .u-columns.col2-set > .u-column2 {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+}
+html[data-summit-theme="light"] .woocommerce-account .u-columns.col2-set h2 {
+  color: #0f172a;
+}
+
 @media (max-width: 768px) {
-  .woocommerce-Addresses {
+  .woocommerce-Addresses,
+  .woocommerce-account .u-columns.col2-set {
     grid-template-columns: 1fr;
   }
 }
