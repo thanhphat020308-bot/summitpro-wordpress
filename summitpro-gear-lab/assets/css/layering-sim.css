@@ -1,4 +1,4 @@
-/* SummitPro Gear Lab — Refactored Minimal Layering Simulator (summitpro_lab_*) */
+/* SummitPro Gear Lab — Anatomical 2D Layering Simulator & Cart-Style Cards */
 body.summitpro-lab-fullwidth #secondary {
   display: none !important;
 }
@@ -18,7 +18,7 @@ body.summitpro-lab-fullwidth #primary.content-area {
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
 }
 .summitpro_lab_top_bar h3 {
   margin: 0;
@@ -26,25 +26,18 @@ body.summitpro-lab-fullwidth #primary.content-area {
   font-weight: 800;
 }
 
-.summitpro_lab_presets {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
 .summitpro_lab_preset_btn {
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.2);
   color: #f8fafc;
   border-radius: 999px;
-  padding: 6px 13px;
+  padding: 6px 14px;
   font-size: 12.5px;
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
-  transition: all 0.2s ease;
 }
-.summitpro_lab_preset_btn:hover,
-.summitpro_lab_preset_btn.is-active {
+.summitpro_lab_preset_btn:hover {
   background: #ff6b1a;
   border-color: #ff6b1a;
   color: #ffffff;
@@ -54,16 +47,10 @@ html[data-summit-theme="light"] .summitpro_lab_preset_btn {
   border-color: #cbd5e1;
   color: #0f2436;
 }
-html[data-summit-theme="light"] .summitpro_lab_preset_btn:hover,
-html[data-summit-theme="light"] .summitpro_lab_preset_btn.is-active {
-  background: #ff6b1a;
-  border-color: #ff6b1a;
-  color: #ffffff;
-}
 
 .summitpro_lab_lay_wrap {
   display: grid;
-  grid-template-columns: minmax(260px, 0.85fr) minmax(360px, 1.35fr);
+  grid-template-columns: minmax(250px, 0.78fr) minmax(380px, 1.42fr);
   gap: 20px;
   align-items: start;
 }
@@ -75,24 +62,29 @@ html[data-summit-theme="light"] .summitpro_lab_preset_btn.is-active {
 }
 
 .summitpro_lab_svg_stage {
-  border-radius: 14px;
+  border-radius: 16px;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.14);
-  background: linear-gradient(180deg, #0b2239 0%, #0f2c46 65%, #132a3e 100%);
+  background: linear-gradient(180deg, #0b2239 0%, #0f2c46 68%, #132a3e 100%);
   padding: 10px;
-  transition: background 0.35s ease;
+  transition: background 0.35s ease, border-color 0.35s ease;
 }
 html[data-summit-theme="light"] .summitpro_lab_svg_stage {
   border-color: #cbd5e1;
-  background: linear-gradient(180deg, #dbeafe 0%, #eff6ff 65%, #e2e8f0 100%);
+  background: linear-gradient(180deg, #dbeafe 0%, #eff6ff 68%, #e2e8f0 100%);
 }
 .summitpro_lab_svg_stage.is-weather-cold {
+  border-color: #38bdf8;
   background: linear-gradient(180deg, #081c30 0%, #0f3554 70%, #1e3a5f 100%);
 }
 html[data-summit-theme="light"] .summitpro_lab_svg_stage.is-weather-cold {
   background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 70%, #cbd5e1 100%);
 }
+.summitpro_lab_svg_stage.is-weather-ideal {
+  border-color: rgba(16, 185, 129, 0.55);
+}
 .summitpro_lab_svg_stage.is-weather-hot {
+  border-color: #f97316;
   background: linear-gradient(180deg, #3b1d12 0%, #5c2814 68%, #2d1b15 100%);
 }
 html[data-summit-theme="light"] .summitpro_lab_svg_stage.is-weather-hot {
@@ -102,7 +94,7 @@ html[data-summit-theme="light"] .summitpro_lab_svg_stage.is-weather-hot {
 .summitpro_lab_hiker_svg {
   width: 100%;
   height: auto;
-  max-height: 270px;
+  max-height: 330px;
   display: block;
 }
 .summitpro_lab_svg_layer {
@@ -110,7 +102,7 @@ html[data-summit-theme="light"] .summitpro_lab_svg_stage.is-weather-hot {
   transition: opacity 0.25s ease;
 }
 .summitpro_lab_svg_layer.is-off {
-  opacity: 0.14;
+  opacity: 0.12;
 }
 
 .summitpro_lab_thermo_box {
@@ -144,11 +136,11 @@ html[data-summit-theme="light"] .summitpro_lab_thermo_box {
   transition: width 0.3s ease, background 0.3s ease;
 }
 
-/* Right Column: Tabs + Clean Inputs + Integrated Rows */
+/* Right Column */
 .summitpro_lab_ctrl_col {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
   min-width: 0;
 }
 .summitpro_lab_tabs {
@@ -180,7 +172,6 @@ html[data-summit-theme="light"] .summitpro_lab_tab_btn.is-active {
   background: #fff7ed;
   color: #c2410c;
 }
-
 .summitpro_lab_tab_panel[hidden] {
   display: none;
 }
@@ -190,12 +181,6 @@ html[data-summit-theme="light"] .summitpro_lab_tab_btn.is-active {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
   margin-bottom: 10px;
-}
-.summitpro_lab_inputs_2 {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin-bottom: 12px;
 }
 .summitpro_lab_field_clean {
   min-width: 0;
@@ -211,23 +196,21 @@ html[data-summit-theme="light"] .summitpro_lab_tab_btn.is-active {
 .summitpro_lab_field_clean input[type="number"] {
   width: 100%;
   min-width: 0;
-  text-overflow: ellipsis;
 }
 
-/* Alert Banner: subtle by default, prominent only on <10°C or >28°C / overheat */
 .summitpro_lab_alert {
   border-radius: 10px;
   padding: 9px 12px;
   font-size: 12.5px;
   margin-bottom: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.03);
-  color: #cbd5e1;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  background: rgba(16, 185, 129, 0.10);
+  color: #d1fae5;
 }
 html[data-summit-theme="light"] .summitpro_lab_alert {
-  background: #f8fafc;
-  border-color: #e2e8f0;
-  color: #475569;
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #065f46;
 }
 .summitpro_lab_alert.is-cold-warn {
   background: rgba(56, 189, 248, 0.16);
@@ -248,90 +231,141 @@ html[data-summit-theme="light"] .summitpro_lab_alert.is-hot-warn {
   color: #9a3412;
 }
 
-/* 3 Integrated Layer Rows */
-.summitpro_lab_layer_rows {
+/* Cart-style Horizontal Product Cards */
+.summitpro_lab_product_list {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
-.summitpro_lab_layer_row {
+.summitpro_lab_prod_card {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
   padding: 10px 12px;
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.12);
 }
-html[data-summit-theme="light"] .summitpro_lab_layer_row {
+html[data-summit-theme="light"] .summitpro_lab_prod_card {
   background: #f8fafc;
   border-color: #e2e8f0;
 }
-.summitpro_lab_row_left {
+.summitpro_lab_prod_left {
   display: flex;
   align-items: center;
   gap: 10px;
   min-width: 0;
+  flex: 1;
 }
-.summitpro_lab_row_toggle {
-  border-radius: 999px;
-  padding: 5px 11px;
+.summitpro_lab_prod_thumb {
+  width: 54px;
+  height: 54px;
+  border-radius: 10px;
+  object-fit: cover;
+  background: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  flex-shrink: 0;
+}
+.summitpro_lab_prod_info {
+  min-width: 0;
+}
+.summitpro_lab_prod_slot {
+  font-size: 11px;
+  font-weight: 800;
+  color: #ff8a3d;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+.summitpro_lab_prod_title {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #ffffff;
+}
+html[data-summit-theme="light"] .summitpro_lab_prod_title {
+  color: #0f2436;
+}
+.summitpro_lab_prod_meta {
   font-size: 11.5px;
+  color: #94a3b8;
+  margin-top: 2px;
+}
+.summitpro_lab_prod_right {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+.summitpro_lab_size_select {
+  background: #08131e;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 8px;
+  padding: 5px 8px;
+  font-size: 12px;
+  font-weight: 700;
+}
+html[data-summit-theme="light"] .summitpro_lab_size_select {
+  background: #ffffff;
+  color: #0f2436;
+  border-color: #cbd5e1;
+}
+.summitpro_lab_toggle_pill {
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 11px;
   font-weight: 800;
   border: 1px solid rgba(255, 255, 255, 0.25);
   background: transparent;
   color: #94a3b8;
   cursor: pointer;
-  white-space: nowrap;
-  flex-shrink: 0;
 }
-.summitpro_lab_row_toggle.is-on {
+.summitpro_lab_toggle_pill.is-on {
   background: #10b981;
   border-color: #10b981;
   color: #ffffff;
 }
-.summitpro_lab_row_info {
-  min-width: 0;
-}
-.summitpro_lab_row_info strong {
-  display: block;
-  font-size: 13px;
-}
-.summitpro_lab_row_info span {
-  display: block;
-  font-size: 12px;
-  color: #94a3b8;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.summitpro_lab_row_link {
-  white-space: nowrap;
-  flex-shrink: 0;
-  font-size: 12px;
+.summitpro_lab_btn_view {
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 11.5px;
   font-weight: 700;
-  color: #ff8a3d !important;
   text-decoration: none !important;
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8fafc !important;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  white-space: nowrap;
+}
+html[data-summit-theme="light"] .summitpro_lab_btn_view {
+  background: #e2e8f0;
+  color: #0f2436 !important;
+  border-color: #cbd5e1;
+}
+.summitpro_lab_btn_cart {
+  padding: 6px 11px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  font-weight: 800;
+  border: none;
+  background: #ff6b1a;
+  color: #ffffff !important;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.summitpro_lab_btn_cart:disabled {
+  opacity: 0.65;
+  cursor: wait;
 }
 
-.summitpro_lab_fit_card {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 14px;
-  padding: 16px;
-  font-size: 13.5px;
-  line-height: 1.55;
-}
-html[data-summit-theme="light"] .summitpro_lab_fit_card {
-  background: #f8fafc;
-  border-color: #e2e8f0;
-}
-.summitpro_lab_fit_actions {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-top: 12px;
+.summitpro_lab_fit_summary {
+  background: rgba(255, 107, 26, 0.12);
+  border: 1px solid rgba(255, 107, 26, 0.35);
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin-bottom: 10px;
+  font-size: 13px;
 }
 
 /* Subtle Animations */
@@ -363,14 +397,15 @@ html[data-summit-theme="light"] .summitpro_lab_fit_card {
 
 @media (max-width: 900px) {
   .summitpro_lab_lay_wrap,
-  .summitpro_lab_inputs_3,
-  .summitpro_lab_inputs_2 {
+  .summitpro_lab_inputs_3 {
     grid-template-columns: 1fr;
   }
-  .summitpro_lab_layer_row {
-    flex-wrap: wrap;
+  .summitpro_lab_prod_card {
+    flex-direction: column;
+    align-items: flex-start;
   }
-  .summitpro_lab_row_info span {
-    white-space: normal;
+  .summitpro_lab_prod_right {
+    width: 100%;
+    justify-content: flex-start;
   }
 }
