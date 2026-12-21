@@ -549,6 +549,15 @@ html[data-summit-theme="light"] .summitpro_lab_warmth_tag {
   color: #047857;
 }
 
+.summitpro_lab_foot_dims {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.summitpro_lab_foot_dims[hidden] {
+  display: none !important;
+}
+
 @media (max-width: 900px) {
   .summitpro_lab_fit_toolbar {
     grid-template-columns: 1fr;
@@ -711,6 +720,15 @@ html[data-summit-theme="light"] .summitpro_lab_cat_btn.is-active {
 html[data-summit-theme="light"] .summitpro_lab_warmth_tag {
   background: rgba(5, 150, 105, 0.12);
   color: #047857;
+}
+
+.summitpro_lab_foot_dims {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.summitpro_lab_foot_dims[hidden] {
+  display: none !important;
 }
 
 @media (max-width: 900px) {

@@ -20,7 +20,8 @@
     var exEl = document.getElementById('sp-lay-exertion');
     var hEl = document.getElementById('sp-lay-height');
     var wEl = document.getElementById('sp-lay-weight');
-    var euEl = document.getElementById('sp-lay-shoe-eu');
+    var footLenEl = document.getElementById('sp-lay-foot-len');
+    var footWidthEl = document.getElementById('sp-lay-foot-width');
     var euWrapEl = document.getElementById('sp-lay-shoe-eu-wrap');
     var fitSearchEl = document.getElementById('sp-lay-fit-search');
     var resetBtn = document.getElementById('sp-lay-reset-btn');
@@ -80,7 +81,8 @@
     function getRecommendedSizes() {
       var h = parseInt(hEl ? hEl.value : '170', 10) || 170;
       var w = parseInt(wEl ? wEl.value : '64', 10) || 64;
-      var eu = parseInt(euEl ? euEl.value : '40', 10) || 40;
+      var footLen = parseFloat(footLenEl ? footLenEl.value : '25.5') || 25.5;
+      var footWidth = parseFloat(footWidthEl ? footWidthEl.value : '9.5') || 9.5;
       var ex = exEl ? exEl.value : 'medium';
 
       var apparelSize = 'M';
@@ -91,9 +93,22 @@
       else apparelSize = 'XXL';
 
       var harnessSize = apparelSize === 'XXL' ? 'XL' : apparelSize;
-      var shoeEu = ex === 'high' ? Math.min(44, eu + 1) : eu;
 
-      return { apparel: apparelSize, harness: harnessSize, shoe: String(shoeEu), baseEu: eu };
+      // Tính cỡ giày EU tự động từ chiều dài & chiều rộng bàn chân (cm)
+      var baseEu = Math.round((footLen + 1.5) * 1.5);
+      var isWideFoot = footWidth >= 10.2 || (footLen > 0 && (footWidth / footLen) >= 0.40);
+      var widthBonus = isWideFoot ? 1 : 0;
+      var slopeBonus = ex === 'high' ? 1 : 0;
+      var shoeEu = Math.min(44, Math.max(37, baseEu + widthBonus + slopeBonus));
+
+      return {
+        apparel: apparelSize,
+        harness: harnessSize,
+        shoe: String(shoeEu),
+        footLen: footLen,
+        footWidth: footWidth,
+        isWideFoot: isWideFoot
+      };
     }
 
     function applyRecommendedOutfit(ambient, hum, ex) {
@@ -387,7 +402,7 @@
       }
 
       if (fitSumEl || fitListEl) {
-        renderFitTab(hEl, wEl, euEl, ex, rec);
+        renderFitTab(hEl, wEl, ex, rec);
       }
     }
 
@@ -420,10 +435,9 @@
       poles: { group: 'gear', role: 'Gậy trekking hỗ trợ dốc', kw: 'gay trekking leo nui' }
     };
 
-    function renderFitTab(heightInput, weightInput, shoeInput, ex, rec) {
+    function renderFitTab(heightInput, weightInput, ex, rec) {
       var h = parseFloat(heightInput ? heightInput.value : '170') || 170;
       var w = parseFloat(weightInput ? weightInput.value : '64') || 64;
-      var eu = parseInt(shoeInput ? shoeInput.value : '41', 10) || 41;
       var bmi = h > 0 ? (w / ((h / 100) * (h / 100))) : 22.1;
 
       var rawQuery = fitSearchEl ? fitSearchEl.value.trim() : '';
@@ -480,9 +494,9 @@
       var detailText = '';
       if (primaryGroup === 'shoe') {
         badgeText = 'Size Giày EU ' + rec.shoe;
-        detailText = (ex === 'high'
-          ? 'Đã cộng +1 EU (từ ' + eu + ' → ' + rec.shoe + ') để tránh dồn mũi chân khi đổ dốc gắt.'
-          : 'Khuyến nghị ' + rec.shoe + ' EU (+0.5 đến +1 size so với giày thường khi đi trek dài).');
+        detailText = 'Tính tự động từ bàn chân ' + rec.footLen + ' × ' + rec.footWidth + ' cm' +
+          (rec.isWideFoot ? ' (bàn chân bè rộng, đã +1 size tránh kích mu)' : '') +
+          (ex === 'high' ? ' +1 size cho leo dốc gắt.' : '.');
       } else if (primaryGroup === 'harness') {
         badgeText = 'Size Đai an toàn ' + rec.harness;
         detailText = 'Vòng eo & đùi theo ' + Math.round(h) + 'cm / ' + Math.round(w) + 'kg • Chuẩn bảo hộ UIAA/CE.';
@@ -526,7 +540,7 @@
             var itemHint = '';
             if (item.meta.group === 'shoe') {
               itemRecSize = rec.shoe;
-              itemHint = 'Bạn nên mang size EU ' + rec.shoe + (ex === 'high' ? ' (đã cộng +1 EU cho dốc gắt)' : ' (với cỡ chân ' + eu + ' EU)');
+              itemHint = 'Bạn nên mang size EU ' + rec.shoe + ' (bàn chân ' + rec.footLen + ' × ' + rec.footWidth + ' cm' + (rec.isWideFoot ? ', chân bè' : '') + ')';
             } else if (item.meta.group === 'harness') {
               itemRecSize = rec.harness;
               itemHint = 'Bạn nên dùng đai an toàn size ' + rec.harness + ' (' + Math.round(h) + 'cm / ' + Math.round(w) + 'kg)';
@@ -682,7 +696,7 @@
       });
     });
 
-    [tempEl, humEl, exEl, hEl, wEl, euEl, fitSearchEl].forEach(function (el) {
+    [tempEl, humEl, exEl, hEl, wEl, footLenEl, footWidthEl, fitSearchEl].forEach(function (el) {
       if (!el) return;
       el.addEventListener('input', renderAll);
       el.addEventListener('change', renderAll);

@@ -400,3 +400,61 @@ function summitpro_auth_shortcode() {
 	return ob_get_clean();
 }
 add_shortcode( 'summitpro_auth', 'summitpro_auth_shortcode' );
+
+/**
+ * Hiển thị nút icon Tài khoản (hình đầu người) ở góc phải trên thanh điều hướng dẫn tới /my-account/.
+ */
+function summitpro_auth_header_account_icon() {
+	if ( ! function_exists( 'wc_get_page_permalink' ) ) {
+		return;
+	}
+	$account_url = wc_get_page_permalink( 'myaccount' );
+	if ( ! $account_url ) {
+		return;
+	}
+	$logged_in = is_user_logged_in();
+	$label     = $logged_in ? 'Tài khoản: ' . wp_get_current_user()->display_name : 'Tài khoản của bạn';
+	?>
+	<div class="summitpro-header-account-wrap">
+		<a class="summitpro-header-account-btn" href="<?php echo esc_url( $account_url ); ?>" title="<?php echo esc_attr( $label ); ?>" aria-label="<?php echo esc_attr( $label ); ?>">
+			<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+				<circle cx="12" cy="7" r="4"></circle>
+			</svg>
+			<span class="summitpro-header-account-text"><?php echo esc_html( $logged_in ? 'Tài khoản' : 'Đăng nhập' ); ?></span>
+		</a>
+	</div>
+	<?php
+}
+add_action( 'storefront_header', 'summitpro_auth_header_account_icon', 62 );
+
+/**
+ * CSS gọn cho icon Tài khoản góc phải trên header (nạp trên toàn site để hiện ở mọi trang).
+ */
+function summitpro_auth_header_icon_styles() {
+	?>
+	<style id="summitpro-header-account-css">
+		.storefront-primary-navigation .col-full { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+		.storefront-primary-navigation .main-navigation { flex: 1 1 auto; }
+		.summitpro-header-account-wrap { display: inline-flex; align-items: center; margin-left: 8px; flex-shrink: 0; }
+		.summitpro-header-account-btn {
+			display: inline-flex; align-items: center; gap: 6px;
+			padding: 7px 12px; border-radius: 999px;
+			background: rgba(255, 107, 26, 0.14);
+			border: 1px solid rgba(255, 107, 26, 0.45);
+			color: #ff8a3d !important; font-size: 13px; font-weight: 700;
+			text-decoration: none !important; line-height: 1; transition: all 0.18s ease;
+		}
+		.summitpro-header-account-btn:hover { background: #ff6b1a; color: #ffffff !important; border-color: #ff6b1a; }
+		html[data-summit-theme="light"] .summitpro-header-account-btn {
+			background: rgba(255, 107, 26, 0.1); color: #c2410c !important;
+		}
+		html[data-summit-theme="light"] .summitpro-header-account-btn:hover { color: #ffffff !important; }
+		@media (max-width: 768px) {
+			.summitpro-header-account-text { display: none; }
+			.summitpro-header-account-btn { padding: 8px; }
+		}
+	</style>
+	<?php
+}
+add_action( 'wp_head', 'summitpro_auth_header_icon_styles', 99 );

@@ -702,19 +702,16 @@ function summitpro_lab_layering_shortcode() {
 							<span class="summitpro_lab_lbl">Cân nặng (kg)</span>
 							<input type="number" id="sp-lay-weight" min="40" max="130" value="64">
 						</label>
-						<label class="sp-lab-field summitpro_lab_field_clean" id="sp-lay-shoe-eu-wrap" hidden>
-							<span class="summitpro_lab_lbl">Cỡ chân EU</span>
-							<select id="sp-lay-shoe-eu">
-								<option value="37">37</option>
-								<option value="38">38</option>
-								<option value="39">39</option>
-								<option value="40" selected>40</option>
-								<option value="41">41</option>
-								<option value="42">42</option>
-								<option value="43">43</option>
-								<option value="44">44</option>
-							</select>
-						</label>
+						<div id="sp-lay-shoe-eu-wrap" class="summitpro_lab_foot_dims" hidden>
+							<label class="sp-lab-field summitpro_lab_field_clean">
+								<span class="summitpro_lab_lbl">Dài bàn chân (cm)</span>
+								<input type="number" id="sp-lay-foot-len" min="20" max="31" step="0.5" value="25.5">
+							</label>
+							<label class="sp-lab-field summitpro_lab_field_clean">
+								<span class="summitpro_lab_lbl">Rộng bàn chân (cm)</span>
+								<input type="number" id="sp-lay-foot-width" min="7" max="13" step="0.5" value="9.5">
+							</label>
+						</div>
 					</div>
 
 					<div class="summitpro_lab_fit_summary" id="sp-lay-fit-summary"></div>
