@@ -22,6 +22,7 @@
     var wEl = document.getElementById('sp-lay-weight');
     var euEl = document.getElementById('sp-lay-shoe-eu');
     var resetBtn = document.getElementById('sp-lay-reset-btn');
+    var autoBtn = document.getElementById('sp-lay-auto-btn');
 
     var stageEl = document.getElementById('sp-lay-svg-stage');
     var hikerBodyEl = document.getElementById('sp-lay-hiker-body');
@@ -38,7 +39,19 @@
     var fitSumEl = document.getElementById('sp-lay-fit-summary');
     var fitListEl = document.getElementById('sp-lay-fit-products');
 
-    var layers = { base: true, mid: false, shell: false };
+    // Mặc định: nhân vật mặc áo phông + quần đùi + giày thường (tất cả trang bị chuyên dụng đang Cởi)
+    var equipped = {
+      base: false,
+      mid: false,
+      shell: false,
+      pants: false,
+      boots: false,
+      sock: false,
+      hat: false,
+      gloves: false,
+      glasses: false
+    };
+
     var catalog = {};
     try {
       catalog = JSON.parse(app.getAttribute('data-catalog') || '{}');
@@ -63,65 +76,91 @@
       return { apparel: apparelSize, harness: harnessSize, shoe: String(shoeEu), baseEu: eu };
     }
 
-    function autoSuggestLayers(ambient, hum, ex) {
-      layers.base = true;
+    function applyRecommendedOutfit(ambient, hum, ex) {
+      equipped.base = true;
+      equipped.pants = ambient <= 25;
+      equipped.boots = true;
+      equipped.sock = ambient < 15;
+      equipped.gloves = ambient < 12;
       if (ambient > 25) {
-        layers.mid = false;
-        layers.shell = false;
+        equipped.mid = false;
+        equipped.shell = false;
+        equipped.hat = true;
+        equipped.glasses = true;
       } else if (ambient >= 12) {
-        layers.mid = ex === 'low';
-        layers.shell = hum === 'high' || ex === 'low';
+        equipped.mid = ex === 'low';
+        equipped.shell = hum === 'high' || ex === 'low';
+        equipped.hat = false;
+        equipped.glasses = false;
       } else {
-        layers.mid = true;
-        layers.shell = true;
+        equipped.mid = true;
+        equipped.shell = true;
+        equipped.hat = true;
+        equipped.glasses = false;
       }
     }
 
-    function syncSvgCharacter(ambient, hum, effectiveTemp, isHotWarn) {
+    function resetCasualOutfit() {
+      Object.keys(equipped).forEach(function (k) { equipped[k] = false; });
+    }
+
+    function syncSvgCharacter(ambient, hum, bodyTemp, isHotWarn, isColdWarn) {
+      var casualTee = document.getElementById('sp-lay-casual-tee');
+      var casualShorts = document.getElementById('sp-lay-casual-shorts');
+      var casualShoes = document.getElementById('sp-lay-casual-shoes');
+
       var bEl = document.getElementById('sp-lay-svg-base');
       var mEl = document.getElementById('sp-lay-svg-mid');
       var sEl = document.getElementById('sp-lay-svg-shell');
       var bSleeves = document.getElementById('sp-lay-base-sleeves');
 
-      if (bEl) bEl.classList.toggle('is-off', !layers.base);
-      if (mEl) mEl.classList.toggle('is-off', !layers.mid);
-      if (sEl) sEl.classList.toggle('is-off', !layers.shell);
+      var hasAnyTop = equipped.base || equipped.mid || equipped.shell;
+      if (casualTee) casualTee.style.display = hasAnyTop ? 'none' : '';
+      if (casualShorts) casualShorts.style.display = equipped.pants ? 'none' : '';
+      if (casualShoes) casualShoes.style.display = equipped.boots ? 'none' : '';
+
+      if (bEl) { bEl.style.display = equipped.base ? '' : 'none'; bEl.classList.remove('is-off'); }
+      if (mEl) { mEl.style.display = equipped.mid ? '' : 'none'; mEl.classList.remove('is-off'); }
+      if (sEl) { sEl.style.display = equipped.shell ? '' : 'none'; sEl.classList.remove('is-off'); }
       if (bSleeves) bSleeves.style.display = ambient > 22 ? 'none' : '';
 
-      var pShort = document.getElementById('sp-lay-svg-pants-short');
       var pLong = document.getElementById('sp-lay-svg-pants-long');
       var pTherm = document.getElementById('sp-lay-svg-pants-therm');
-      if (pShort) pShort.style.display = ambient > 25 ? '' : 'none';
-      if (pLong) pLong.style.display = (ambient >= 12 && ambient <= 25) ? '' : 'none';
-      if (pTherm) pTherm.style.display = ambient < 12 ? '' : 'none';
+      if (pLong) pLong.style.display = (equipped.pants && ambient >= 12) ? '' : 'none';
+      if (pTherm) pTherm.style.display = (equipped.pants && ambient < 12) ? '' : 'none';
+
+      var sockEl = document.getElementById('sp-lay-svg-sock');
+      var bootsEl = document.getElementById('sp-lay-svg-boots');
+      if (sockEl) sockEl.style.display = equipped.sock ? '' : 'none';
+      if (bootsEl) bootsEl.style.display = equipped.boots ? '' : 'none';
 
       var sunHat = document.getElementById('sp-lay-svg-sunhat');
-      var glasses = document.getElementById('sp-lay-svg-glasses');
       var beanie = document.getElementById('sp-lay-svg-beanie');
+      var glasses = document.getElementById('sp-lay-svg-glasses');
       var gloves = document.getElementById('sp-lay-svg-gloves');
-      if (sunHat) sunHat.style.display = ambient > 25 ? '' : 'none';
-      if (glasses) glasses.style.display = ambient > 25 ? '' : 'none';
-      if (beanie) beanie.style.display = ambient < 12 ? '' : 'none';
-      if (gloves) gloves.style.display = ambient < 12 ? '' : 'none';
+      if (sunHat) sunHat.style.display = (equipped.hat && ambient > 18) ? '' : 'none';
+      if (beanie) beanie.style.display = (equipped.hat && ambient <= 18) ? '' : 'none';
+      if (glasses) glasses.style.display = equipped.glasses ? '' : 'none';
+      if (gloves) gloves.style.display = equipped.gloves ? '' : 'none';
 
       if (stageEl) {
-        stageEl.classList.toggle('is-weather-cold', ambient < 10);
-        stageEl.classList.toggle('is-weather-ideal', ambient >= 14 && ambient <= 24);
-        stageEl.classList.toggle('is-weather-hot', ambient > 25);
+        stageEl.classList.toggle('is-weather-cold', isColdWarn || ambient < 12);
+        stageEl.classList.toggle('is-weather-ideal', !isColdWarn && !isHotWarn && ambient >= 12 && ambient <= 25);
+        stageEl.classList.toggle('is-weather-hot', isHotWarn || ambient > 25);
       }
       if (fxSnowEl) {
-        fxSnowEl.style.display = ambient < 6 ? '' : 'none';
-        fxSnowEl.classList.toggle('is-on', ambient < 6);
+        fxSnowEl.style.display = ambient < 10 ? '' : 'none';
+        fxSnowEl.classList.toggle('is-on', ambient < 10);
       }
       if (fxWindEl) fxWindEl.style.display = (hum === 'high' || ambient < 12) ? '' : 'none';
       if (fxSunEl) fxSunEl.style.display = (ambient >= 22 && hum !== 'high') ? '' : 'none';
 
-      if (hikerBodyEl) hikerBodyEl.classList.toggle('is-shivering', effectiveTemp < 5);
-      if (fxBreathEl) fxBreathEl.classList.toggle('is-on', effectiveTemp < 10);
+      if (hikerBodyEl) hikerBodyEl.classList.toggle('is-shivering', bodyTemp < 8);
+      if (fxBreathEl) fxBreathEl.classList.toggle('is-on', bodyTemp < 12 || ambient < 8);
       if (fxSweatEl) fxSweatEl.classList.toggle('is-on', isHotWarn);
     }
 
-    function buildProductCard(prod, roleLabel, recSize, toggleKey) {
+    function buildProductCard(prod, roleLabel, recSize, wearKey) {
       if (!prod) return '';
       var sizes = Array.isArray(prod.sizes) ? prod.sizes : [];
       var selectedSize = sizes.indexOf(recSize) !== -1 ? recSize : (sizes[0] || '');
@@ -140,10 +179,10 @@
         '</select>';
       }
 
-      var toggleHtml = '';
-      if (toggleKey) {
-        var isOn = !!layers[toggleKey];
-        toggleHtml = '<button type="button" class="summitpro_lab_toggle_pill ' + (isOn ? 'is-on' : '') + '" data-toggle-layer="' + esc(toggleKey) + '">' + (isOn ? 'Bật' : 'Tắt') + '</button>';
+      var wearHtml = '';
+      if (wearKey) {
+        var isWearing = !!equipped[wearKey];
+        wearHtml = '<button type="button" class="summitpro_lab_toggle_pill ' + (isWearing ? 'is-on' : '') + '" data-wear-slot="' + esc(wearKey) + '">' + (isWearing ? 'Cởi' : 'Mặc') + '</button>';
       }
 
       return '<div class="summitpro_lab_prod_card" data-pid="' + esc(prod.id) + '" data-base-url="' + esc(prod.url) + '" data-vars="' + esc(JSON.stringify(prod.vars || {})) + '">' +
@@ -156,7 +195,7 @@
           '</div>' +
         '</div>' +
         '<div class="summitpro_lab_prod_right">' +
-          toggleHtml +
+          wearHtml +
           sizeSelectHtml +
           '<a class="summitpro_lab_btn_view" href="' + esc(viewUrl) + '">Xem →</a>' +
           '<button type="button" class="summitpro_lab_btn_cart">Thêm giỏ</button>' +
@@ -171,82 +210,106 @@
       var ex = exEl ? exEl.value : 'medium';
       if (tempVal) tempVal.textContent = ambient + '°C';
 
+      // Tính nhiệt độ cơ thể cảm nhận theo thời gian thực dựa trên các món đang Mặc
       var windPenalty = hum === 'high' ? -5 : (hum === 'medium' ? -2 : 0);
-      if (layers.shell && hum === 'high') windPenalty += 4;
+      if (equipped.shell && hum === 'high') windPenalty += 4;
       var exBonus = ex === 'high' ? 7 : (ex === 'medium' ? 3 : -2);
-      var layerBonus = (layers.base ? 3 : 0) + (layers.mid ? 7 : 0) + (layers.shell ? 4 : 0);
-      var effectiveTemp = Math.round(ambient + windPenalty + exBonus + layerBonus);
+      var gearWarmth =
+        (equipped.base ? 3 : 0) +
+        (equipped.mid ? 7 : 0) +
+        (equipped.shell ? 4 : 0) +
+        (equipped.pants ? 3 : 0) +
+        (equipped.boots ? 2 : 0) +
+        (equipped.sock ? 1 : 0) +
+        (equipped.hat ? 1 : 0) +
+        (equipped.gloves ? 1 : 0);
+      var bodyTemp = Math.round(ambient + windPenalty + exBonus + gearWarmth);
 
-      var pct = Math.max(5, Math.min(100, Math.round(((effectiveTemp + 10) / 52) * 100)));
+      var pct = Math.max(5, Math.min(100, Math.round(((bodyTemp + 10) / 52) * 100)));
       var thermoColor = '#38bdf8';
-      if (effectiveTemp >= 14 && effectiveTemp <= 24) thermoColor = '#10b981';
-      else if (effectiveTemp > 24) thermoColor = effectiveTemp > 28 ? '#ef4444' : '#f97316';
+      if (bodyTemp >= 14 && bodyTemp <= 26) thermoColor = '#10b981';
+      else if (bodyTemp > 26) thermoColor = bodyTemp > 29 ? '#ef4444' : '#f97316';
 
-      if (thermoValEl) thermoValEl.textContent = effectiveTemp + '°C';
+      if (thermoValEl) thermoValEl.textContent = bodyTemp + '°C';
       if (thermoFillEl) {
         thermoFillEl.style.width = pct + '%';
         thermoFillEl.style.background = thermoColor;
       }
 
-      var isColdWarn = effectiveTemp < 10;
-      var isHotWarn = effectiveTemp > 28 || (layers.shell && ambient >= 22 && ex === 'high');
-      syncSvgCharacter(ambient, hum, effectiveTemp, isHotWarn);
+      var isColdWarn = bodyTemp < 14 || (ambient < 12 && (!equipped.mid || !equipped.pants));
+      var isHotWarn = bodyTemp > 27 || (ambient > 25 && (equipped.mid || equipped.shell || equipped.pants || equipped.gloves)) || (equipped.shell && ambient >= 22 && ex === 'high');
+      syncSvgCharacter(ambient, hum, bodyTemp, isHotWarn, isColdWarn);
 
       if (alertEl) {
         alertEl.classList.remove('is-cold-warn', 'is-hot-warn');
         if (isColdWarn) {
           alertEl.classList.add('is-cold-warn');
-          alertEl.innerHTML = '<strong>❄️ Cảnh báo lạnh (' + esc(effectiveTemp) + '°C):</strong> Nguy cơ mất nhiệt — nên bật đủ Base + Mid + Outer Shell và phụ kiện giữ ấm.';
+          var needWear = [];
+          if (!equipped.base) needWear.push('áo giữ nhiệt');
+          if (!equipped.mid) needWear.push('áo phao/nỉ');
+          if (!equipped.shell) needWear.push('áo khoác chống gió');
+          if (!equipped.pants) needWear.push('quần dài');
+          if (!equipped.sock) needWear.push('tất dày');
+          if (!equipped.boots) needWear.push('giày leo núi');
+          if (!equipped.hat) needWear.push('mũ len');
+          alertEl.innerHTML = '<strong>❄️ Nguy cơ nhiễm lạnh (Cảm nhận ' + esc(bodyTemp) + '°C):</strong> ' +
+            (needWear.length ? 'Hãy bấm <b>Mặc</b>: ' + esc(needWear.join(', ')) + '.' : 'Đã mặc đủ đồ giữ ấm cho thời tiết lạnh.');
         } else if (isHotWarn) {
           alertEl.classList.add('is-hot-warn');
-          alertEl.innerHTML = '<strong>🔥 Cảnh báo quá nhiệt / bí ẩm (' + esc(effectiveTemp) + '°C):</strong> Nên tắt bớt Outer Shell / Mid Layer và bổ sung nước điện giải.';
+          var needTakeOff = [];
+          if (equipped.shell) needTakeOff.push('áo khoác Shell');
+          if (equipped.mid) needTakeOff.push('áo giữ nhiệt Mid');
+          if (equipped.gloves) needTakeOff.push('găng tay');
+          if (equipped.pants && ambient > 25) needTakeOff.push('quần dài');
+          alertEl.innerHTML = '<strong>🔥 Cảnh báo quá nhiệt / bí mồ hôi (Cảm nhận ' + esc(bodyTemp) + '°C):</strong> ' +
+            (needTakeOff.length ? 'Nên bấm <b>Cởi</b>: ' + esc(needTakeOff.join(', ')) + ' để thoáng khí.' : 'Cơ thể đang nóng, giữ áo phông & quần đùi thoáng khí.');
         } else {
-          alertEl.innerHTML = '<strong>✅ Trạng thái thoải mái (' + esc(effectiveTemp) + '°C):</strong> Cấu hình trang phục cân bằng với cường độ vận động.';
+          alertEl.innerHTML = '<strong>✅ Trạng thái cân bằng (Cảm nhận ' + esc(bodyTemp) + '°C):</strong> Trang phục đang phù hợp với điều kiện thời tiết & vận động.';
         }
       }
 
       var rec = getRecommendedSizes();
 
-      // Danh sách vật dụng đề xuất theo 3 ngưỡng nhiệt độ
       if (listEl) {
         var html = '';
         html += buildProductCard(catalog.base, 'Áo Base Layer', rec.apparel, 'base');
-        if (ambient <= 24 || layers.mid) {
+        if (ambient <= 24 || equipped.mid) {
           html += buildProductCard(catalog.mid, 'Áo Mid Layer (Giữ nhiệt)', rec.apparel, 'mid');
         }
-        if (ambient <= 24 || hum === 'high' || layers.shell) {
+        if (ambient <= 24 || hum === 'high' || equipped.shell) {
           html += buildProductCard(catalog.shell, 'Áo Outer Shell (Chắn gió/mưa)', rec.apparel, 'shell');
         }
         if (ambient < 12) {
-          html += buildProductCard(catalog.pants_therm, 'Quần giữ nhiệt / chống gió', rec.apparel, null);
-          html += buildProductCard(catalog.shoe_high, 'Giày cổ cao Gore-Tex', rec.shoe, null);
-          html += buildProductCard(catalog.sock, 'Tất len Merino dày', '', null);
-          html += buildProductCard(catalog.beanie, 'Mũ len giữ nhiệt', '', null);
-          html += buildProductCard(catalog.gloves, 'Găng tay giữ nhiệt', '', null);
+          html += buildProductCard(catalog.pants_therm, 'Quần giữ nhiệt lót nỉ', rec.apparel, 'pants');
+          html += buildProductCard(catalog.shoe_high, 'Giày cổ cao Gore-Tex', rec.shoe, 'boots');
+          html += buildProductCard(catalog.sock, 'Tất len Merino dày', rec.shoe, 'sock');
+          html += buildProductCard(catalog.beanie, 'Mũ len giữ nhiệt', '', 'hat');
+          html += buildProductCard(catalog.gloves, 'Găng tay giữ nhiệt', '', 'gloves');
         } else if (ambient <= 25) {
-          html += buildProductCard(catalog.pants_trek, 'Quần trekking co giãn', rec.apparel, null);
-          html += buildProductCard(catalog.shoe_mid, 'Giày cổ lửng bám bùn', rec.shoe, null);
+          html += buildProductCard(catalog.pants_trek, 'Quần trekking co giãn', rec.apparel, 'pants');
+          html += buildProductCard(catalog.shoe_mid, 'Giày cổ lửng bám bùn', rec.shoe, 'boots');
+          html += buildProductCard(catalog.sock, 'Tất len Merino trekking', rec.shoe, 'sock');
           html += buildProductCard(catalog.poles, 'Gậy trekking hỗ trợ dốc', '', null);
         } else {
-          html += buildProductCard(catalog.pants_trek, 'Quần trekking nhanh khô', rec.apparel, null);
-          html += buildProductCard(catalog.shoe_low, 'Giày cổ thấp thoáng khí', rec.shoe, null);
-          html += buildProductCard(catalog.hat_sun, 'Mũ rộng vành chống nắng', '', null);
-          html += buildProductCard(catalog.sunglasses, 'Kính râm chống tia UV', '', null);
+          html += buildProductCard(catalog.pants_trek, 'Quần trekking nhanh khô', rec.apparel, 'pants');
+          html += buildProductCard(catalog.shoe_low, 'Giày cổ thấp thoáng khí', rec.shoe, 'boots');
+          html += buildProductCard(catalog.hat_sun, 'Mũ rộng vành chống nắng', '', 'hat');
+          html += buildProductCard(catalog.sunglasses, 'Kính râm chống tia UV', '', 'glasses');
         }
         listEl.innerHTML = html;
       }
 
-      // Tab 2: Size & Bảo hộ
       if (fitSumEl) {
         var slopeNote = ex === 'high' ? ' (đã cộng +1 EU cho leo dốc gắt)' : ' (vừa vặn tiêu chuẩn)';
-        fitSumEl.innerHTML = '<strong>Size khuyến nghị theo chỉ số cơ thể:</strong> Áo/Quần <strong>' + esc(rec.apparel) + '</strong> &bull; Đai an toàn <strong>' + esc(rec.harness) + '</strong> &bull; Giày EU <strong>' + esc(rec.shoe) + '</strong>' + esc(slopeNote);
+        fitSumEl.innerHTML = '<strong>Size khuyến nghị:</strong> Áo/Quần <strong>' + esc(rec.apparel) + '</strong> &bull; Đai an toàn <strong>' + esc(rec.harness) + '</strong> &bull; Giày/Tất EU <strong>' + esc(rec.shoe) + '</strong>' + esc(slopeNote);
       }
       if (fitListEl) {
         var fHtml = '';
-        fHtml += buildProductCard(catalog.base, 'Áo Base Layer', rec.apparel, null);
-        fHtml += buildProductCard(catalog.shell, 'Áo khoác Gore-Tex', rec.apparel, null);
-        fHtml += buildProductCard(catalog.pants_trek, 'Quần trekking', rec.apparel, null);
-        fHtml += buildProductCard(ambient < 12 ? catalog.shoe_high : catalog.shoe_mid, 'Giày leo núi', rec.shoe, null);
+        fHtml += buildProductCard(catalog.base, 'Áo Base Layer', rec.apparel, 'base');
+        fHtml += buildProductCard(catalog.shell, 'Áo khoác Gore-Tex', rec.apparel, 'shell');
+        fHtml += buildProductCard(catalog.pants_trek, 'Quần trekking', rec.apparel, 'pants');
+        fHtml += buildProductCard(ambient < 12 ? catalog.shoe_high : catalog.shoe_mid, 'Giày leo núi', rec.shoe, 'boots');
+        fHtml += buildProductCard(catalog.sock, 'Tất len Merino', rec.shoe, 'sock');
         fHtml += buildProductCard(catalog.harness, 'Đai an toàn UIAA/CE', rec.harness, null);
         fitListEl.innerHTML = fHtml;
       }
@@ -268,11 +331,11 @@
       });
 
       container.addEventListener('click', function (e) {
-        var tog = e.target.closest('.summitpro_lab_toggle_pill');
-        if (tog) {
-          var key = tog.getAttribute('data-toggle-layer');
-          if (key && typeof layers[key] !== 'undefined') {
-            layers[key] = !layers[key];
+        var wearBtn = e.target.closest('[data-wear-slot]');
+        if (wearBtn) {
+          var key = wearBtn.getAttribute('data-wear-slot');
+          if (key && typeof equipped[key] !== 'undefined') {
+            equipped[key] = !equipped[key];
             renderAll();
           }
           return;
@@ -330,18 +393,26 @@
       var el = document.getElementById('sp-lay-svg-' + k);
       if (el) {
         el.addEventListener('click', function () {
-          layers[k] = !layers[k];
+          equipped[k] = !equipped[k];
           renderAll();
         });
       }
     });
+
+    if (autoBtn) {
+      autoBtn.addEventListener('click', function () {
+        var amb = parseInt(tempEl ? tempEl.value : '20', 10) || 20;
+        applyRecommendedOutfit(amb, humEl ? humEl.value : 'medium', exEl ? exEl.value : 'medium');
+        renderAll();
+      });
+    }
 
     if (resetBtn) {
       resetBtn.addEventListener('click', function () {
         if (tempEl) tempEl.value = 20;
         if (humEl) humEl.value = 'medium';
         if (exEl) exEl.value = 'medium';
-        autoSuggestLayers(20, 'medium', 'medium');
+        resetCasualOutfit();
         renderAll();
       });
     }
@@ -361,26 +432,14 @@
       });
     });
 
-    [tempEl, humEl, exEl].forEach(function (el) {
+    [tempEl, humEl, exEl, hEl, wEl, euEl].forEach(function (el) {
       if (!el) return;
-      el.addEventListener('input', function () {
-        var amb = parseInt(tempEl ? tempEl.value : '20', 10) || 20;
-        autoSuggestLayers(amb, humEl ? humEl.value : 'medium', exEl ? exEl.value : 'medium');
-        renderAll();
-      });
-      el.addEventListener('change', function () {
-        var amb = parseInt(tempEl ? tempEl.value : '20', 10) || 20;
-        autoSuggestLayers(amb, humEl ? humEl.value : 'medium', exEl ? exEl.value : 'medium');
-        renderAll();
-      });
+      el.addEventListener('input', renderAll);
+      el.addEventListener('change', renderAll);
     });
 
-    [hEl, wEl, euEl].forEach(function (el) {
-      if (el) el.addEventListener('input', renderAll);
-      if (el) el.addEventListener('change', renderAll);
-    });
-
-    autoSuggestLayers(20, 'medium', 'medium');
+    // Mở trang mặc định: áo phông + quần đùi ở 20°C
+    resetCasualOutfit();
     renderAll();
   }
 

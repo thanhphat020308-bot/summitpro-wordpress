@@ -78,6 +78,17 @@ function summitpro_lab_get_layering_catalog() {
 		'harness'     => 'BD-MOMENTUM-H',
 	);
 
+	$custom_imgs = array(
+		'base'        => SUMMITPRO_LAB_URL . 'assets/img/item-base-merino.svg',
+		'mid'         => SUMMITPRO_LAB_URL . 'assets/img/item-mid-down.svg',
+		'pants_trek'  => SUMMITPRO_LAB_URL . 'assets/img/item-pants-trek.svg',
+		'pants_therm' => SUMMITPRO_LAB_URL . 'assets/img/item-pants-therm.svg',
+		'shoe_low'    => SUMMITPRO_LAB_URL . 'assets/img/item-shoe-low.svg',
+		'sock'        => SUMMITPRO_LAB_URL . 'assets/img/item-sock-merino.svg',
+		'hat_sun'     => SUMMITPRO_LAB_URL . 'assets/img/item-hat-sun.svg',
+		'beanie'      => SUMMITPRO_LAB_URL . 'assets/img/item-beanie-wool.svg',
+	);
+
 	$placeholder = function_exists( 'wc_placeholder_img_src' ) ? wc_placeholder_img_src( 'thumbnail' ) : '';
 	$result      = array();
 
@@ -89,7 +100,9 @@ function summitpro_lab_get_layering_catalog() {
 		}
 
 		$img_id  = $p->get_image_id();
-		$img_url = $img_id ? wp_get_attachment_image_url( $img_id, 'thumbnail' ) : $placeholder;
+		$img_url = isset( $custom_imgs[ $slot ] )
+			? $custom_imgs[ $slot ]
+			: ( $img_id ? wp_get_attachment_image_url( $img_id, 'thumbnail' ) : $placeholder );
 		$sizes   = array();
 		$vars    = array();
 
@@ -215,7 +228,10 @@ function summitpro_lab_layering_shortcode() {
 				<span class="sp-lab-badge">LAYERING &amp; FIT SIMULATOR</span>
 				<h3>Mô Phỏng Trang Phục &amp; Gợi Ý Đồ Theo Thời Tiết</h3>
 			</div>
-			<button type="button" class="summitpro_lab_preset_btn" id="sp-lay-reset-btn">↺ Đặt lại</button>
+			<div class="summitpro_lab_top_actions">
+				<button type="button" class="summitpro_lab_auto_btn" id="sp-lay-auto-btn">✨ Mặc theo đề xuất</button>
+				<button type="button" class="summitpro_lab_preset_btn" id="sp-lay-reset-btn">↺ Đặt lại</button>
+			</div>
 		</div>
 
 		<div class="summitpro_lab_lay_wrap">
@@ -321,39 +337,55 @@ function summitpro_lab_layering_shortcode() {
 								<circle cx="186" cy="170" r="7.5" fill="#1e293b" stroke="#0f172a" stroke-width="1.2"/>
 							</g>
 
-							<!-- Chân & Đầu gối (nền da cho quần short) -->
+							<!-- Chân & Đầu gối (nền da) -->
 							<path d="M126 172 L123 230 L122 276" stroke="url(#spSkinGrad)" stroke-width="16" stroke-linecap="round" fill="none"/>
 							<path d="M154 172 L157 230 L158 276" stroke="url(#spSkinGrad)" stroke-width="16" stroke-linecap="round" fill="none"/>
 
-							<!-- Quần: Short/nhẹ (>25°C) vs Quần dài (12-25°C) vs Quần giữ nhiệt (<12°C) -->
-							<g id="sp-lay-svg-pants-short" style="display:none;">
-								<path d="M114 168 L166 168 L169 214 L145 214 L140 190 L135 214 L111 214 Z" fill="#64748b" stroke="#0f172a" stroke-width="1.3"/>
+							<!-- TRANG PHỤC MẶC ĐỊNH: ÁO PHÔNG + QUẦN ĐÙI + GIÀY THƯỜNG -->
+							<g id="sp-lay-casual-shorts">
+								<path d="M114 168 L166 168 L169 212 L145 212 L140 190 L135 212 L111 212 Z" fill="#64748b" stroke="#0f172a" stroke-width="1.3"/>
 							</g>
-							<g id="sp-lay-svg-pants-long">
+							<g id="sp-lay-casual-shoes">
+								<path d="M111 278 L133 278 L135 292 L106 292 Q106 284 111 278 Z" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.2"/>
+								<path d="M147 278 L169 278 Q174 284 174 292 L145 292 Z" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.2"/>
+							</g>
+							<g id="sp-lay-casual-tee">
+								<path d="M112 82 Q140 77 168 82 L166 170 L114 170 Z" fill="#f1f5f9" stroke="#0f172a" stroke-width="1.3"/>
+								<path d="M112 84 L99 112 M168 84 L181 112" stroke="#cbd5e1" stroke-width="14" stroke-linecap="round" fill="none"/>
+							</g>
+
+							<!-- TẤT LEN MERINO (Hiện khi Mặc tất) -->
+							<g id="sp-lay-svg-sock" style="display:none;">
+								<rect x="115" y="252" width="14" height="28" rx="3" fill="#0f766e" stroke="#0f172a" stroke-width="1.1"/>
+								<rect x="151" y="252" width="14" height="28" rx="3" fill="#0f766e" stroke="#0f172a" stroke-width="1.1"/>
+							</g>
+
+							<!-- QUẦN DÀI / GIỮ NHIỆT (Hiện khi Mặc quần) -->
+							<g id="sp-lay-svg-pants-long" style="display:none;">
 								<path d="M114 168 L166 168 L168 274 L147 274 L140 202 L133 274 L112 274 Z" fill="#334155" stroke="#0f172a" stroke-width="1.3"/>
 							</g>
 							<g id="sp-lay-svg-pants-therm" style="display:none;">
 								<path d="M113 168 L167 168 L169 276 L146 276 L140 200 L134 276 L111 276 Z" fill="#1e293b" stroke="#38bdf8" stroke-width="1.4"/>
 							</g>
 
-							<!-- Giày trekking (Thấp / Lửng / Cao Gore-Tex) -->
-							<g id="sp-lay-svg-boots">
-								<path d="M110 274 L134 274 L136 293 L104 293 Q104 282 110 274 Z" fill="#78350f" stroke="#0f172a" stroke-width="1.3"/>
-								<path d="M146 274 L170 274 Q176 282 176 293 L144 293 Z" fill="#78350f" stroke="#0f172a" stroke-width="1.3"/>
+							<!-- GIÀY TREKKING (Hiện khi Mặc giày) -->
+							<g id="sp-lay-svg-boots" style="display:none;">
+								<path d="M110 272 L134 272 L136 293 L104 293 Q104 282 110 272 Z" fill="#78350f" stroke="#0f172a" stroke-width="1.3"/>
+								<path d="M146 272 L170 272 Q176 282 176 293 L144 293 Z" fill="#78350f" stroke="#0f172a" stroke-width="1.3"/>
 								<rect x="103" y="291" width="34" height="5" rx="2" fill="#0f172a"/>
 								<rect x="143" y="291" width="34" height="5" rx="2" fill="#0f172a"/>
 							</g>
 
-							<!-- LỚP 1: BASE LAYER (Ngắn tay khi nóng / Dài tay khi mát-lạnh) -->
-							<g id="sp-lay-svg-base" class="summitpro_lab_svg_layer">
-								<title>Bấm để bật/tắt Base Layer</title>
+							<!-- LỚP 1: BASE LAYER -->
+							<g id="sp-lay-svg-base" class="summitpro_lab_svg_layer" style="display:none;">
+								<title>Bấm để Mặc/Cởi Base Layer</title>
 								<path d="M112 82 Q140 76 168 82 L166 170 L114 170 Z" fill="url(#spBaseGrad)" stroke="#0f172a" stroke-width="1.3"/>
 								<path id="sp-lay-base-sleeves" d="M112 84 L96 132 L94 162 M168 84 L184 132 L186 162" stroke="#0284c7" stroke-width="14" stroke-linecap="round" fill="none"/>
 							</g>
 
-							<!-- LỚP 2: MID LAYER (Áo phao lông vũ giữ nhiệt) -->
-							<g id="sp-lay-svg-mid" class="summitpro_lab_svg_layer">
-								<title>Bấm để bật/tắt Mid Layer</title>
+							<!-- LỚP 2: MID LAYER -->
+							<g id="sp-lay-svg-mid" class="summitpro_lab_svg_layer" style="display:none;">
+								<title>Bấm để Mặc/Cởi Mid Layer</title>
 								<path d="M108 80 Q140 74 172 80 L170 168 L110 168 Z" fill="url(#spMidGrad)" stroke="#0f172a" stroke-width="1.3"/>
 								<path d="M109 84 L95 132 L94 160 M171 84 L185 132 L186 160" stroke="#d97706" stroke-width="16" stroke-linecap="round" fill="none"/>
 								<line x1="112" y1="104" x2="168" y2="104" stroke="#fef3c7" stroke-width="1.1" opacity="0.6"/>
@@ -361,9 +393,9 @@ function summitpro_lab_layering_shortcode() {
 								<line x1="111" y1="148" x2="169" y2="148" stroke="#fef3c7" stroke-width="1.1" opacity="0.6"/>
 							</g>
 
-							<!-- LỚP 3: OUTER SHELL (Áo khoác Gore-Tex) -->
-							<g id="sp-lay-svg-shell" class="summitpro_lab_svg_layer">
-								<title>Bấm để bật/tắt Outer Shell</title>
+							<!-- LỚP 3: OUTER SHELL -->
+							<g id="sp-lay-svg-shell" class="summitpro_lab_svg_layer" style="display:none;">
+								<title>Bấm để Mặc/Cởi Outer Shell</title>
 								<path d="M105 78 Q140 70 175 78 L174 173 Q140 177 106 173 Z" fill="url(#spShellGrad)" stroke="#0f172a" stroke-width="1.4"/>
 								<path d="M106 83 L92 132 L92 162 M174 83 L188 132 L188 162" stroke="#c2410c" stroke-width="18" stroke-linecap="round" fill="none"/>
 								<line x1="140" y1="74" x2="140" y2="174" stroke="#ffffff" stroke-width="1.8"/>
