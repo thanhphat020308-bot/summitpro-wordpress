@@ -471,28 +471,55 @@ function summitpro_auth_header_account_icon() {
 	</div>
 	<?php
 }
-add_action( 'storefront_header', 'summitpro_auth_header_account_icon', 62 );
+add_action(
+	'init',
+	function () {
+		add_action( 'storefront_header', 'summitpro_auth_header_account_icon', 40 );
+	},
+	20
+);
 
 /**
- * CSS & JS gọn cho Avatar tròn nằm sát bên phải Giỏ hàng + Popover hồ sơ (đóng khi click ngoài hoặc nhấn Esc).
+ * CSS & JS gọn cho Avatar tròn nằm hàng trên bên phải ngang bằng thanh tìm kiếm,
+ * đồng thời giữ Giỏ hàng tách thoáng khỏi menu Showroom & Liên Hệ ở hàng dưới.
  */
 function summitpro_auth_header_icon_styles() {
 	?>
 	<style id="summitpro-header-account-css">
-		.storefront-primary-navigation .col-full {
-			display: flex !important;
-			align-items: center !important;
-			justify-content: space-between !important;
-			gap: 10px !important;
-			flex-wrap: nowrap !important;
-		}
-		.storefront-primary-navigation .main-navigation {
-			flex: 1 1 auto !important;
-			min-width: 0 !important;
-		}
-		.storefront-primary-navigation .site-header-cart {
-			flex-shrink: 0 !important;
-			margin-bottom: 0 !important;
+		@media (min-width: 768px) {
+			#masthead > .col-full {
+				display: flex !important;
+				flex-wrap: nowrap !important;
+				align-items: center !important;
+				gap: 12px !important;
+			}
+			#masthead > .col-full > .site-branding {
+				margin-right: auto !important;
+				margin-bottom: 0 !important;
+			}
+			#masthead > .col-full > .site-search {
+				width: 265px !important;
+				max-width: 26vw !important;
+				float: none !important;
+				clear: none !important;
+				margin: 0 !important;
+				flex-shrink: 0 !important;
+			}
+			.storefront-primary-navigation .col-full {
+				display: flex !important;
+				align-items: center !important;
+				justify-content: space-between !important;
+				gap: 24px !important;
+			}
+			.storefront-primary-navigation .main-navigation {
+				flex: 0 1 auto !important;
+				width: auto !important;
+			}
+			.storefront-primary-navigation .site-header-cart {
+				margin-left: auto !important;
+				margin-bottom: 0 !important;
+				flex-shrink: 0 !important;
+			}
 		}
 		.summitpro-header-account-wrap {
 			position: relative;
