@@ -11,3 +11,5 @@ vendor/
 Thumbs.db
 .env
 .env.*
+photobooth/
+wp-cli.phar
