@@ -71,12 +71,7 @@
     var filterWrapEl = document.getElementById('sp-lay-cat-filters');
 
     var exclusiveSlotLabels = {
-      boots: 'giày',
-      pants: 'quần',
-      sock: 'tất',
-      hat: 'mũ/nón',
-      gloves: 'găng tay',
-      glasses: 'kính'
+      boots: 'giày'
     };
 
     function findWornConflict(targetItem) {
