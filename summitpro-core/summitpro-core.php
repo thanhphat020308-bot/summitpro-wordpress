@@ -397,158 +397,231 @@ add_action( 'wp_footer', 'summitpro_core_floating_contact_buttons', 20 );
  */
 function summitpro_core_contact_form_shortcode() {
 	$status_message = '';
-	$status_type    = '';
+	$user       = is_user_logged_in() ? wp_get_current_user() : null;
+	$user_name  = $user ? $user->display_name : 'Khách hàng SummitPro';
+	$user_email = $user ? $user->user_email : '';
+	$uid        = $user ? (int) $user->ID : 0;
 
-	$old_values = array(
-		'name'    => '',
-		'email'   => '',
-		'phone'   => '',
-		'topic'   => '',
-		'message' => '',
-	);
-
-	// Xử lý khi người dùng nhấn nút gửi form.
-	if ( isset( $_POST['summit_contact_submit'] ) ) {
-		// 1) Kiểm tra Nonce chống giả mạo yêu cầu (CSRF).
-		if ( ! isset( $_POST['summit_contact_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['summit_contact_nonce'] ) ), 'summit_contact_action' ) ) {
-			$status_type    = 'error';
-			$status_message = 'Phiên gửi biểu mẫu không hợp lệ. Vui lòng tải lại trang và thử lại.';
-		} elseif ( ! empty( $_POST['summit_website'] ) ) {
-			// 2) Kiểm tra trường bẫy Honeypot (chỉ bot tự điền mới có giá trị).
-			$status_type    = 'error';
-			$status_message = 'Yêu cầu bị từ chối do nghi ngờ spam tự động.';
-		} else {
-			// 3) Chống gửi liên tục (rate-limit 30 giây theo IP).
-			$ip_address = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : 'unknown';
-			$rate_key   = 'summit_cf_limit_' . md5( $ip_address );
-
-			if ( get_transient( $rate_key ) ) {
-				$status_type    = 'error';
-				$status_message = 'Bạn vừa gửi yêu cầu xong. Vui lòng đợi 30 giây trước khi gửi tiếp.';
-			} else {
-				// 4) Làm sạch dữ liệu đầu vào.
-				$old_values['name']    = isset( $_POST['summit_name'] ) ? sanitize_text_field( wp_unslash( $_POST['summit_name'] ) ) : '';
-				$old_values['email']   = isset( $_POST['summit_email'] ) ? sanitize_email( wp_unslash( $_POST['summit_email'] ) ) : '';
-				$old_values['phone']   = isset( $_POST['summit_phone'] ) ? sanitize_text_field( wp_unslash( $_POST['summit_phone'] ) ) : '';
-				$old_values['topic']   = isset( $_POST['summit_topic'] ) ? sanitize_text_field( wp_unslash( $_POST['summit_topic'] ) ) : 'Tư vấn chung';
-				$old_values['message'] = isset( $_POST['summit_message'] ) ? sanitize_textarea_field( wp_unslash( $_POST['summit_message'] ) ) : '';
-
-				if ( empty( $old_values['name'] ) || ! is_email( $old_values['email'] ) || empty( $old_values['message'] ) ) {
-					$status_type    = 'error';
-					$status_message = 'Vui lòng nhập đầy đủ Họ tên, Email hợp lệ và Nội dung cần tư vấn.';
-				} else {
-					// 5) Lưu bản ghi vào Custom Post Type 'summit_inquiry' trong WP Admin.
-					$post_content = sprintf(
-						"Họ tên: %s\nEmail: %s\nSố điện thoại: %s\nChủ đề: %s\nThời gian: %s\n\nNội dung:\n%s",
-						$old_values['name'],
-						$old_values['email'],
-						$old_values['phone'],
-						$old_values['topic'],
-						current_time( 'd/m/Y H:i:s' ),
-						$old_values['message']
-					);
-
-					$inquiry_id = wp_insert_post(
-						array(
-							'post_type'    => 'summit_inquiry',
-							'post_status'  => 'publish',
-							'post_title'   => '[' . $old_values['topic'] . '] ' . $old_values['name'],
-							'post_content' => $post_content,
-						)
-					);
-
-					// 6) Gửi email thông báo (hoạt động tự động khi hosting đã cấu hình SMTP).
-					$opts     = summitpro_core_get_settings();
-					$to_email = ! empty( $opts['contact_email'] ) ? $opts['contact_email'] : get_option( 'admin_email' );
-					$subject  = '[SummitPro Liên Hệ] ' . $old_values['topic'] . ' - ' . $old_values['name'];
-					$headers  = array( 'Reply-To: ' . $old_values['name'] . ' <' . $old_values['email'] . '>' );
-					@wp_mail( $to_email, $subject, $post_content, $headers );
-
-					if ( $inquiry_id && ! is_wp_error( $inquiry_id ) ) {
-						set_transient( $rate_key, 1, 30 );
-						$status_type    = 'success';
-						$status_message = 'Cảm ơn ' . $old_values['name'] . '! Yêu cầu của bạn đã được SummitPro ghi nhận. Đội ngũ kỹ thuật sẽ phản hồi sớm nhất.';
-						$old_values     = array(
-							'name'    => '',
-							'email'   => '',
-							'phone'   => '',
-							'topic'   => '',
-							'message' => '',
-						);
-					} else {
-						$status_type    = 'error';
-						$status_message = 'Không thể lưu yêu cầu lúc này. Vui lòng thử lại sau.';
-					}
-				}
-			}
-		}
+	$history = $uid ? get_user_meta( $uid, 'summitpro_direct_chat_history', true ) : array();
+	if ( ! is_array( $history ) || empty( $history ) ) {
+		$history = array(
+			array(
+				'sender' => 'shop',
+				'name'   => 'CSKH SummitPro',
+				'text'   => 'Xin chào ' . $user_name . '! Doanh nghiệp SummitPro đã sẵn sàng hỗ trợ trực tiếp qua tài khoản (' . ( $user_email ?: 'của bạn' ) . '). Bạn cần tư vấn thiết bị, kiểm tra đơn hàng hay bảo hành 24 tháng cứ nhắn ngay tại đây nhé!',
+				'time'   => current_time( 'H:i' ),
+			),
+		);
 	}
+
+	$ajax_nonce = wp_create_nonce( 'summitpro_direct_chat_nonce' );
+	$ajax_url   = admin_url( 'admin-ajax.php', 'relative' );
 
 	ob_start();
 	?>
-	<div class="summit-contact-card" id="summit-contact-form">
-		<div class="summit-contact-header">
-			<span class="summit-contact-badge">HỖ TRỢ KHÁCH HÀNG</span>
-			<h3>Gửi Yêu Cầu Tư Vấn Thiết Bị Leo Núi</h3>
-			<p>Để lại thông tin bên dưới để được hỗ trợ chọn size giày, đai an toàn, dây leo núi hoặc kiểm tra chính sách bảo hành 24 tháng.</p>
+	<div class="summit-contact-card summit-direct-chat-card" id="summit-contact-form">
+		<div class="summit-chat-topbar">
+			<div class="summit-chat-brand">
+				<span class="summit-chat-dot" aria-hidden="true"></span>
+				<div>
+					<span class="summit-contact-badge">TRÒ CHUYỆN TRỰC TIẾP VỚI DOANH NGHIỆP</span>
+					<h3>Hỗ Trợ Trực Tiếp SummitPro</h3>
+				</div>
+			</div>
+			<?php if ( $user_email ) : ?>
+				<div class="summit-chat-user-pill">
+					<span>👤 <?php echo esc_html( $user_name ); ?></span>
+					<small><?php echo esc_html( $user_email ); ?></small>
+				</div>
+			<?php endif; ?>
 		</div>
 
-		<?php if ( ! empty( $status_message ) ) : ?>
-			<div class="summit-contact-alert summit-contact-alert--<?php echo esc_attr( $status_type ); ?>" role="alert">
-				<?php echo esc_html( $status_message ); ?>
-			</div>
-		<?php endif; ?>
+		<div class="summit-chat-quick-prompts">
+			<button type="button" class="summit-chat-quick-btn" data-msg="Mình cần tư vấn chọn size giày và áo leo núi phù hợp.">Tư vấn size giày/áo</button>
+			<button type="button" class="summit-chat-quick-btn" data-msg="Kiểm tra giúp mình tiến độ đơn hàng đang đặt.">Kiểm tra đơn hàng</button>
+			<button type="button" class="summit-chat-quick-btn" data-msg="Cho mình hỏi chính sách bảo hành 24 tháng chuẩn UIAA/CE.">Bảo hành 24 tháng UIAA/CE</button>
+		</div>
 
-		<form method="post" action="#summit-contact-form" class="summit-contact-form">
-			<?php wp_nonce_field( 'summit_contact_action', 'summit_contact_nonce' ); ?>
-
-			<!-- Trường bẫy Honeypot ẩn đối với người thật để chặn spam bot -->
-			<div class="summit-hp-field" aria-hidden="true">
-				<label for="summit_website">Website</label>
-				<input type="text" name="summit_website" id="summit_website" value="" tabindex="-1" autocomplete="off">
-			</div>
-
-			<div class="summit-form-row">
-				<div class="summit-form-group">
-					<label for="summit_name">Họ và tên <span class="summit-req">*</span></label>
-					<input type="text" id="summit_name" name="summit_name" required value="<?php echo esc_attr( $old_values['name'] ); ?>" placeholder="Nguyễn Văn A">
+		<div class="summit-chat-thread" id="summit-direct-chat-thread">
+			<?php foreach ( $history as $msg ) : ?>
+				<?php $is_user = isset( $msg['sender'] ) && 'user' === $msg['sender']; ?>
+				<div class="summit-chat-msg <?php echo $is_user ? 'is-user' : 'is-shop'; ?>">
+					<div class="summit-chat-bubble">
+						<div class="summit-chat-meta">
+							<strong><?php echo esc_html( $msg['name'] ?? ( $is_user ? $user_name : 'CSKH SummitPro' ) ); ?></strong>
+							<span><?php echo esc_html( $msg['time'] ?? '' ); ?></span>
+						</div>
+						<div class="summit-chat-text"><?php echo nl2br( esc_html( $msg['text'] ?? '' ) ); ?></div>
+					</div>
 				</div>
-				<div class="summit-form-group">
-					<label for="summit_phone">Số điện thoại / Zalo</label>
-					<input type="tel" id="summit_phone" name="summit_phone" value="<?php echo esc_attr( $old_values['phone'] ); ?>" placeholder="09xx xxx xxx">
-				</div>
-			</div>
+			<?php endforeach; ?>
+		</div>
 
-			<div class="summit-form-row">
-				<div class="summit-form-group">
-					<label for="summit_email">Email liên hệ <span class="summit-req">*</span></label>
-					<input type="email" id="summit_email" name="summit_email" required value="<?php echo esc_attr( $old_values['email'] ); ?>" placeholder="email@example.com">
-				</div>
-				<div class="summit-form-group">
-					<label for="summit_topic">Chủ đề cần hỗ trợ</label>
-					<select id="summit_topic" name="summit_topic">
-						<option value="Tư vấn chọn thiết bị leo núi" <?php selected( $old_values['topic'], 'Tư vấn chọn thiết bị leo núi' ); ?>>Tư vấn chọn thiết bị leo núi</option>
-						<option value="Hỏi tiêu chuẩn an toàn UIAA & CE" <?php selected( $old_values['topic'], 'Hỏi tiêu chuẩn an toàn UIAA & CE' ); ?>>Hỏi tiêu chuẩn an toàn UIAA &amp; CE</option>
-						<option value="Bảo hành 24 tháng & kiểm tra thiết bị" <?php selected( $old_values['topic'], 'Bảo hành 24 tháng & kiểm tra thiết bị' ); ?>>Bảo hành 24 tháng &amp; kiểm tra thiết bị</option>
-						<option value="Hỗ trợ đơn hàng & mã giảm giá" <?php selected( $old_values['topic'], 'Hỗ trợ đơn hàng & mã giảm giá' ); ?>>Hỗ trợ đơn hàng &amp; mã giảm giá</option>
-					</select>
-				</div>
-			</div>
-
-			<div class="summit-form-group">
-				<label for="summit_message">Nội dung chi tiết <span class="summit-req">*</span></label>
-				<textarea id="summit_message" name="summit_message" rows="5" required placeholder="Mô tả cung đường trekking/leo núi hoặc sản phẩm bạn cần tư vấn..."><?php echo esc_textarea( $old_values['message'] ); ?></textarea>
-			</div>
-
-			<button type="submit" name="summit_contact_submit" value="1" class="summit-contact-submit">
-				Gửi Yêu Cầu Tư Vấn ➔
-			</button>
+		<form class="summit-chat-compose" id="summit-direct-chat-form" autocomplete="off">
+			<input type="text" id="summit-direct-chat-input" placeholder="Nhập tin nhắn trao đổi trực tiếp với SummitPro..." maxlength="800" required>
+			<button type="submit" id="summit-direct-chat-send" class="summit-contact-submit">Gửi tin nhắn ➔</button>
 		</form>
 	</div>
+
+	<style>
+		.summit-direct-chat-card { padding: 20px 22px; border-radius: 16px; }
+		.summit-chat-topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid rgba(148,163,184,0.22); }
+		.summit-chat-brand { display: flex; align-items: center; gap: 12px; }
+		.summit-chat-dot { width: 11px; height: 11px; border-radius: 50%; background: #10b981; box-shadow: 0 0 0 4px rgba(16,185,129,0.22); flex-shrink: 0; }
+		.summit-chat-brand h3 { margin: 4px 0 0; font-size: 19px; }
+		.summit-chat-user-pill { display: flex; flex-direction: column; align-items: flex-end; font-size: 12.5px; padding: 6px 12px; border-radius: 10px; background: rgba(255,107,26,0.1); border: 1px solid rgba(255,107,26,0.32); }
+		.summit-chat-user-pill span { font-weight: 700; }
+		.summit-chat-user-pill small { opacity: 0.85; }
+		.summit-chat-quick-prompts { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+		.summit-chat-quick-btn { padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; background: rgba(148,163,184,0.14); border: 1px solid rgba(148,163,184,0.3); color: inherit; }
+		.summit-chat-quick-btn:hover { background: #ff6b1a; border-color: #ff6b1a; color: #ffffff; }
+		.summit-chat-thread { height: 320px; overflow-y: auto; padding: 14px; border-radius: 12px; background: rgba(15,23,42,0.06); border: 1px solid rgba(148,163,184,0.24); display: flex; flex-direction: column; gap: 10px; }
+		html:not([data-summit-theme="light"]) .summit-chat-thread { background: rgba(11,22,34,0.65); }
+		.summit-chat-msg { display: flex; }
+		.summit-chat-msg.is-user { justify-content: flex-end; }
+		.summit-chat-msg.is-shop { justify-content: flex-start; }
+		.summit-chat-bubble { max-width: 78%; padding: 10px 14px; border-radius: 14px; font-size: 13.5px; line-height: 1.5; }
+		.summit-chat-msg.is-shop .summit-chat-bubble { background: rgba(148,163,184,0.18); border: 1px solid rgba(148,163,184,0.28); }
+		.summit-chat-msg.is-user .summit-chat-bubble { background: #ff6b1a; color: #ffffff; }
+		.summit-chat-meta { display: flex; justify-content: space-between; gap: 12px; font-size: 11px; opacity: 0.85; margin-bottom: 4px; }
+		.summit-chat-compose { display: flex; gap: 10px; margin-top: 12px; }
+		.summit-chat-compose input[type="text"] { flex: 1; min-width: 0; padding: 11px 14px; border-radius: 10px; border: 1px solid rgba(148,163,184,0.38); }
+		.summit-chat-compose button { width: auto !important; margin: 0 !important; white-space: nowrap; padding: 11px 18px !important; }
+		@media (max-width: 640px) { .summit-chat-compose { flex-direction: column; } .summit-chat-user-pill { align-items: flex-start; } }
+	</style>
+
+	<script>
+	document.addEventListener('DOMContentLoaded', function () {
+		var form = document.getElementById('summit-direct-chat-form');
+		var input = document.getElementById('summit-direct-chat-input');
+		var sendBtn = document.getElementById('summit-direct-chat-send');
+		var thread = document.getElementById('summit-direct-chat-thread');
+		if (!form || !input || !thread) return;
+
+		function esc(s) {
+			return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+		}
+		function appendMsg(sender, name, text, time) {
+			var div = document.createElement('div');
+			div.className = 'summit-chat-msg ' + (sender === 'user' ? 'is-user' : 'is-shop');
+			div.innerHTML = '<div class="summit-chat-bubble"><div class="summit-chat-meta"><strong>' + esc(name) + '</strong><span>' + esc(time) + '</span></div><div class="summit-chat-text">' + esc(text).replace(/\n/g,'<br>') + '</div></div>';
+			thread.appendChild(div);
+			thread.scrollTop = thread.scrollHeight;
+		}
+		thread.scrollTop = thread.scrollHeight;
+
+		function sendMessage(txt) {
+			var msg = (txt || '').trim();
+			if (!msg) return;
+			sendBtn.disabled = true;
+			var body = new URLSearchParams();
+			body.append('action', 'summitpro_send_direct_chat');
+			body.append('nonce', '<?php echo esc_js( $ajax_nonce ); ?>');
+			body.append('message', msg);
+
+			fetch('<?php echo esc_js( $ajax_url ); ?>', {
+				method: 'POST',
+				credentials: 'same-origin',
+				headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+				body: body.toString()
+			})
+			.then(function (r) { return r.json(); })
+			.then(function (res) {
+				sendBtn.disabled = false;
+				if (res && res.success && res.data) {
+					input.value = '';
+					if (res.data.user_msg) appendMsg('user', res.data.user_msg.name, res.data.user_msg.text, res.data.user_msg.time);
+					if (res.data.shop_msg) appendMsg('shop', res.data.shop_msg.name, res.data.shop_msg.text, res.data.shop_msg.time);
+				}
+			})
+			.catch(function () { sendBtn.disabled = false; });
+		}
+
+		form.addEventListener('submit', function (e) {
+			e.preventDefault();
+			sendMessage(input.value);
+		});
+		document.querySelectorAll('.summit-chat-quick-btn').forEach(function (b) {
+			b.addEventListener('click', function () {
+				sendMessage(b.getAttribute('data-msg') || '');
+			});
+		});
+	});
+	</script>
 	<?php
 	return ob_get_clean();
 }
 add_shortcode( 'summitpro_contact_form', 'summitpro_core_contact_form_shortcode' );
+
+/**
+ * AJAX xử lý tin nhắn Chat trực tiếp với doanh nghiệp (dùng sẵn tài khoản & email đã đăng nhập).
+ */
+function summitpro_core_ajax_send_direct_chat() {
+	check_ajax_referer( 'summitpro_direct_chat_nonce', 'nonce' );
+	if ( ! is_user_logged_in() ) {
+		wp_send_json_error( array( 'message' => 'Vui lòng đăng nhập để trao đổi.' ), 401 );
+	}
+
+	$msg = isset( $_POST['message'] ) ? sanitize_textarea_field( wp_unslash( $_POST['message'] ) ) : '';
+	if ( '' === trim( $msg ) ) {
+		wp_send_json_error( array( 'message' => 'Tin nhắn không được để trống.' ), 400 );
+	}
+
+	$user    = wp_get_current_user();
+	$uid     = (int) $user->ID;
+	$history = get_user_meta( $uid, 'summitpro_direct_chat_history', true );
+	if ( ! is_array( $history ) ) {
+		$history = array();
+	}
+
+	$now      = current_time( 'H:i' );
+	$user_msg = array(
+		'sender' => 'user',
+		'name'   => $user->display_name,
+		'text'   => $msg,
+		'time'   => $now,
+	);
+	$history[] = $user_msg;
+
+	// Lưu bản ghi vào CPT summit_inquiry để doanh nghiệp theo dõi trong WP Admin
+	wp_insert_post(
+		array(
+			'post_type'    => 'summit_inquiry',
+			'post_status'  => 'publish',
+			'post_title'   => '[Chat trực tiếp] ' . $user->display_name . ' (' . $user->user_email . ')',
+			'post_content' => "Khách hàng: {$user->display_name}\nEmail: {$user->user_email}\nThời gian: " . current_time( 'd/m/Y H:i:s' ) . "\n\nNội dung:\n{$msg}",
+		)
+	);
+
+	$lower = mb_strtolower( $msg, 'UTF-8' );
+	if ( false !== strpos( $lower, 'đơn hàng' ) ) {
+		$reply = 'CSKH SummitPro đã tiếp nhận yêu cầu kiểm tra đơn hàng cho tài khoản ' . $user->user_email . '. Bạn có thể xem chi tiết tiến độ ngay tại mục Đơn hàng (/my-account/orders/) hoặc chờ nhân viên phản hồi qua email trong ít phút!';
+	} elseif ( false !== strpos( $lower, 'bảo hành' ) ) {
+		$reply = 'Tất cả thiết bị bảo hộ UIAA/CE tại SummitPro được bảo hành chính hãng 24 tháng. Nhân viên kỹ thuật đã ghi nhận tin nhắn của bạn và sẽ liên hệ lại qua email ' . $user->user_email . ' hoặc Zalo 1900 6868.';
+	} else {
+		$reply = 'Cảm ơn ' . $user->display_name . '! Tin nhắn của bạn đã được chuyển trực tiếp tới bộ phận tư vấn SummitPro (Email tiếp nhận phản hồi: ' . $user->user_email . '). Nhân viên sẽ trả lời bạn ngay!';
+	}
+
+	$shop_msg = array(
+		'sender' => 'shop',
+		'name'   => 'CSKH SummitPro',
+		'text'   => $reply,
+		'time'   => $now,
+	);
+	$history[] = $shop_msg;
+	if ( count( $history ) > 40 ) {
+		$history = array_slice( $history, -40 );
+	}
+	update_user_meta( $uid, 'summitpro_direct_chat_history', $history );
+
+	wp_send_json_success(
+		array(
+			'user_msg' => $user_msg,
+			'shop_msg' => $shop_msg,
+		)
+	);
+}
+add_action( 'wp_ajax_summitpro_send_direct_chat', 'summitpro_core_ajax_send_direct_chat' );
 
 
 /**
