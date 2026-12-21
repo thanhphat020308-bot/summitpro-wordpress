@@ -218,30 +218,38 @@ function summitpro_lab_get_all_wearable_items() {
 			if ( false !== strpos( $lower, 'gore-tex' ) || false !== strpos( $lower, 'chống bão' ) || false !== strpos( $lower, 'shell' ) ) {
 				$wear_slot  = 'shell';
 				$role_label = 'Áo Outer Shell';
-				$warmth     = $price >= 10000000 ? 12 : ( $price >= 4000000 ? 9 : 7 );
+				$warmth     = $price >= 10000000 ? 14 : ( $price >= 4000000 ? 11 : 9 );
 				$wind_block = $price >= 10000000 ? 0.90 : 0.75;
 			} elseif ( false !== strpos( $lower, 'lông vũ' ) || false !== strpos( $lower, 'down' ) || false !== strpos( $lower, 'nỉ' ) ) {
 				$wear_slot  = 'mid';
 				$role_label = 'Áo Mid Layer';
-				$warmth     = $price >= 3500000 ? 12 : 9;
+				$warmth     = $price >= 3500000 ? 14 : 11;
 				$wind_block = 0.35;
 			} else {
 				$wear_slot  = 'base';
 				$role_label = 'Áo Base Layer';
-				$warmth     = $price >= 2000000 ? 8 : 6;
+				$warmth     = $price >= 2000000 ? 10 : 8;
 				$wind_block = 0.15;
 			}
 		} elseif ( false !== strpos( $lower, 'quần' ) ) {
 			$filter_group = 'bottoms';
 			$wear_slot    = 'pants';
 			$zone         = 'lower';
-			if ( false !== strpos( $lower, 'giữ nhiệt' ) || false !== strpos( $lower, 'lót nỉ' ) || false !== strpos( $lower, 'chống gió' ) ) {
+			if ( false !== strpos( $lower, 'phao' ) || false !== strpos( $lower, 'lông vũ' ) || false !== strpos( $lower, 'expedition' ) ) {
+				$role_label = 'Quần phao giữ nhiệt';
+				$warmth     = $price >= 6000000 ? 22 : 18;
+				$wind_block = 0.90;
+			} elseif ( false !== strpos( $lower, 'softshell' ) || false !== strpos( $lower, 'gamma' ) ) {
+				$role_label = 'Quần Softshell';
+				$warmth     = $price >= 4500000 ? 18 : 15;
+				$wind_block = 0.85;
+			} elseif ( false !== strpos( $lower, 'giữ nhiệt' ) || false !== strpos( $lower, 'lót nỉ' ) || false !== strpos( $lower, 'lông cừu' ) || false !== strpos( $lower, 'chống gió' ) ) {
 				$role_label = 'Quần giữ nhiệt';
-				$warmth     = $price >= 2000000 ? 14 : 11;
+				$warmth     = $price >= 2000000 ? 16 : 13;
 				$wind_block = 0.80;
 			} else {
 				$role_label = 'Quần trekking';
-				$warmth     = $price >= 2000000 ? 10 : 9;
+				$warmth     = $price >= 2000000 ? 12 : 11;
 				$wind_block = 0.50;
 			}
 		} elseif ( false !== strpos( $lower, 'tất' ) || false !== strpos( $lower, 'vớ' ) ) {

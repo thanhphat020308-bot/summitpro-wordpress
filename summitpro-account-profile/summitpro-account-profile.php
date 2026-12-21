@@ -402,8 +402,9 @@ function summitpro_auth_shortcode() {
 add_shortcode( 'summitpro_auth', 'summitpro_auth_shortcode' );
 
 /**
- * Hiển thị cụm Tài khoản (Avatar tròn to + nút Đăng xuất / Đổi tài khoản bên dưới)
- * nằm ở hàng trên cùng bên cạnh thanh tìm kiếm (#masthead > .col-full).
+ * Hiển thị nút Avatar tròn nằm cùng hàng, sát bên phải cụm Giỏ hàng (.site-header-cart):
+ * - Chưa đăng nhập: icon đầu người tròn dẫn tới /my-account/
+ * - Đã đăng nhập: avatar tròn + popover hồ sơ (Tên, Email, Hồ sơ, Đơn hàng, Gear Safety Passport, Đăng xuất)
  */
 function summitpro_auth_header_account_icon() {
 	if ( ! function_exists( 'wc_get_page_permalink' ) ) {
@@ -419,19 +420,19 @@ function summitpro_auth_header_account_icon() {
 		?>
 		<div class="summitpro-header-account-wrap">
 			<a class="summitpro-header-avatar-btn" href="<?php echo esc_url( $account_url ); ?>" title="Đăng nhập / Đăng ký tài khoản" aria-label="Đăng nhập / Đăng ký tài khoản">
-				<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 					<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
 					<circle cx="12" cy="7" r="4"></circle>
 				</svg>
 			</a>
-			<a class="summitpro-header-sub-action" href="<?php echo esc_url( $account_url ); ?>">Đăng nhập</a>
 		</div>
 		<?php
 		return;
 	}
 
 	$user       = wp_get_current_user();
-	$avatar_img = get_avatar( $user->ID, 48, '', $user->display_name, array( 'class' => 'summitpro-header-avatar-img' ) );
+	$avatar_lg  = get_avatar( $user->ID, 44, '', $user->display_name, array( 'class' => 'summitpro-header-avatar-img' ) );
+	$avatar_sm  = get_avatar( $user->ID, 36, '', $user->display_name, array( 'class' => 'summitpro-account-dd-avatar' ) );
 	$edit_url   = function_exists( 'wc_get_account_endpoint_url' ) ? wc_get_account_endpoint_url( 'edit-account' ) : $account_url;
 	$orders_url = function_exists( 'wc_get_account_endpoint_url' ) ? wc_get_account_endpoint_url( 'orders' ) : $account_url;
 	$pass_url   = function_exists( 'wc_get_account_endpoint_url' ) ? wc_get_account_endpoint_url( 'gear-passport' ) : $account_url;
@@ -440,11 +441,11 @@ function summitpro_auth_header_account_icon() {
 	<div class="summitpro-header-account-wrap" id="summitpro-account-dropdown-wrap">
 		<button type="button" class="summitpro-header-avatar-btn is-logged-in" id="summitpro-account-toggle" aria-expanded="false" aria-haspopup="true" title="<?php echo esc_attr( 'Tài khoản: ' . $user->display_name ); ?>">
 			<?php
-			if ( $avatar_img ) {
-				echo wp_kses_post( $avatar_img );
+			if ( $avatar_lg ) {
+				echo wp_kses_post( $avatar_lg );
 			} else {
 				?>
-				<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 					<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
 					<circle cx="12" cy="7" r="4"></circle>
 				</svg>
@@ -452,110 +453,82 @@ function summitpro_auth_header_account_icon() {
 			}
 			?>
 		</button>
-		<a class="summitpro-header-sub-action is-logout-link" href="<?php echo esc_url( $logout_url ); ?>" title="Đăng xuất để đổi tài khoản khác">Đăng xuất</a>
 		<div class="summitpro-account-dropdown" id="summitpro-account-dropdown" hidden>
 			<div class="summitpro-account-dd-head">
-				<strong><?php echo esc_html( $user->display_name ); ?></strong>
-				<span><?php echo esc_html( $user->user_email ); ?></span>
+				<?php if ( $avatar_sm ) : ?>
+					<?php echo wp_kses_post( $avatar_sm ); ?>
+				<?php endif; ?>
+				<div class="summitpro-account-dd-user">
+					<strong><?php echo esc_html( $user->display_name ); ?></strong>
+					<span><?php echo esc_html( $user->user_email ); ?></span>
+				</div>
 			</div>
 			<a href="<?php echo esc_url( $edit_url ); ?>">👤 Hồ sơ của tôi</a>
 			<a href="<?php echo esc_url( $orders_url ); ?>">📦 Đơn hàng</a>
 			<a href="<?php echo esc_url( $pass_url ); ?>">🛡️ Gear Safety Passport</a>
-			<a class="is-logout" href="<?php echo esc_url( $logout_url ); ?>">🚪 Đăng xuất / Đổi tài khoản</a>
+			<a class="is-logout" href="<?php echo esc_url( $logout_url ); ?>">🚪 Đăng xuất</a>
 		</div>
 	</div>
 	<?php
 }
-add_action(
-	'init',
-	function () {
-		add_action( 'storefront_header', 'summitpro_auth_header_account_icon', 40 );
-	},
-	20
-);
+add_action( 'storefront_header', 'summitpro_auth_header_account_icon', 62 );
 
 /**
- * CSS & JS gọn cho cụm Avatar tròn to + nút Đăng xuất bên dưới đặt cạnh thanh tìm kiếm.
+ * CSS & JS gọn cho Avatar tròn nằm sát bên phải Giỏ hàng + Popover hồ sơ (đóng khi click ngoài hoặc nhấn Esc).
  */
 function summitpro_auth_header_icon_styles() {
 	?>
 	<style id="summitpro-header-account-css">
-		@media (min-width: 768px) {
-			#masthead > .col-full {
-				display: flex !important;
-				flex-wrap: wrap !important;
-				align-items: center !important;
-			}
-			#masthead > .col-full > .site-branding {
-				margin-right: auto !important;
-				margin-bottom: 0 !important;
-			}
-			#masthead > .col-full > .site-search {
-				width: 270px !important;
-				max-width: 28vw !important;
-				float: none !important;
-				clear: none !important;
-				margin: 0 12px 0 0 !important;
-			}
+		.storefront-primary-navigation .col-full {
+			display: flex !important;
+			align-items: center !important;
+			justify-content: space-between !important;
+			gap: 10px !important;
+			flex-wrap: nowrap !important;
+		}
+		.storefront-primary-navigation .main-navigation {
+			flex: 1 1 auto !important;
+			min-width: 0 !important;
+		}
+		.storefront-primary-navigation .site-header-cart {
+			flex-shrink: 0 !important;
+			margin-bottom: 0 !important;
 		}
 		.summitpro-header-account-wrap {
 			position: relative;
 			display: inline-flex;
-			flex-direction: column;
 			align-items: center;
-			justify-content: center;
-			gap: 4px;
 			flex-shrink: 0;
-			z-index: 50;
+			z-index: 60;
 		}
 		.summitpro-header-avatar-btn {
 			display: inline-flex; align-items: center; justify-content: center;
-			width: 48px; height: 48px; padding: 0; border-radius: 50%;
-			background: rgba(255, 107, 26, 0.18);
-			border: 2px solid rgba(255, 107, 26, 0.65);
+			width: 42px; height: 42px; padding: 0; border-radius: 50%;
+			background: rgba(255, 107, 26, 0.16);
+			border: 2px solid rgba(255, 107, 26, 0.62);
 			color: #ff8a3d !important; cursor: pointer;
 			text-decoration: none !important; overflow: hidden;
-			box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+			box-shadow: 0 4px 14px rgba(0, 0, 0, 0.24);
 			transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
 		}
 		.summitpro-header-avatar-btn:hover { transform: translateY(-1px); background: #ff6b1a; color: #ffffff !important; border-color: #ff6b1a; }
 		.summitpro-header-avatar-img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
-		.summitpro-header-sub-action {
-			font-size: 11px;
-			font-weight: 700;
-			line-height: 1;
-			padding: 3px 8px;
-			border-radius: 999px;
-			background: rgba(15, 32, 48, 0.85);
-			border: 1px solid rgba(148, 163, 184, 0.35);
-			color: #e2e8f0 !important;
-			text-decoration: none !important;
-			white-space: nowrap;
-			transition: all 0.15s ease;
-		}
-		.summitpro-header-sub-action:hover {
-			background: #ff6b1a;
-			border-color: #ff6b1a;
-			color: #ffffff !important;
-		}
-		.summitpro-header-sub-action.is-logout-link:hover {
-			background: #dc2626;
-			border-color: #dc2626;
-		}
 		.summitpro-account-dropdown {
-			position: absolute; top: calc(100% + 8px); right: 0; min-width: 235px;
+			position: absolute; top: calc(100% + 10px); right: 0; min-width: 245px;
 			background: #0f2030; border: 1px solid rgba(148, 163, 184, 0.3);
 			border-radius: 14px; padding: 8px; z-index: 9999;
-			box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+			box-shadow: 0 16px 36px rgba(0, 0, 0, 0.48);
 		}
 		.summitpro-account-dropdown[hidden] { display: none !important; }
 		.summitpro-account-dd-head {
 			padding: 8px 10px 10px; margin-bottom: 6px;
 			border-bottom: 1px solid rgba(148, 163, 184, 0.2);
-			display: flex; flex-direction: column; gap: 2px;
+			display: flex; align-items: center; gap: 10px;
 		}
-		.summitpro-account-dd-head strong { font-size: 13.5px; color: #f8fafc; }
-		.summitpro-account-dd-head span { font-size: 12px; color: #94a3b8; word-break: break-all; }
+		.summitpro-account-dd-avatar { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+		.summitpro-account-dd-user { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+		.summitpro-account-dd-user strong { font-size: 13.5px; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+		.summitpro-account-dd-user span { font-size: 12px; color: #94a3b8; word-break: break-all; }
 		.summitpro-account-dropdown a {
 			display: block; padding: 8px 10px; border-radius: 8px;
 			color: #e2e8f0 !important; font-size: 13px; font-weight: 600;
@@ -565,20 +538,25 @@ function summitpro_auth_header_icon_styles() {
 		.summitpro-account-dropdown a.is-logout { color: #fca5a5 !important; margin-top: 4px; border-top: 1px solid rgba(148, 163, 184, 0.16); padding-top: 10px; }
 		html[data-summit-theme="light"] .summitpro-header-avatar-btn { background: rgba(255, 107, 26, 0.1); color: #c2410c !important; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1); }
 		html[data-summit-theme="light"] .summitpro-header-avatar-btn:hover { color: #ffffff !important; }
-		html[data-summit-theme="light"] .summitpro-header-sub-action { background: #ffffff; border-color: #cbd5e1; color: #1e293b !important; }
-		html[data-summit-theme="light"] .summitpro-header-sub-action:hover { color: #ffffff !important; }
 		html[data-summit-theme="light"] .summitpro-account-dropdown { background: #ffffff; border-color: #cbd5e1; box-shadow: 0 14px 32px rgba(15, 23, 42, 0.14); }
-		html[data-summit-theme="light"] .summitpro-account-dd-head strong { color: #0f172a; }
-		html[data-summit-theme="light"] .summitpro-account-dd-head span { color: #475569; }
+		html[data-summit-theme="light"] .summitpro-account-dd-user strong { color: #0f172a; }
+		html[data-summit-theme="light"] .summitpro-account-dd-user span { color: #475569; }
 		html[data-summit-theme="light"] .summitpro-account-dropdown a { color: #1e293b !important; }
 		html[data-summit-theme="light"] .summitpro-account-dropdown a:hover { background: rgba(255, 107, 26, 0.12); color: #c2410c !important; }
 		html[data-summit-theme="light"] .summitpro-account-dropdown a.is-logout { color: #dc2626 !important; }
+		@media (max-width: 767px) {
+			.summitpro-header-avatar-btn { width: 38px; height: 38px; }
+		}
 	</style>
 	<script>
 	document.addEventListener('DOMContentLoaded', function () {
 		var btn = document.getElementById('summitpro-account-toggle');
 		var dd = document.getElementById('summitpro-account-dropdown');
 		if (!btn || !dd) return;
+		function closeDd() {
+			dd.hidden = true;
+			btn.setAttribute('aria-expanded', 'false');
+		}
 		btn.addEventListener('click', function (e) {
 			e.stopPropagation();
 			var next = dd.hidden;
@@ -587,8 +565,13 @@ function summitpro_auth_header_icon_styles() {
 		});
 		document.addEventListener('click', function (e) {
 			if (!dd.hidden && !e.target.closest('#summitpro-account-dropdown-wrap')) {
-				dd.hidden = true;
-				btn.setAttribute('aria-expanded', 'false');
+				closeDd();
+			}
+		});
+		document.addEventListener('keydown', function (e) {
+			if (e.key === 'Escape' && !dd.hidden) {
+				closeDd();
+				btn.focus();
 			}
 		});
 	});

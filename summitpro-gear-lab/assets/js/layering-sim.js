@@ -322,9 +322,11 @@
         var feetWind = Math.round(windPenalty * (1 - feetWindBlock));
         var exBonus = ex === 'high' ? 6 : (ex === 'medium' ? 2 : -2);
         var baseAmbient = isNormalBand ? Math.min(25, Math.max(21, Math.round(21 + (ambient - 24) * 0.65))) : ambient;
+        var hasTopAndBottom = (equipped.base || equipped.mid || equipped.shell) && equipped.pants;
+        var comboWarmthBonus = hasTopAndBottom ? 2 : 0;
 
-        upperTemp = Math.round(baseAmbient + upperWind + (isNormalBand ? (ex === 'high' ? 2 : 0) : exBonus) + upperWarmth);
-        lowerTemp = Math.round(baseAmbient + lowerWind + (isNormalBand ? 0 : Math.round(exBonus * 0.7)) + lowerWarmth);
+        upperTemp = Math.round(baseAmbient + upperWind + (isNormalBand ? (ex === 'high' ? 2 : 0) : exBonus) + upperWarmth + comboWarmthBonus);
+        lowerTemp = Math.round(baseAmbient + lowerWind + (isNormalBand ? 0 : Math.round(exBonus * 0.7)) + lowerWarmth + comboWarmthBonus);
         feetTemp = Math.round(baseAmbient + feetWind + (isNormalBand ? 0 : Math.round(exBonus * 0.4)) + feetWarmth);
       }
 
