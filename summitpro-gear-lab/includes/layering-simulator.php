@@ -140,8 +140,229 @@ function summitpro_lab_get_layering_catalog() {
  */
 function summitpro_lab_flush_layering_cache() {
 	delete_transient( 'summitpro_lab_layering_cat_v1' );
+	delete_transient( 'summitpro_lab_wearable_items_v1' );
 }
 add_action( 'woocommerce_update_product', 'summitpro_lab_flush_layering_cache' );
+
+/**
+ * Truy vấn toàn bộ sản phẩm trang phục, giày dép, tất, mũ & phụ kiện cá nhân trên WooCommerce
+ * kèm hệ số giữ ấm tính theo loại sản phẩm và giá bán thực tế.
+ *
+ * @return array
+ */
+function summitpro_lab_get_all_wearable_items() {
+	if ( ! function_exists( 'wc_get_products' ) ) {
+		return array();
+	}
+
+	$cached = get_transient( 'summitpro_lab_wearable_items_v1' );
+	if ( is_array( $cached ) && ! empty( $cached ) ) {
+		return $cached;
+	}
+
+	$products    = wc_get_products(
+		array(
+			'status'  => 'publish',
+			'limit'   => -1,
+			'orderby' => 'menu_order title',
+			'order'   => 'ASC',
+		)
+	);
+	$placeholder = function_exists( 'wc_placeholder_img_src' ) ? wc_placeholder_img_src( 'thumbnail' ) : '';
+	$items       = array();
+
+	foreach ( $products as $p ) {
+		if ( ! $p instanceof WC_Product ) {
+			continue;
+		}
+		$pid   = $p->get_id();
+		$name  = $p->get_name();
+		$sku   = $p->get_sku();
+		$lower = mb_strtolower( $name . ' ' . $sku, 'UTF-8' );
+		$cats  = wp_get_post_terms( $pid, 'product_cat', array( 'fields' => 'names' ) );
+		$cat_s = mb_strtolower( is_array( $cats ) ? implode( ' ', $cats ) : '', 'UTF-8' );
+
+		// Loại trừ combo, dây leo, móc khóa, lều trại, bếp ga, bộ lọc nước, rìu băng
+		if ( false !== strpos( $cat_s, 'combo' ) ||
+			false !== strpos( $lower, 'dây tĩnh' ) ||
+			false !== strpos( $lower, 'dây leo' ) ||
+			false !== strpos( $lower, 'carabiner' ) ||
+			false !== strpos( $lower, 'móc khóa' ) ||
+			false !== strpos( $lower, 'bát số 8' ) ||
+			false !== strpos( $lower, 'hãm' ) ||
+			false !== strpos( $lower, 'lều' ) ||
+			false !== strpos( $lower, 'túi ngủ' ) ||
+			false !== strpos( $lower, 'bếp ga' ) ||
+			false !== strpos( $lower, 'lọc nước' ) ||
+			false !== strpos( $lower, 'sơ cứu' ) ||
+			false !== strpos( $lower, 'vệ tinh' ) ||
+			false !== strpos( $lower, 'rìu' ) ) {
+			continue;
+		}
+
+		$price = (float) $p->get_price();
+		if ( $price <= 0 ) {
+			$price = 1200000; // Fallback hợp lý nếu chưa set giá
+		}
+
+		$filter_group = 'accessories';
+		$wear_slot    = '';
+		$zone         = 'none';
+		$warmth       = 0;
+		$wind_block   = 0.0;
+		$role_label   = 'Phụ kiện leo núi';
+
+		if ( false !== strpos( $lower, 'áo' ) ) {
+			$filter_group = 'tops';
+			$zone         = 'upper';
+			if ( false !== strpos( $lower, 'gore-tex' ) || false !== strpos( $lower, 'chống bão' ) || false !== strpos( $lower, 'shell' ) ) {
+				$wear_slot  = 'shell';
+				$role_label = 'Áo Outer Shell';
+				$warmth     = $price >= 10000000 ? 8 : ( $price >= 4000000 ? 6 : 4 );
+				$wind_block = $price >= 10000000 ? 0.85 : 0.7;
+			} elseif ( false !== strpos( $lower, 'lông vũ' ) || false !== strpos( $lower, 'down' ) || false !== strpos( $lower, 'nỉ' ) ) {
+				$wear_slot  = 'mid';
+				$role_label = 'Áo Mid Layer';
+				$warmth     = $price >= 3500000 ? 7 : 5;
+				$wind_block = 0.25;
+			} else {
+				$wear_slot  = 'base';
+				$role_label = 'Áo Base Layer';
+				$warmth     = $price >= 2000000 ? 4 : 3;
+				$wind_block = 0.1;
+			}
+		} elseif ( false !== strpos( $lower, 'quần' ) ) {
+			$filter_group = 'bottoms';
+			$wear_slot    = 'pants';
+			$zone         = 'lower';
+			if ( false !== strpos( $lower, 'giữ nhiệt' ) || false !== strpos( $lower, 'lót nỉ' ) || false !== strpos( $lower, 'chống gió' ) ) {
+				$role_label = 'Quần giữ nhiệt';
+				$warmth     = $price >= 2000000 ? 7 : 5;
+				$wind_block = 0.75;
+			} else {
+				$role_label = 'Quần trekking';
+				$warmth     = $price >= 2000000 ? 5 : 4;
+				$wind_block = 0.4;
+			}
+		} elseif ( false !== strpos( $lower, 'tất' ) || false !== strpos( $lower, 'vớ' ) ) {
+			$filter_group = 'footwear';
+			$wear_slot    = 'sock';
+			$zone         = 'feet';
+			$role_label   = 'Tất leo núi';
+			$warmth       = $price >= 350000 ? 3 : 2;
+			$wind_block   = 0.15;
+		} elseif ( false !== strpos( $lower, 'giày' ) ) {
+			$filter_group = 'footwear';
+			$wear_slot    = 'boots';
+			$zone         = 'feet';
+			$role_label   = 'Giày leo núi';
+			$warmth       = $price >= 5500000 ? 7 : ( $price >= 4000000 ? 6 : 4 );
+			$wind_block   = $price >= 4500000 ? 0.8 : 0.5;
+		} elseif ( false !== strpos( $lower, 'mũ len' ) || false !== strpos( $lower, 'beanie' ) || false !== strpos( $lower, 'toque' ) ) {
+			$filter_group = 'accessories';
+			$wear_slot    = 'hat';
+			$zone         = 'upper';
+			$role_label   = 'Mũ len giữ nhiệt';
+			$warmth       = 4;
+			$wind_block   = 0.4;
+		} elseif ( false !== strpos( $lower, 'mũ' ) ) {
+			$filter_group = 'accessories';
+			$wear_slot    = 'hat';
+			$zone         = 'upper';
+			$role_label   = false !== strpos( $lower, 'bảo hiểm' ) ? 'Mũ bảo hiểm' : 'Mũ chống nắng';
+			$warmth       = 1;
+			$wind_block   = 0.2;
+		} elseif ( false !== strpos( $lower, 'găng tay' ) ) {
+			$filter_group = 'accessories';
+			$wear_slot    = 'gloves';
+			$zone         = 'upper';
+			$role_label   = 'Găng tay leo núi';
+			$warmth       = $price >= 1000000 ? 4 : 2;
+			$wind_block   = 0.35;
+		} elseif ( false !== strpos( $lower, 'kính' ) ) {
+			$filter_group = 'accessories';
+			$wear_slot    = 'glasses';
+			$zone         = 'none';
+			$role_label   = 'Kính chống tia UV';
+			$warmth       = 0;
+			$wind_block   = 0.1;
+		} elseif ( false !== strpos( $lower, 'đai' ) ) {
+			$filter_group = 'accessories';
+			$wear_slot    = '';
+			$role_label   = 'Đai an toàn';
+		} elseif ( false !== strpos( $lower, 'balo' ) || false !== strpos( $lower, 'túi khô' ) ) {
+			$filter_group = 'accessories';
+			$wear_slot    = '';
+			$role_label   = 'Balo & Túi';
+		} elseif ( false !== strpos( $lower, 'gậy' ) ) {
+			$filter_group = 'accessories';
+			$wear_slot    = '';
+			$role_label   = 'Gậy trekking';
+		} elseif ( false !== strpos( $lower, 'đèn' ) ) {
+			$filter_group = 'accessories';
+			$wear_slot    = '';
+			$role_label   = 'Đèn đội đầu';
+		} else {
+			continue;
+		}
+
+		$warmth_parts = array();
+		if ( $warmth > 0 ) {
+			$warmth_parts[] = 'Giữ ấm +' . $warmth . '°C';
+		}
+		if ( $wind_block >= 0.7 ) {
+			$warmth_parts[] = 'Chắn gió/ẩm tốt';
+		} elseif ( $wind_block >= 0.35 ) {
+			$warmth_parts[] = 'Cản gió vừa';
+		}
+
+		$img_id  = $p->get_image_id();
+		$img_url = $img_id ? ( wp_get_attachment_image_url( $img_id, 'medium' ) ?: wp_get_attachment_image_url( $img_id, 'thumbnail' ) ) : $placeholder;
+
+		$sizes = array();
+		$vars  = array();
+		if ( $p->is_type( 'variable' ) ) {
+			foreach ( $p->get_children() as $vid ) {
+				$v = wc_get_product( $vid );
+				if ( ! $v || ! $v->is_in_stock() ) {
+					continue;
+				}
+				$sz = $v->get_attribute( 'pa_size' );
+				if ( '' !== $sz ) {
+					$key          = strtolower( $sz );
+					$sizes[]      = strtoupper( $sz );
+					$vars[ $key ] = $vid;
+				}
+			}
+		}
+
+		$specs = summitpro_lab_extract_product_specs( $p );
+
+		$items[] = array(
+			'id'           => $pid,
+			'sku'          => $sku,
+			'name'         => $name,
+			'price'        => $price,
+			'price_html'   => wp_strip_all_tags( wc_price( (float) $p->get_price() ) ),
+			'url'          => get_permalink( $pid ),
+			'image'        => $img_url ?: $placeholder,
+			'std'          => $specs['safety_std'] !== 'Standard Outdoor' ? $specs['safety_std'] : $specs['waterproof'],
+			'is_var'       => $p->is_type( 'variable' ),
+			'sizes'        => $sizes,
+			'vars'         => $vars,
+			'filter_group' => $filter_group,
+			'wear_slot'    => $wear_slot,
+			'role'         => $role_label,
+			'zone'         => $zone,
+			'warmth'       => $warmth,
+			'wind_block'   => $wind_block,
+			'warmth_label' => implode( ' • ', $warmth_parts ),
+		);
+	}
+
+	set_transient( 'summitpro_lab_wearable_items_v1', $items, 15 * MINUTE_IN_SECONDS );
+	return $items;
+}
 
 /**
  * AJAX thêm 1 sản phẩm (kèm biến thể Size nếu có) từ Layering Simulator vào giỏ WooCommerce.
@@ -211,11 +432,12 @@ function summitpro_lab_layering_shortcode() {
 	wp_enqueue_style( 'summitpro-lab-layering-css' );
 	wp_enqueue_script( 'summitpro-lab-layering-js' );
 
-	$catalog = summitpro_lab_get_layering_catalog();
+	$catalog        = summitpro_lab_get_layering_catalog();
+	$wearable_items = summitpro_lab_get_all_wearable_items();
 
 	ob_start();
 	?>
-	<section class="sp-lab-card summitpro_lab_card_compact" id="summitpro-layering-app" data-catalog="<?php echo esc_attr( wp_json_encode( $catalog ) ); ?>">
+	<section class="sp-lab-card summitpro_lab_card_compact" id="summitpro-layering-app" data-catalog="<?php echo esc_attr( wp_json_encode( $catalog ) ); ?>" data-items="<?php echo esc_attr( wp_json_encode( $wearable_items ) ); ?>">
 		<div class="summitpro_lab_top_bar">
 			<div>
 				<span class="sp-lab-badge">LAYERING &amp; FIT SIMULATOR</span>
@@ -445,6 +667,14 @@ function summitpro_lab_layering_shortcode() {
 					</div>
 
 					<div class="summitpro_lab_alert" id="sp-lay-alert" role="status"></div>
+
+					<div class="summitpro_lab_cat_filters" id="sp-lay-cat-filters" role="group" aria-label="Lọc nhóm trang bị">
+						<button type="button" class="summitpro_lab_cat_btn is-active" data-filter="all">Tất cả (<?php echo count( $wearable_items ); ?>)</button>
+						<button type="button" class="summitpro_lab_cat_btn" data-filter="tops">Áo</button>
+						<button type="button" class="summitpro_lab_cat_btn" data-filter="bottoms">Quần</button>
+						<button type="button" class="summitpro_lab_cat_btn" data-filter="footwear">Giày &amp; Tất</button>
+						<button type="button" class="summitpro_lab_cat_btn" data-filter="accessories">Mũ &amp; Phụ kiện</button>
+					</div>
 
 					<div class="summitpro_lab_product_list" id="sp-lay-product-list"></div>
 				</div>

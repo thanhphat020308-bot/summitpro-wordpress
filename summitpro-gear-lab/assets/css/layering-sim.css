@@ -498,6 +498,57 @@ html[data-summit-theme="light"] .summitpro_lab_fit_search_wrap input[type="searc
   border-color: #cbd5e1 !important;
 }
 
+.summitpro_lab_cat_filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 12px;
+}
+.summitpro_lab_cat_btn {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(15, 23, 42, 0.45);
+  color: #cbd5e1;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.summitpro_lab_cat_btn:hover {
+  border-color: #ff8a3d;
+  color: #ffffff;
+}
+.summitpro_lab_cat_btn.is-active {
+  background: #ff6b1a;
+  border-color: #ff6b1a;
+  color: #ffffff;
+}
+html[data-summit-theme="light"] .summitpro_lab_cat_btn {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #334155;
+}
+html[data-summit-theme="light"] .summitpro_lab_cat_btn.is-active {
+  background: #ff6b1a;
+  border-color: #ff6b1a;
+  color: #ffffff;
+}
+.summitpro_lab_warmth_tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(16, 185, 129, 0.16);
+  color: #34d399;
+}
+html[data-summit-theme="light"] .summitpro_lab_warmth_tag {
+  background: rgba(5, 150, 105, 0.12);
+  color: #047857;
+}
+
 @media (max-width: 900px) {
   .summitpro_lab_fit_toolbar {
     grid-template-columns: 1fr;
@@ -609,6 +660,57 @@ html[data-summit-theme="light"] .summitpro_lab_fit_search_wrap input[type="searc
   background: #ffffff !important;
   color: #0f172a !important;
   border-color: #cbd5e1 !important;
+}
+
+.summitpro_lab_cat_filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 12px;
+}
+.summitpro_lab_cat_btn {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(15, 23, 42, 0.45);
+  color: #cbd5e1;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.summitpro_lab_cat_btn:hover {
+  border-color: #ff8a3d;
+  color: #ffffff;
+}
+.summitpro_lab_cat_btn.is-active {
+  background: #ff6b1a;
+  border-color: #ff6b1a;
+  color: #ffffff;
+}
+html[data-summit-theme="light"] .summitpro_lab_cat_btn {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #334155;
+}
+html[data-summit-theme="light"] .summitpro_lab_cat_btn.is-active {
+  background: #ff6b1a;
+  border-color: #ff6b1a;
+  color: #ffffff;
+}
+.summitpro_lab_warmth_tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(16, 185, 129, 0.16);
+  color: #34d399;
+}
+html[data-summit-theme="light"] .summitpro_lab_warmth_tag {
+  background: rgba(5, 150, 105, 0.12);
+  color: #047857;
 }
 
 @media (max-width: 900px) {

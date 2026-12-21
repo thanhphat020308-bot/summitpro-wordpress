@@ -58,9 +58,24 @@
     };
 
     var catalog = {};
+    var allItems = [];
     try {
       catalog = JSON.parse(app.getAttribute('data-catalog') || '{}');
+      allItems = JSON.parse(app.getAttribute('data-items') || '[]');
     } catch (e) {}
+
+    var equippedIds = {};
+    var currentFilter = 'all';
+    var filterWrapEl = document.getElementById('sp-lay-cat-filters');
+
+    function syncEquippedSlotsFromIds() {
+      Object.keys(equipped).forEach(function (k) { equipped[k] = false; });
+      allItems.forEach(function (item) {
+        if (equippedIds[item.id] && item.wear_slot && typeof equipped[item.wear_slot] !== 'undefined') {
+          equipped[item.wear_slot] = true;
+        }
+      });
+    }
 
     function getRecommendedSizes() {
       var h = parseInt(hEl ? hEl.value : '170', 10) || 170;
@@ -106,6 +121,7 @@
     }
 
     function resetCasualOutfit() {
+      equippedIds = {};
       Object.keys(equipped).forEach(function (k) { equipped[k] = false; });
     }
 
@@ -186,10 +202,12 @@
 
       var wearHtml = '';
       if (wearKey) {
-        var isWearing = !!equipped[wearKey];
-        wearHtml = '<button type="button" class="summitpro_lab_toggle_pill ' + (isWearing ? 'is-on' : '') + '" data-wear-slot="' + esc(wearKey) + '">' + (isWearing ? 'Cởi' : 'Mặc') + '</button>';
+        var isWearing = prod.id ? !!equippedIds[prod.id] : !!equipped[wearKey];
+        var attrStr = prod.id ? 'data-wear-pid="' + esc(prod.id) + '"' : 'data-wear-slot="' + esc(wearKey) + '"';
+        wearHtml = '<button type="button" class="summitpro_lab_toggle_pill ' + (isWearing ? 'is-on' : '') + '" ' + attrStr + '>' + (isWearing ? 'Cởi' : 'Mặc') + '</button>';
       }
 
+      var warmthBadge = prod.warmth_label ? '<span class="summitpro_lab_warmth_tag">' + esc(prod.warmth_label) + '</span>' : '';
       var hintHtml = sizeHint ? '<div class="summitpro_lab_prod_hint">👉 ' + esc(sizeHint) + '</div>' : '';
 
       return '<div class="summitpro_lab_prod_card" data-pid="' + esc(prod.id) + '" data-base-url="' + esc(prod.url) + '" data-vars="' + esc(JSON.stringify(prod.vars || {})) + '">' +
@@ -200,7 +218,7 @@
           '<div class="summitpro_lab_prod_info">' +
             '<div class="summitpro_lab_prod_slot">' + esc(roleLabel) + '</div>' +
             '<a class="summitpro_lab_prod_link" href="' + esc(viewUrl) + '"><div class="summitpro_lab_prod_title">' + esc(prod.name) + '</div></a>' +
-            '<div class="summitpro_lab_prod_meta">' + esc(prod.price_html) + (prod.std ? ' • ' + esc(prod.std) : '') + '</div>' +
+            '<div class="summitpro_lab_prod_meta">' + esc(prod.price_html) + (prod.std ? ' • ' + esc(prod.std) : '') + warmthBadge + '</div>' +
             hintHtml +
           '</div>' +
         '</div>' +
@@ -220,25 +238,62 @@
       var ex = exEl ? exEl.value : 'medium';
       if (tempVal) tempVal.textContent = ambient + '°C';
 
-      // Tính nhiệt độ cảm nhận tách biệt 3 vùng: Thân trên, Thân dưới, Bàn chân (không tự ý mặc/cởi đồ)
-      var windPenalty = hum === 'high' ? -5 : (hum === 'medium' ? -2 : 0);
-      var upperWind = equipped.shell ? (windPenalty * 0.2) : windPenalty;
-      var lowerWind = equipped.pants ? (windPenalty * 0.35) : windPenalty;
-      var feetWind = equipped.boots ? (windPenalty * 0.25) : windPenalty;
-      var exBonus = ex === 'high' ? 7 : (ex === 'medium' ? 3 : -2);
+      syncEquippedSlotsFromIds();
 
-      var upperWarmth =
-        (equipped.base ? 4 : 0) +
-        (equipped.mid ? 8 : 0) +
-        (equipped.shell ? 4 : 0) +
-        (equipped.hat ? 2 : 0) +
-        (equipped.gloves ? 1 : 0);
-      var lowerWarmth = equipped.pants ? (ambient < 12 ? 7 : 4) : 0;
-      var feetWarmth = (equipped.boots ? 5 : 0) + (equipped.sock ? 3 : 0);
+      // Cộng dồn hệ số giữ ấm & chắn gió theo giá tiền/loại của từng món đang Mặc
+      var upperWarmth = 0;
+      var lowerWarmth = 0;
+      var feetWarmth = 0;
+      var upperWindBlock = 0;
+      var lowerWindBlock = 0;
+      var feetWindBlock = 0;
+      var wornCount = 0;
+      var wornWarmNames = [];
 
-      var upperTemp = Math.round(ambient + upperWind + exBonus + upperWarmth);
-      var lowerTemp = Math.round(ambient + lowerWind + Math.round(exBonus * 0.7) + lowerWarmth);
-      var feetTemp = Math.round(ambient + feetWind + Math.round(exBonus * 0.4) + feetWarmth);
+      allItems.forEach(function (item) {
+        if (!equippedIds[item.id]) return;
+        wornCount++;
+        var wVal = Number(item.warmth) || 0;
+        var wb = Number(item.wind_block) || 0;
+        if (wVal > 0 || wb >= 0.35) {
+          wornWarmNames.push(item.name);
+        }
+        if (item.zone === 'upper') {
+          upperWarmth += wVal;
+          upperWindBlock = Math.min(0.9, upperWindBlock + wb);
+        } else if (item.zone === 'lower') {
+          lowerWarmth += wVal;
+          lowerWindBlock = Math.min(0.85, lowerWindBlock + wb);
+        } else if (item.zone === 'feet') {
+          feetWarmth += wVal;
+          feetWindBlock = Math.min(0.85, feetWindBlock + wb);
+        }
+      });
+
+      var isNormalBand = ambient >= 24 && ambient <= 30;
+      var upperTemp = 22;
+      var lowerTemp = 22;
+      var feetTemp = 21;
+
+      if (isNormalBand && wornCount === 0) {
+        // Vùng bình thường 24°C - 30°C mặc định (áo phông + quần đùi): ổn định trong vùng xanh an toàn
+        var bandBase = Math.min(25, Math.max(20, Math.round(21 + (ambient - 24) * 0.65 + (hum === 'high' ? -1 : 0))));
+        upperTemp = bandBase;
+        lowerTemp = bandBase;
+        feetTemp = bandBase - 1;
+      } else {
+        var windPenalty = hum === 'high' ? -5 : (hum === 'medium' ? -2 : 0);
+        var upperWind = Math.round(windPenalty * (1 - upperWindBlock));
+        var lowerWind = Math.round(windPenalty * (1 - lowerWindBlock));
+        var feetWind = Math.round(windPenalty * (1 - feetWindBlock));
+        var exBonus = ex === 'high' ? 6 : (ex === 'medium' ? 2 : -2);
+        var baseAmbient = isNormalBand ? Math.min(25, Math.max(21, Math.round(21 + (ambient - 24) * 0.65))) : ambient;
+
+        upperTemp = Math.round(baseAmbient + upperWind + (isNormalBand ? (ex === 'high' ? 2 : 0) : exBonus) + upperWarmth);
+        lowerTemp = Math.round(baseAmbient + lowerWind + (isNormalBand ? 0 : Math.round(exBonus * 0.7)) + lowerWarmth);
+        feetTemp = Math.round(baseAmbient + feetWind + (isNormalBand ? 0 : Math.round(exBonus * 0.4)) + feetWarmth);
+      }
+
       var bodyTemp = Math.round(upperTemp * 0.5 + lowerTemp * 0.3 + feetTemp * 0.2);
 
       function updateZonePill(el, label, tempVal) {
@@ -256,7 +311,7 @@
       var pct = Math.max(5, Math.min(100, Math.round(((bodyTemp + 10) / 52) * 100)));
       var thermoColor = '#38bdf8';
       if (bodyTemp >= 14 && bodyTemp <= 26 && lowerTemp >= 13 && feetTemp >= 13) thermoColor = '#10b981';
-      else if (bodyTemp > 26 || upperTemp > 28) thermoColor = bodyTemp > 29 ? '#ef4444' : '#f97316';
+      else if (bodyTemp > 26 || upperTemp > 27) thermoColor = bodyTemp > 29 ? '#ef4444' : '#f97316';
 
       if (thermoValEl) thermoValEl.textContent = bodyTemp + '°C';
       if (thermoFillEl) {
@@ -264,25 +319,21 @@
         thermoFillEl.style.background = thermoColor;
       }
 
-      var isUpperWarmLowerCold = upperTemp >= 15 && (lowerTemp < 13 || feetTemp < 13);
-      var isLowerWarmUpperCold = lowerTemp >= 15 && upperTemp < 13;
-      var isColdWarn = bodyTemp < 14 || isUpperWarmLowerCold || isLowerWarmUpperCold || (ambient < 12 && (!equipped.mid || !equipped.pants || !equipped.boots));
-      var isHotWarn = bodyTemp > 27 || upperTemp > 28 || (ambient > 25 && (equipped.mid || equipped.shell || equipped.pants || equipped.gloves)) || (equipped.shell && ambient >= 22 && ex === 'high');
+      var isUpperWarmLowerCold = upperTemp >= 14 && (lowerTemp < 13 || feetTemp < 13);
+      var isLowerWarmUpperCold = lowerTemp >= 14 && upperTemp < 13;
+      var isColdWarn = !(isNormalBand && wornCount === 0) && (bodyTemp < 14 || isUpperWarmLowerCold || isLowerWarmUpperCold || (ambient < 20 && (!equipped.mid || !equipped.pants || !equipped.boots)));
+      var isHotWarn = (isNormalBand && wornCount > 0 && (upperTemp > 26 || bodyTemp > 26 || upperWarmth > 0 || lowerWarmth > 0)) ||
+        (!isNormalBand && (bodyTemp > 27 || upperTemp > 27 || ambient > 30));
       syncSvgCharacter(ambient, hum, bodyTemp, isHotWarn, isColdWarn);
 
       if (alertEl) {
         alertEl.classList.remove('is-cold-warn', 'is-hot-warn');
         if (isHotWarn) {
           alertEl.classList.add('is-hot-warn');
-          var needTakeOff = [];
-          if (equipped.shell) needTakeOff.push('áo khoác Shell');
-          if (equipped.mid) needTakeOff.push('áo giữ nhiệt Mid');
-          if (equipped.gloves) needTakeOff.push('găng tay');
-          if (equipped.pants && ambient > 25) needTakeOff.push('quần dài');
           alertEl.innerHTML = '<strong>🔥 Cảnh báo quá nhiệt / bí mồ hôi (Cảm nhận ' + esc(bodyTemp) + '°C):</strong> ' +
-            (needTakeOff.length
-              ? 'Nhiệt độ thân trên đang lên tới ' + esc(upperTemp) + '°C. Nên bấm <b>Cởi</b>: ' + esc(needTakeOff.join(', ')) + ' để thoát nhiệt.'
-              : 'Thời tiết nóng (' + esc(ambient) + '°C), giữ áo phông & quần đùi thoáng khí.');
+            (wornWarmNames.length
+              ? 'Bạn đang mặc thêm (' + esc(wornWarmNames.slice(0, 3).join(', ')) + ') khiến thân trên lên ' + esc(upperTemp) + '°C. Hãy bấm <b>Cởi</b> bớt để thoáng khí.'
+              : 'Thời tiết ngoài trời nóng (' + esc(ambient) + '°C), nên giữ áo phông & quần đùi thoáng mát, uống đủ nước.');
         } else if (isUpperWarmLowerCold) {
           alertEl.classList.add('is-cold-warn');
           var lowerMiss = [];
@@ -312,39 +363,27 @@
           alertEl.innerHTML = '<strong>❄️ Nguy cơ nhiễm lạnh (Thân trên ' + esc(upperTemp) + '°C • Thân dưới ' + esc(lowerTemp) + '°C • Chân ' + esc(feetTemp) + '°C):</strong> ' +
             (needWear.length ? 'Bạn đang mặc thiếu đồ cho mức ' + esc(ambient) + '°C. Hãy bấm <b>Mặc</b>: ' + esc(needWear.join(', ')) + '.' : 'Đã mặc đủ đồ giữ ấm cho thời tiết lạnh.');
         } else {
-          alertEl.innerHTML = '<strong>✅ Phối đồ cân bằng (Cảm nhận ' + esc(bodyTemp) + '°C):</strong> Thân trên (' + esc(upperTemp) + '°C), thân dưới (' + esc(lowerTemp) + '°C) và bàn chân (' + esc(feetTemp) + '°C) đều đang ở ngưỡng thoải mái.';
+          alertEl.innerHTML = '<strong>✅ Trạng thái bình thường / thoải mái (Cảm nhận ' + esc(bodyTemp) + '°C):</strong> Thân trên (' + esc(upperTemp) + '°C), thân dưới (' + esc(lowerTemp) + '°C) và bàn chân (' + esc(feetTemp) + '°C) đều đang ở ngưỡng an toàn.';
         }
       }
 
       var rec = getRecommendedSizes();
 
       if (listEl) {
-        var html = '';
-        html += buildProductCard(catalog.base, 'Áo Base Layer', rec.apparel, 'base');
-        if (ambient <= 24 || equipped.mid) {
-          html += buildProductCard(catalog.mid, 'Áo Mid Layer (Giữ nhiệt)', rec.apparel, 'mid');
-        }
-        if (ambient <= 24 || hum === 'high' || equipped.shell) {
-          html += buildProductCard(catalog.shell, 'Áo Outer Shell (Chắn gió/mưa)', rec.apparel, 'shell');
-        }
-        if (ambient < 12) {
-          html += buildProductCard(catalog.pants_therm, 'Quần giữ nhiệt lót nỉ', rec.apparel, 'pants');
-          html += buildProductCard(catalog.shoe_high, 'Giày cổ cao Gore-Tex', rec.shoe, 'boots');
-          html += buildProductCard(catalog.sock, 'Tất len Merino dày', rec.shoe, 'sock');
-          html += buildProductCard(catalog.beanie, 'Mũ len giữ nhiệt', '', 'hat');
-          html += buildProductCard(catalog.gloves, 'Găng tay giữ nhiệt', '', 'gloves');
-        } else if (ambient <= 25) {
-          html += buildProductCard(catalog.pants_trek, 'Quần trekking co giãn', rec.apparel, 'pants');
-          html += buildProductCard(catalog.shoe_mid, 'Giày cổ lửng bám bùn', rec.shoe, 'boots');
-          html += buildProductCard(catalog.sock, 'Tất len Merino trekking', rec.shoe, 'sock');
-          html += buildProductCard(catalog.poles, 'Gậy trekking hỗ trợ dốc', '', null);
-        } else {
-          html += buildProductCard(catalog.pants_trek, 'Quần trekking nhanh khô', rec.apparel, 'pants');
-          html += buildProductCard(catalog.shoe_low, 'Giày cổ thấp thoáng khí', rec.shoe, 'boots');
-          html += buildProductCard(catalog.hat_sun, 'Mũ rộng vành chống nắng', '', 'hat');
-          html += buildProductCard(catalog.sunglasses, 'Kính râm chống tia UV', '', 'glasses');
-        }
-        listEl.innerHTML = html;
+        var groupOrder = { tops: 1, bottoms: 2, footwear: 3, accessories: 4 };
+        var filteredItems = allItems.filter(function (item) {
+          return currentFilter === 'all' || item.filter_group === currentFilter;
+        }).sort(function (a, b) {
+          return (groupOrder[a.filter_group] || 9) - (groupOrder[b.filter_group] || 9);
+        });
+
+        listEl.innerHTML = filteredItems.map(function (item) {
+          var itemSize = '';
+          if (item.filter_group === 'footwear') itemSize = rec.shoe;
+          else if (item.filter_group === 'tops' || item.filter_group === 'bottoms') itemSize = rec.apparel;
+          else if (item.role === 'Đai an toàn') itemSize = rec.harness;
+          return buildProductCard(item, item.role, itemSize, item.wear_slot || null, '');
+        }).join('');
       }
 
       if (fitSumEl || fitListEl) {
@@ -520,6 +559,16 @@
       });
 
       container.addEventListener('click', function (e) {
+        var wearPidBtn = e.target.closest('[data-wear-pid]');
+        if (wearPidBtn) {
+          var wpid = wearPidBtn.getAttribute('data-wear-pid');
+          if (wpid) {
+            equippedIds[wpid] = !equippedIds[wpid];
+            renderAll();
+          }
+          return;
+        }
+
         var wearBtn = e.target.closest('[data-wear-slot]');
         if (wearBtn) {
           var key = wearBtn.getAttribute('data-wear-slot');
@@ -592,6 +641,18 @@
       autoBtn.addEventListener('click', function () {
         var amb = parseInt(tempEl ? tempEl.value : '20', 10) || 20;
         applyRecommendedOutfit(amb, humEl ? humEl.value : 'medium', exEl ? exEl.value : 'medium');
+        renderAll();
+      });
+    }
+
+    if (filterWrapEl) {
+      filterWrapEl.addEventListener('click', function (e) {
+        var fBtn = e.target.closest('[data-filter]');
+        if (!fBtn) return;
+        currentFilter = fBtn.getAttribute('data-filter') || 'all';
+        filterWrapEl.querySelectorAll('.summitpro_lab_cat_btn').forEach(function (b) {
+          b.classList.toggle('is-active', b === fBtn);
+        });
         renderAll();
       });
     }
