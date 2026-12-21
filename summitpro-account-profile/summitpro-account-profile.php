@@ -227,32 +227,6 @@ function summitpro_profile_edit_account_fields() {
 			<input type="text" class="woocommerce-Input woocommerce-Input--text input-text" name="summitpro_address" id="summitpro_address" value="<?php echo esc_attr( $address ); ?>" placeholder="Số nhà, tên đường, phường/xã..." />
 		</p>
 	</fieldset>
-
-	<fieldset class="summitpro-profile-fieldset">
-		<legend><?php esc_html_e( 'Thông số tham chiếu leo núi (dùng cho gợi ý Size)', 'summitpro-account-profile' ); ?></legend>
-
-		<p class="woocommerce-form-row woocommerce-form-row--first form-row form-row-first">
-			<label for="summitpro_height"><?php esc_html_e( 'Chiều cao (cm)', 'summitpro-account-profile' ); ?></label>
-			<input type="number" class="woocommerce-Input woocommerce-Input--text input-text" name="summitpro_height" id="summitpro_height" min="100" max="230" value="<?php echo esc_attr( $height ); ?>" placeholder="170" />
-		</p>
-
-		<p class="woocommerce-form-row woocommerce-form-row--last form-row form-row-last">
-			<label for="summitpro_weight"><?php esc_html_e( 'Cân nặng (kg)', 'summitpro-account-profile' ); ?></label>
-			<input type="number" class="woocommerce-Input woocommerce-Input--text input-text" name="summitpro_weight" id="summitpro_weight" min="30" max="180" value="<?php echo esc_attr( $weight ); ?>" placeholder="64" />
-		</p>
-
-		<p class="woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide">
-			<label for="summitpro_shoe_eu"><?php esc_html_e( 'Cỡ chân (Size EU)', 'summitpro-account-profile' ); ?></label>
-			<input type="number" class="woocommerce-Input woocommerce-Input--text input-text" name="summitpro_shoe_eu" id="summitpro_shoe_eu" min="34" max="47" value="<?php echo esc_attr( $shoe_eu ); ?>" placeholder="41" />
-		</p>
-
-		<?php if ( function_exists( 'wc_get_account_endpoint_url' ) ) : ?>
-			<div class="summitpro-profile-passport-box">
-				<span>🛡️ Thiết bị bảo hộ UIAA/CE đã đăng ký của bạn:</span>
-				<a class="button summitpro-profile-passport-btn" href="<?php echo esc_url( wc_get_account_endpoint_url( 'gear-passport' ) ); ?>">Mở Gear Safety Passport →</a>
-			</div>
-		<?php endif; ?>
-	</fieldset>
 	<?php
 }
 add_action( 'woocommerce_edit_account_form', 'summitpro_profile_edit_account_fields' );
@@ -616,6 +590,9 @@ add_action( 'wp_head', 'summitpro_auth_header_icon_styles', 99 );
 function summitpro_auth_remove_address_menu( $items ) {
 	if ( isset( $items['edit-address'] ) ) {
 		unset( $items['edit-address'] );
+	}
+	if ( isset( $items['downloads'] ) ) {
+		unset( $items['downloads'] );
 	}
 	return $items;
 }
