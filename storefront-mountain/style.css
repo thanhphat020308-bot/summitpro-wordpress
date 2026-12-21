@@ -201,8 +201,16 @@ body {
   position: relative !important;
 }
 #masthead .site-search .widget_product_search form::before {
-  color: #fb923c !important;
+  content: "" !important;
+  position: absolute !important;
+  left: 14px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  width: 16px !important;
+  height: 16px !important;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fb923c' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E") center/contain no-repeat !important;
   z-index: 2;
+  pointer-events: none;
 }
 #masthead input[type="search"].search-field,
 #masthead .site-search .widget_product_search form input[type="search"] {
@@ -250,6 +258,10 @@ body {
   border-radius: 999px;
   transition: all 0.2s ease;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  white-space: nowrap !important;
 }
 #masthead .main-navigation ul.menu > li > a:hover,
 #masthead .main-navigation ul.nav-menu > li > a:hover,
@@ -306,9 +318,13 @@ body {
   line-height: 1.4 !important;
 }
 #masthead .site-header-cart .cart-contents::after {
-  color: #fb923c !important;
-  font-size: 15px !important;
+  content: "" !important;
+  display: inline-block !important;
+  width: 17px !important;
+  height: 17px !important;
   margin-left: 2px !important;
+  flex-shrink: 0 !important;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fb923c' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='21' r='1'/%3E%3Ccircle cx='19' cy='21' r='1'/%3E%3Cpath d='M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12'/%3E%3C/svg%3E") center/contain no-repeat !important;
 }
 #masthead .site-header-cart .widget_shopping_cart {
   background: #0f2030 !important;
@@ -2864,18 +2880,35 @@ html[data-summit-theme="light"] .summit-cart-pay-divider::after {
 }
 
 /* ==============================================================
-   21. BẢO VỆ ICON FONT AWESOME 5 FREE (TRÁNH LỖI Ô VUÔNG □)
+   21. CHUẨN HÓA ICON MENU / GIỎ HÀNG / TÌM KIẾM (XÓA LỖI Ô VUÔNG □)
    ============================================================== */
-.widget_search form:not(.wp-block-search)::before,
-.widget_product_search form:not(.wp-block-search)::before,
 .main-navigation ul.menu > li.menu-item-has-children > a::after,
 .main-navigation ul.menu > li.page_item_has_children > a::after,
 .main-navigation ul.nav-menu > li.menu-item-has-children > a::after,
-.main-navigation ul.nav-menu > li.page_item_has_children > a::after,
-.site-header-cart .cart-contents::after,
-.handheld-navigation ul.menu li button::after,
-.site-main nav.navigation .nav-previous a::before,
+.main-navigation ul.nav-menu > li.page_item_has_children > a::after {
+  content: "" !important;
+  position: static !important;
+  display: inline-block !important;
+  width: 6px !important;
+  height: 6px !important;
+  margin-left: 2px !important;
+  margin-top: -2px !important;
+  border-right: 1.8px solid currentColor !important;
+  border-bottom: 1.8px solid currentColor !important;
+  transform: rotate(45deg) !important;
+  opacity: 0.85 !important;
+  flex-shrink: 0 !important;
+  font-family: inherit !important;
+}
+.handheld-navigation ul.menu li button::after {
+  content: "▾" !important;
+  font-family: inherit !important;
+}
+.site-main nav.navigation .nav-previous a::before {
+  content: "← " !important;
+  font-family: inherit !important;
+}
 .site-main nav.navigation .nav-next a::after {
-  font-family: "Font Awesome 5 Free" !important;
-  font-weight: 900 !important;
+  content: " →" !important;
+  font-family: inherit !important;
 }
