@@ -497,7 +497,7 @@
       var isShoeQuery = qNorm.indexOf('giay') !== -1 || qNorm.indexOf('tat') !== -1 || qNorm.indexOf('vo') !== -1 ||
         matches.some(function (m) { return m.meta.group === 'shoe'; });
       if (euWrapEl) {
-        euWrapEl.hidden = !isShoeQuery;
+        euWrapEl.hidden = false;
       }
 
       var primaryGroup = 'apparel';

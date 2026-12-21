@@ -710,7 +710,7 @@ function summitpro_lab_layering_shortcode() {
 							<span class="summitpro_lab_lbl">Cân nặng (kg)</span>
 							<input type="number" id="sp-lay-weight" min="40" max="130" value="64">
 						</label>
-						<div id="sp-lay-shoe-eu-wrap" class="summitpro_lab_foot_dims" hidden>
+						<div id="sp-lay-shoe-eu-wrap" class="summitpro_lab_foot_dims">
 							<label class="sp-lab-field summitpro_lab_field_clean">
 								<span class="summitpro_lab_lbl">Dài bàn chân (cm)</span>
 								<input type="number" id="sp-lay-foot-len" min="20" max="31" step="0.5" value="25.5">
