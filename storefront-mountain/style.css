@@ -2209,6 +2209,14 @@ html[data-summit-theme="light"] .summit-showcase-card {
   border: 2px solid #ffffff !important;
   box-shadow: 0 10px 26px rgba(15, 36, 54, 0.12);
 }
+html[data-summit-theme="light"] .summit-showcase-meta h3 {
+  color: #ffffff !important;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+}
+html[data-summit-theme="light"] .summit-showcase-meta span {
+  color: #f1f5f9 !important;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+}
 
 /* Đồng bộ toàn bộ các phần bên dưới & trang con ở Chế độ Sáng */
 html[data-summit-theme="light"] .page-template-template-homepage .summit-section-badge {

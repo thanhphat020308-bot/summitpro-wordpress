@@ -23,7 +23,7 @@ function summitpro_theme_mode_head_script() {
 	<script>
 	(function() {
 		try {
-			var mode = localStorage.getItem('summitpro_theme_mode') || 'auto';
+			var mode = sessionStorage.getItem('summitpro_theme_mode') || 'auto';
 			var resolved = mode;
 			if (mode === 'auto') {
 				var hour = (new Date()).getHours();
@@ -77,7 +77,7 @@ function summitpro_render_theme_switcher() {
 			document.documentElement.setAttribute('data-summit-mode', mode);
 			document.documentElement.setAttribute('data-summit-theme', resolved);
 			if (save) {
-				try { localStorage.setItem('summitpro_theme_mode', mode); } catch (e) {}
+				try { sessionStorage.setItem('summitpro_theme_mode', mode); } catch (e) {}
 			}
 			btns.forEach(function(b) {
 				var active = b.getAttribute('data-theme-choice') === mode;
@@ -87,7 +87,7 @@ function summitpro_render_theme_switcher() {
 		}
 
 		var initialMode = 'auto';
-		try { initialMode = localStorage.getItem('summitpro_theme_mode') || 'auto'; } catch (e) {}
+		try { initialMode = sessionStorage.getItem('summitpro_theme_mode') || 'auto'; } catch (e) {}
 		applyMode(initialMode, false);
 
 		btns.forEach(function(b) {
