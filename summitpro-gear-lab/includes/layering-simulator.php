@@ -218,18 +218,18 @@ function summitpro_lab_get_all_wearable_items() {
 			if ( false !== strpos( $lower, 'gore-tex' ) || false !== strpos( $lower, 'chống bão' ) || false !== strpos( $lower, 'shell' ) ) {
 				$wear_slot  = 'shell';
 				$role_label = 'Áo Outer Shell';
-				$warmth     = $price >= 10000000 ? 8 : ( $price >= 4000000 ? 6 : 4 );
-				$wind_block = $price >= 10000000 ? 0.85 : 0.7;
+				$warmth     = $price >= 10000000 ? 12 : ( $price >= 4000000 ? 9 : 7 );
+				$wind_block = $price >= 10000000 ? 0.90 : 0.75;
 			} elseif ( false !== strpos( $lower, 'lông vũ' ) || false !== strpos( $lower, 'down' ) || false !== strpos( $lower, 'nỉ' ) ) {
 				$wear_slot  = 'mid';
 				$role_label = 'Áo Mid Layer';
-				$warmth     = $price >= 3500000 ? 7 : 5;
-				$wind_block = 0.25;
+				$warmth     = $price >= 3500000 ? 12 : 9;
+				$wind_block = 0.35;
 			} else {
 				$wear_slot  = 'base';
 				$role_label = 'Áo Base Layer';
-				$warmth     = $price >= 2000000 ? 4 : 3;
-				$wind_block = 0.1;
+				$warmth     = $price >= 2000000 ? 8 : 6;
+				$wind_block = 0.15;
 			}
 		} elseif ( false !== strpos( $lower, 'quần' ) ) {
 			$filter_group = 'bottoms';
@@ -237,48 +237,48 @@ function summitpro_lab_get_all_wearable_items() {
 			$zone         = 'lower';
 			if ( false !== strpos( $lower, 'giữ nhiệt' ) || false !== strpos( $lower, 'lót nỉ' ) || false !== strpos( $lower, 'chống gió' ) ) {
 				$role_label = 'Quần giữ nhiệt';
-				$warmth     = $price >= 2000000 ? 7 : 5;
-				$wind_block = 0.75;
+				$warmth     = $price >= 2000000 ? 14 : 11;
+				$wind_block = 0.80;
 			} else {
 				$role_label = 'Quần trekking';
-				$warmth     = $price >= 2000000 ? 5 : 4;
-				$wind_block = 0.4;
+				$warmth     = $price >= 2000000 ? 10 : 9;
+				$wind_block = 0.50;
 			}
 		} elseif ( false !== strpos( $lower, 'tất' ) || false !== strpos( $lower, 'vớ' ) ) {
 			$filter_group = 'footwear';
 			$wear_slot    = 'sock';
 			$zone         = 'feet';
 			$role_label   = 'Tất leo núi';
-			$warmth       = $price >= 350000 ? 3 : 2;
-			$wind_block   = 0.15;
+			$warmth       = $price >= 350000 ? 5 : 3;
+			$wind_block   = 0.20;
 		} elseif ( false !== strpos( $lower, 'giày' ) ) {
 			$filter_group = 'footwear';
 			$wear_slot    = 'boots';
 			$zone         = 'feet';
 			$role_label   = 'Giày leo núi';
-			$warmth       = $price >= 5500000 ? 7 : ( $price >= 4000000 ? 6 : 4 );
-			$wind_block   = $price >= 4500000 ? 0.8 : 0.5;
+			$warmth       = $price >= 5500000 ? 14 : ( $price >= 4000000 ? 11 : 8 );
+			$wind_block   = $price >= 4500000 ? 0.85 : 0.55;
 		} elseif ( false !== strpos( $lower, 'mũ len' ) || false !== strpos( $lower, 'beanie' ) || false !== strpos( $lower, 'toque' ) ) {
 			$filter_group = 'accessories';
 			$wear_slot    = 'hat';
 			$zone         = 'upper';
 			$role_label   = 'Mũ len giữ nhiệt';
-			$warmth       = 4;
-			$wind_block   = 0.4;
+			$warmth       = 5;
+			$wind_block   = 0.45;
 		} elseif ( false !== strpos( $lower, 'mũ' ) ) {
 			$filter_group = 'accessories';
 			$wear_slot    = 'hat';
 			$zone         = 'upper';
 			$role_label   = false !== strpos( $lower, 'bảo hiểm' ) ? 'Mũ bảo hiểm' : 'Mũ chống nắng';
 			$warmth       = 1;
-			$wind_block   = 0.2;
+			$wind_block   = 0.20;
 		} elseif ( false !== strpos( $lower, 'găng tay' ) ) {
 			$filter_group = 'accessories';
 			$wear_slot    = 'gloves';
 			$zone         = 'upper';
 			$role_label   = 'Găng tay leo núi';
-			$warmth       = $price >= 1000000 ? 4 : 2;
-			$wind_block   = 0.35;
+			$warmth       = $price >= 1000000 ? 6 : 4;
+			$wind_block   = 0.40;
 		} elseif ( false !== strpos( $lower, 'kính' ) ) {
 			$filter_group = 'accessories';
 			$wear_slot    = 'glasses';
@@ -646,7 +646,7 @@ function summitpro_lab_layering_shortcode() {
 					<div class="summitpro_lab_inputs_3">
 						<label class="sp-lab-field summitpro_lab_field_clean">
 							<span class="summitpro_lab_lbl">Nhiệt độ: <strong id="sp-lay-temp-val">20°C</strong></span>
-							<input type="range" id="sp-lay-temp" min="-10" max="35" step="1" value="20">
+							<input type="range" id="sp-lay-temp" min="-80" max="50" step="1" value="20">
 						</label>
 						<label class="sp-lab-field summitpro_lab_field_clean">
 							<span class="summitpro_lab_lbl">Độ ẩm / Gió</span>

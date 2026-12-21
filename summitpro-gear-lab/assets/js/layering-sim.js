@@ -67,7 +67,30 @@
 
     var equippedIds = {};
     var currentFilter = 'all';
+    var slotConflictMsg = '';
     var filterWrapEl = document.getElementById('sp-lay-cat-filters');
+
+    var exclusiveSlotLabels = {
+      boots: 'giày',
+      pants: 'quần',
+      sock: 'tất',
+      hat: 'mũ/nón',
+      gloves: 'găng tay',
+      glasses: 'kính'
+    };
+
+    function findWornConflict(targetItem) {
+      if (!targetItem || !targetItem.wear_slot || !exclusiveSlotLabels[targetItem.wear_slot]) {
+        return null;
+      }
+      for (var i = 0; i < allItems.length; i++) {
+        var it = allItems[i];
+        if (equippedIds[it.id] && it.id !== targetItem.id && it.wear_slot === targetItem.wear_slot) {
+          return it;
+        }
+      }
+      return null;
+    }
 
     function syncEquippedSlotsFromIds() {
       Object.keys(equipped).forEach(function (k) { equipped[k] = false; });
@@ -137,6 +160,7 @@
 
     function resetCasualOutfit() {
       equippedIds = {};
+      slotConflictMsg = '';
       Object.keys(equipped).forEach(function (k) { equipped[k] = false; });
     }
 
@@ -323,10 +347,10 @@
       updateZonePill(zoneLowerEl, 'Thân dưới', lowerTemp);
       updateZonePill(zoneFeetEl, 'Bàn chân', feetTemp);
 
-      var pct = Math.max(5, Math.min(100, Math.round(((bodyTemp + 10) / 52) * 100)));
+      var pct = Math.max(4, Math.min(100, Math.round(((bodyTemp + 80) / 130) * 100)));
       var thermoColor = '#38bdf8';
-      if (bodyTemp >= 14 && bodyTemp <= 26 && lowerTemp >= 13 && feetTemp >= 13) thermoColor = '#10b981';
-      else if (bodyTemp > 26 || upperTemp > 27) thermoColor = bodyTemp > 29 ? '#ef4444' : '#f97316';
+      if (bodyTemp >= 14 && bodyTemp <= 26 && lowerTemp >= 14 && feetTemp >= 14) thermoColor = '#10b981';
+      else if (bodyTemp > 26 || upperTemp > 27) thermoColor = bodyTemp > 30 ? '#ef4444' : '#f97316';
 
       if (thermoValEl) thermoValEl.textContent = bodyTemp + '°C';
       if (thermoFillEl) {
@@ -334,37 +358,43 @@
         thermoFillEl.style.background = thermoColor;
       }
 
-      var isUpperWarmLowerCold = upperTemp >= 14 && (lowerTemp < 13 || feetTemp < 13);
-      var isLowerWarmUpperCold = lowerTemp >= 14 && upperTemp < 13;
-      var isColdWarn = !(isNormalBand && wornCount === 0) && (bodyTemp < 14 || isUpperWarmLowerCold || isLowerWarmUpperCold || (ambient < 20 && (!equipped.mid || !equipped.pants || !equipped.boots)));
+      var isUpperWarmLowerCold = upperTemp >= 15 && (lowerTemp < 14 || feetTemp < 14);
+      var isLowerWarmUpperCold = (lowerTemp >= 15 || feetTemp >= 15) && upperTemp < 14;
+      var isColdWarn = !(isNormalBand && wornCount === 0) && (upperTemp < 14 || lowerTemp < 14 || feetTemp < 14 || bodyTemp < 14);
       var isHotWarn = (isNormalBand && wornCount > 0 && (upperTemp > 26 || bodyTemp > 26 || upperWarmth > 0 || lowerWarmth > 0)) ||
         (!isNormalBand && (bodyTemp > 27 || upperTemp > 27 || ambient > 30));
       syncSvgCharacter(ambient, hum, bodyTemp, isHotWarn, isColdWarn);
 
       if (alertEl) {
         alertEl.classList.remove('is-cold-warn', 'is-hot-warn');
+        var conflictBanner = slotConflictMsg
+          ? '<div style="margin-bottom:6px;padding:6px 10px;border-radius:8px;background:rgba(245,158,11,0.22);border:1px solid rgba(245,158,11,0.6);color:#fde68a;"><strong>🚫 ' + esc(slotConflictMsg) + '</strong></div>'
+          : '';
+        if (slotConflictMsg) {
+          alertEl.classList.add('is-hot-warn');
+        }
         if (isHotWarn) {
           alertEl.classList.add('is-hot-warn');
-          alertEl.innerHTML = '<strong>🔥 Cảnh báo quá nhiệt / bí mồ hôi (Cảm nhận ' + esc(bodyTemp) + '°C):</strong> ' +
+          alertEl.innerHTML = conflictBanner + '<strong>🔥 Cảnh báo quá nhiệt / say nắng (Cảm nhận ' + esc(bodyTemp) + '°C):</strong> ' +
             (wornWarmNames.length
-              ? 'Bạn đang mặc thêm (' + esc(wornWarmNames.slice(0, 3).join(', ')) + ') khiến thân trên lên ' + esc(upperTemp) + '°C. Hãy bấm <b>Cởi</b> bớt để thoáng khí.'
-              : 'Thời tiết ngoài trời nóng (' + esc(ambient) + '°C), nên giữ áo phông & quần đùi thoáng mát, uống đủ nước.');
+              ? 'Bạn đang mặc thêm (' + esc(wornWarmNames.slice(0, 3).join(', ')) + ') khiến thân trên lên ' + esc(upperTemp) + '°C. Hãy bấm <b>Cởi</b> bớt để thoát nhiệt.'
+              : 'Thời tiết ngoài trời quá nóng (' + esc(ambient) + '°C), nên giữ trang phục siêu thoáng mát, tránh nắng gắt và bù nước điện giải.');
         } else if (isUpperWarmLowerCold) {
           alertEl.classList.add('is-cold-warn');
           var lowerMiss = [];
           if (!equipped.pants) lowerMiss.push('quần dài giữ nhiệt/trekking');
           if (!equipped.boots) lowerMiss.push('giày leo núi');
           if (!equipped.sock) lowerMiss.push('tất len Merino');
-          alertEl.innerHTML = '<strong>⚠️ Thân trên đang ấm (' + esc(upperTemp) + '°C), nhưng thân dưới (' + esc(lowerTemp) + '°C) &amp; bàn chân (' + esc(feetTemp) + '°C) vẫn bị lạnh!</strong> ' +
-            'Bạn đang mặc quần đùi / chưa mang giày giữ ấm. Hãy bấm <b>Mặc</b>: ' + esc(lowerMiss.join(', ')) + ' bên dưới.';
+          alertEl.innerHTML = conflictBanner + '<strong>⚠️ Thân trên đang ấm (' + esc(upperTemp) + '°C), nhưng thân dưới (' + esc(lowerTemp) + '°C) &amp; bàn chân (' + esc(feetTemp) + '°C) vẫn bị lạnh!</strong> ' +
+            (lowerMiss.length ? 'Hãy bấm <b>Mặc</b>: ' + esc(lowerMiss.join(', ')) + ' bên dưới.' : 'Nhiệt độ quá khắc nghiệt, cần bổ sung quần/giày giữ ấm chuyên dụng hơn.');
         } else if (isLowerWarmUpperCold) {
           alertEl.classList.add('is-cold-warn');
           var upperMiss = [];
           if (!equipped.base) upperMiss.push('áo giữ nhiệt Base');
           if (!equipped.mid) upperMiss.push('áo lông vũ Mid');
           if (!equipped.shell) upperMiss.push('áo khoác chống gió Shell');
-          alertEl.innerHTML = '<strong>⚠️ Thân dưới đã ổn (' + esc(lowerTemp) + '°C), nhưng thân trên vẫn lạnh (' + esc(upperTemp) + '°C)!</strong> ' +
-            'Hãy bấm <b>Mặc</b> thêm: ' + esc(upperMiss.join(', ')) + '.';
+          alertEl.innerHTML = conflictBanner + '<strong>⚠️ Thân dưới đã ổn (' + esc(lowerTemp) + '°C), nhưng thân trên vẫn lạnh (' + esc(upperTemp) + '°C)!</strong> ' +
+            (upperMiss.length ? 'Hãy bấm <b>Mặc</b> thêm: ' + esc(upperMiss.join(', ')) + '.' : 'Cần thêm lớp áo giữ nhiệt cực hàn.');
         } else if (isColdWarn) {
           alertEl.classList.add('is-cold-warn');
           var needWear = [];
@@ -375,10 +405,10 @@
           if (!equipped.boots) needWear.push('giày leo núi');
           if (!equipped.sock && ambient < 16) needWear.push('tất len Merino');
           if (!equipped.hat && ambient < 12) needWear.push('mũ len');
-          alertEl.innerHTML = '<strong>❄️ Nguy cơ nhiễm lạnh (Thân trên ' + esc(upperTemp) + '°C • Thân dưới ' + esc(lowerTemp) + '°C • Chân ' + esc(feetTemp) + '°C):</strong> ' +
-            (needWear.length ? 'Bạn đang mặc thiếu đồ cho mức ' + esc(ambient) + '°C. Hãy bấm <b>Mặc</b>: ' + esc(needWear.join(', ')) + '.' : 'Đã mặc đủ đồ giữ ấm cho thời tiết lạnh.');
+          alertEl.innerHTML = conflictBanner + '<strong>❄️ Nguy cơ nhiễm lạnh (Thân trên ' + esc(upperTemp) + '°C • Thân dưới ' + esc(lowerTemp) + '°C • Chân ' + esc(feetTemp) + '°C):</strong> ' +
+            (needWear.length ? 'Bạn đang mặc thiếu đồ cho mức ' + esc(ambient) + '°C. Hãy bấm <b>Mặc</b>: ' + esc(needWear.join(', ')) + '.' : 'Nhiệt độ cực hàn (' + esc(ambient) + '°C), vượt quá ngưỡng bảo vệ của bộ đồ hiện tại.');
         } else {
-          alertEl.innerHTML = '<strong>✅ Trạng thái bình thường / thoải mái (Cảm nhận ' + esc(bodyTemp) + '°C):</strong> Thân trên (' + esc(upperTemp) + '°C), thân dưới (' + esc(lowerTemp) + '°C) và bàn chân (' + esc(feetTemp) + '°C) đều đang ở ngưỡng an toàn.';
+          alertEl.innerHTML = conflictBanner + '<strong>✅ Trạng thái bình thường / thoải mái (Cảm nhận ' + esc(bodyTemp) + '°C):</strong> Thân trên (' + esc(upperTemp) + '°C), thân dưới (' + esc(lowerTemp) + '°C) và bàn chân (' + esc(feetTemp) + '°C) đều đang ở ngưỡng an toàn.';
         }
       }
 
@@ -577,6 +607,24 @@
         if (wearPidBtn) {
           var wpid = wearPidBtn.getAttribute('data-wear-pid');
           if (wpid) {
+            var targetItem = null;
+            for (var j = 0; j < allItems.length; j++) {
+              if (String(allItems[j].id) === String(wpid)) {
+                targetItem = allItems[j];
+                break;
+              }
+            }
+            if (!equippedIds[wpid]) {
+              var conflict = findWornConflict(targetItem);
+              if (conflict) {
+                var kindLabel = exclusiveSlotLabels[targetItem.wear_slot] || 'món đồ';
+                slotConflictMsg = 'Bạn đang đeo/mặc ' + kindLabel + ' "' + conflict.name + '", phải bấm Cởi ra trước khi mặc món khác!';
+                renderAll();
+                if (alertEl) alertEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                return;
+              }
+            }
+            slotConflictMsg = '';
             equippedIds[wpid] = !equippedIds[wpid];
             renderAll();
           }
