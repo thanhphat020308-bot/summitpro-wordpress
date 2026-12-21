@@ -784,7 +784,6 @@ function summitpro_orders_render_custom_endpoint() {
 	}
 
 	$tabs = array(
-		'all'        => 'Tất cả',
 		'pending'    => 'Chờ xác nhận',
 		'processing' => 'Đang đóng gói',
 		'shipping'   => 'Đang giao',
@@ -795,7 +794,7 @@ function summitpro_orders_render_custom_endpoint() {
 	<div class="summitpro-orders-app" id="summitpro-orders-app">
 		<div class="summitpro-orders-tabs" role="tablist">
 			<?php foreach ( $tabs as $tkey => $tlabel ) : ?>
-				<button type="button" class="summitpro-orders-tab <?php echo 'all' === $tkey ? 'is-active' : ''; ?>" data-order-tab="<?php echo esc_attr( $tkey ); ?>">
+				<button type="button" class="summitpro-orders-tab <?php echo 'pending' === $tkey ? 'is-active' : ''; ?>" data-order-tab="<?php echo esc_attr( $tkey ); ?>">
 					<?php echo esc_html( $tlabel ); ?>
 					<span class="summitpro-orders-tab-cnt"><?php echo esc_html( (string) $counts[ $tkey ] ); ?></span>
 				</button>
@@ -831,7 +830,7 @@ function summitpro_orders_render_custom_endpoint() {
 					$step_idx = array( 'pending' => 1, 'processing' => 2, 'shipping' => 3, 'completed' => 4, 'cancelled' => 0 );
 					$cur_step = $step_idx[ $grp ] ?? 1;
 					?>
-					<article class="summitpro-order-card" data-order-group="<?php echo esc_attr( $grp ); ?>">
+					<article class="summitpro-order-card" data-order-group="<?php echo esc_attr( $grp ); ?>" <?php echo 'pending' !== $grp ? 'style="display:none;"' : ''; ?>>
 						<header class="summitpro-order-head">
 							<div class="summitpro-order-id">
 								<strong>Đơn hàng #<?php echo esc_html( $order->get_order_number() ); ?></strong>
@@ -904,7 +903,7 @@ function summitpro_orders_render_custom_endpoint() {
 					</article>
 				<?php endforeach; ?>
 			</div>
-			<div class="summitpro-orders-empty" id="summitpro-orders-tab-empty" hidden>
+			<div class="summitpro-orders-empty" id="summitpro-orders-tab-empty" <?php echo $counts['pending'] > 0 ? 'hidden' : ''; ?>>
 				<p>Không có đơn hàng nào ở trạng thái này.</p>
 			</div>
 		<?php endif; ?>
@@ -922,7 +921,7 @@ function summitpro_orders_render_custom_endpoint() {
 				tabs.forEach(function (t) { t.classList.toggle('is-active', t === tab); });
 				var shown = 0;
 				cards.forEach(function (c) {
-					var match = target === 'all' || c.getAttribute('data-order-group') === target;
+					var match = c.getAttribute('data-order-group') === target;
 					c.style.display = match ? '' : 'none';
 					if (match) shown++;
 				});
