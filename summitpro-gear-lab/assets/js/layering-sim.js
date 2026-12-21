@@ -242,6 +242,9 @@
       }
 
       var warmthBadge = prod.warmth_label ? '<span class="summitpro_lab_warmth_tag">' + esc(prod.warmth_label) + '</span>' : '';
+      var ratingHtml = (prod.rating > 0 && prod.review_count > 0)
+        ? ' • <span style="color:#fbbf24;font-weight:700;">★ ' + esc(Number(prod.rating).toFixed(1)) + '</span> (' + esc(prod.review_count) + ')'
+        : '';
       var hintHtml = sizeHint ? '<div class="summitpro_lab_prod_hint">👉 ' + esc(sizeHint) + '</div>' : '';
 
       return '<div class="summitpro_lab_prod_card" data-pid="' + esc(prod.id) + '" data-base-url="' + esc(prod.url) + '" data-vars="' + esc(JSON.stringify(prod.vars || {})) + '">' +
@@ -252,7 +255,7 @@
           '<div class="summitpro_lab_prod_info">' +
             '<div class="summitpro_lab_prod_slot">' + esc(roleLabel) + '</div>' +
             '<a class="summitpro_lab_prod_link" href="' + esc(viewUrl) + '"><div class="summitpro_lab_prod_title">' + esc(prod.name) + '</div></a>' +
-            '<div class="summitpro_lab_prod_meta">' + esc(prod.price_html) + (prod.std ? ' • ' + esc(prod.std) : '') + warmthBadge + '</div>' +
+            '<div class="summitpro_lab_prod_meta">' + esc(prod.price_html) + ratingHtml + (prod.std ? ' • ' + esc(prod.std) : '') + warmthBadge + '</div>' +
             hintHtml +
           '</div>' +
         '</div>' +

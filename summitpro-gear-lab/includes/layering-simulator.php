@@ -218,18 +218,18 @@ function summitpro_lab_get_all_wearable_items() {
 			if ( false !== strpos( $lower, 'gore-tex' ) || false !== strpos( $lower, 'chống bão' ) || false !== strpos( $lower, 'shell' ) ) {
 				$wear_slot  = 'shell';
 				$role_label = 'Áo Outer Shell';
-				$warmth     = $price >= 10000000 ? 14 : ( $price >= 4000000 ? 11 : 9 );
-				$wind_block = $price >= 10000000 ? 0.90 : 0.75;
+				$warmth     = $price >= 10000000 ? 18 : ( $price >= 4000000 ? 15 : 12 );
+				$wind_block = $price >= 10000000 ? 0.92 : 0.78;
 			} elseif ( false !== strpos( $lower, 'lông vũ' ) || false !== strpos( $lower, 'down' ) || false !== strpos( $lower, 'nỉ' ) ) {
 				$wear_slot  = 'mid';
 				$role_label = 'Áo Mid Layer';
-				$warmth     = $price >= 3500000 ? 14 : 11;
-				$wind_block = 0.35;
+				$warmth     = $price >= 3500000 ? 17 : 14;
+				$wind_block = 0.40;
 			} else {
 				$wear_slot  = 'base';
 				$role_label = 'Áo Base Layer';
-				$warmth     = $price >= 2000000 ? 10 : 8;
-				$wind_block = 0.15;
+				$warmth     = $price >= 2000000 ? 12 : 10;
+				$wind_block = 0.20;
 			}
 		} elseif ( false !== strpos( $lower, 'quần' ) ) {
 			$filter_group = 'bottoms';
@@ -237,79 +237,35 @@ function summitpro_lab_get_all_wearable_items() {
 			$zone         = 'lower';
 			if ( false !== strpos( $lower, 'phao' ) || false !== strpos( $lower, 'lông vũ' ) || false !== strpos( $lower, 'expedition' ) ) {
 				$role_label = 'Quần phao giữ nhiệt';
-				$warmth     = $price >= 6000000 ? 22 : 18;
-				$wind_block = 0.90;
+				$warmth     = $price >= 6000000 ? 25 : 21;
+				$wind_block = 0.92;
 			} elseif ( false !== strpos( $lower, 'softshell' ) || false !== strpos( $lower, 'gamma' ) ) {
 				$role_label = 'Quần Softshell';
-				$warmth     = $price >= 4500000 ? 18 : 15;
-				$wind_block = 0.85;
+				$warmth     = $price >= 4500000 ? 21 : 18;
+				$wind_block = 0.88;
 			} elseif ( false !== strpos( $lower, 'giữ nhiệt' ) || false !== strpos( $lower, 'lót nỉ' ) || false !== strpos( $lower, 'lông cừu' ) || false !== strpos( $lower, 'chống gió' ) ) {
 				$role_label = 'Quần giữ nhiệt';
-				$warmth     = $price >= 2000000 ? 16 : 13;
-				$wind_block = 0.80;
+				$warmth     = $price >= 2000000 ? 19 : 16;
+				$wind_block = 0.82;
 			} else {
 				$role_label = 'Quần trekking';
-				$warmth     = $price >= 2000000 ? 12 : 11;
-				$wind_block = 0.50;
+				$warmth     = $price >= 2000000 ? 15 : 13;
+				$wind_block = 0.55;
 			}
 		} elseif ( false !== strpos( $lower, 'tất' ) || false !== strpos( $lower, 'vớ' ) ) {
 			$filter_group = 'footwear';
 			$wear_slot    = 'sock';
 			$zone         = 'feet';
 			$role_label   = 'Tất leo núi';
-			$warmth       = $price >= 350000 ? 5 : 3;
-			$wind_block   = 0.20;
+			$warmth       = $price >= 600000 ? 9 : 7;
+			$wind_block   = 0.25;
 		} elseif ( false !== strpos( $lower, 'giày' ) ) {
 			$filter_group = 'footwear';
 			$wear_slot    = 'boots';
 			$zone         = 'feet';
 			$role_label   = 'Giày leo núi';
-			$warmth       = $price >= 5500000 ? 14 : ( $price >= 4000000 ? 11 : 8 );
-			$wind_block   = $price >= 4500000 ? 0.85 : 0.55;
-		} elseif ( false !== strpos( $lower, 'mũ len' ) || false !== strpos( $lower, 'beanie' ) || false !== strpos( $lower, 'toque' ) ) {
-			$filter_group = 'accessories';
-			$wear_slot    = 'hat';
-			$zone         = 'upper';
-			$role_label   = 'Mũ len giữ nhiệt';
-			$warmth       = 5;
-			$wind_block   = 0.45;
-		} elseif ( false !== strpos( $lower, 'mũ' ) ) {
-			$filter_group = 'accessories';
-			$wear_slot    = 'hat';
-			$zone         = 'upper';
-			$role_label   = false !== strpos( $lower, 'bảo hiểm' ) ? 'Mũ bảo hiểm' : 'Mũ chống nắng';
-			$warmth       = 1;
-			$wind_block   = 0.20;
-		} elseif ( false !== strpos( $lower, 'găng tay' ) ) {
-			$filter_group = 'accessories';
-			$wear_slot    = 'gloves';
-			$zone         = 'upper';
-			$role_label   = 'Găng tay leo núi';
-			$warmth       = $price >= 1000000 ? 6 : 4;
-			$wind_block   = 0.40;
-		} elseif ( false !== strpos( $lower, 'kính' ) ) {
-			$filter_group = 'accessories';
-			$wear_slot    = 'glasses';
-			$zone         = 'none';
-			$role_label   = 'Kính chống tia UV';
-			$warmth       = 0;
-			$wind_block   = 0.1;
-		} elseif ( false !== strpos( $lower, 'đai' ) ) {
-			$filter_group = 'accessories';
-			$wear_slot    = '';
-			$role_label   = 'Đai an toàn';
-		} elseif ( false !== strpos( $lower, 'balo' ) || false !== strpos( $lower, 'túi khô' ) ) {
-			$filter_group = 'accessories';
-			$wear_slot    = '';
-			$role_label   = 'Balo & Túi';
-		} elseif ( false !== strpos( $lower, 'gậy' ) ) {
-			$filter_group = 'accessories';
-			$wear_slot    = '';
-			$role_label   = 'Gậy trekking';
-		} elseif ( false !== strpos( $lower, 'đèn' ) ) {
-			$filter_group = 'accessories';
-			$wear_slot    = '';
-			$role_label   = 'Đèn đội đầu';
+			$warmth       = $price >= 10000000 ? 24 : ( $price >= 5500000 ? 20 : ( $price >= 4000000 ? 16 : 12 ) );
+			$wind_block   = $price >= 4500000 ? 0.88 : 0.60;
 		} else {
 			continue;
 		}
@@ -365,6 +321,8 @@ function summitpro_lab_get_all_wearable_items() {
 			'warmth'       => $warmth,
 			'wind_block'   => $wind_block,
 			'warmth_label' => implode( ' • ', $warmth_parts ),
+			'rating'       => (float) $p->get_average_rating(),
+			'review_count' => (int) $p->get_review_count(),
 		);
 	}
 
@@ -681,7 +639,6 @@ function summitpro_lab_layering_shortcode() {
 						<button type="button" class="summitpro_lab_cat_btn" data-filter="tops">Áo</button>
 						<button type="button" class="summitpro_lab_cat_btn" data-filter="bottoms">Quần</button>
 						<button type="button" class="summitpro_lab_cat_btn" data-filter="footwear">Giày &amp; Tất</button>
-						<button type="button" class="summitpro_lab_cat_btn" data-filter="accessories">Mũ &amp; Phụ kiện</button>
 					</div>
 
 					<div class="summitpro_lab_product_list" id="sp-lay-product-list"></div>
