@@ -173,18 +173,52 @@
   font-weight: 700;
 }
 
+.woocommerce-EditAccountForm fieldset,
 .summitpro-profile-fieldset {
   margin-top: 22px;
-  padding: 18px 20px;
-  border-radius: 14px;
-  border: 1px solid rgba(148, 163, 184, 0.28);
-  background: rgba(15, 23, 42, 0.55);
+  padding: 20px 22px !important;
+  border-radius: 14px !important;
+  border: 1px solid rgba(148, 163, 184, 0.28) !important;
+  background: rgba(15, 32, 48, 0.85) !important;
 }
+.woocommerce-EditAccountForm fieldset legend,
 .summitpro-profile-fieldset legend {
-  padding: 0 8px;
-  font-weight: 800;
-  font-size: 14px;
+  padding: 4px 12px !important;
+  border-radius: 8px !important;
+  background: #162a3d !important;
+  border: 1px solid rgba(255, 107, 26, 0.38) !important;
+  font-weight: 800 !important;
+  font-size: 13.5px !important;
   color: #ff8a3d !important;
+}
+.woocommerce-EditAccountForm .show-password-input {
+  color: #cbd5e1 !important;
+  background: transparent !important;
+}
+.woocommerce-MyAccount-content .woocommerce-message,
+.woocommerce-MyAccount-content .woocommerce-info {
+  background: rgba(15, 32, 48, 0.9) !important;
+  color: #e2e8f0 !important;
+  border-radius: 12px !important;
+}
+html[data-summit-theme="light"] .woocommerce-EditAccountForm fieldset,
+html[data-summit-theme="light"] .summitpro-profile-fieldset {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+}
+html[data-summit-theme="light"] .woocommerce-EditAccountForm fieldset legend,
+html[data-summit-theme="light"] .summitpro-profile-fieldset legend {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #c2410c !important;
+}
+html[data-summit-theme="light"] .woocommerce-EditAccountForm .show-password-input {
+  color: #334155 !important;
+}
+html[data-summit-theme="light"] .woocommerce-MyAccount-content .woocommerce-message,
+html[data-summit-theme="light"] .woocommerce-MyAccount-content .woocommerce-info {
+  background: #f8fafc !important;
+  color: #0f172a !important;
 }
 
 .summitpro-profile-passport-box,
