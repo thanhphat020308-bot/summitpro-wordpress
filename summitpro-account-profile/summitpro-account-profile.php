@@ -697,3 +697,18 @@ function summitpro_auth_gate_body_class( $classes ) {
 	return $classes;
 }
 add_filter( 'body_class', 'summitpro_auth_gate_body_class' );
+
+/**
+ * Việt hóa dòng thông báo chính sách quyền riêng tư trong form Đăng ký WooCommerce.
+ *
+ * @param string $text Nội dung gốc.
+ * @param string $type Loại form ('registration' | 'checkout').
+ * @return string
+ */
+function summitpro_auth_vietnamese_privacy_text( $text, $type ) {
+	if ( 'registration' === $type ) {
+		return 'Dữ liệu cá nhân của bạn sẽ được sử dụng để hỗ trợ trải nghiệm trên website SummitPro, quản lý quyền truy cập tài khoản và cho các mục đích khác được mô tả trong [privacy_policy].';
+	}
+	return $text;
+}
+add_filter( 'woocommerce_get_privacy_policy_text', 'summitpro_auth_vietnamese_privacy_text', 20, 2 );
