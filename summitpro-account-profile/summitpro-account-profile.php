@@ -466,7 +466,13 @@ function summitpro_auth_header_account_icon() {
 	</div>
 	<?php
 }
-add_action( 'storefront_header', 'summitpro_auth_header_account_icon', 26 );
+add_action(
+	'init',
+	function () {
+		add_action( 'storefront_header', 'summitpro_auth_header_account_icon', 40 );
+	},
+	20
+);
 
 /**
  * CSS & JS gọn cho cụm Avatar tròn to + nút Đăng xuất bên dưới đặt cạnh thanh tìm kiếm.
