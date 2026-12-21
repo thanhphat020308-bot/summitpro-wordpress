@@ -200,6 +200,14 @@
   background: rgba(15, 32, 48, 0.9) !important;
   color: #e2e8f0 !important;
   border-radius: 12px !important;
+  border-left: 4px solid #ff6b1a !important;
+}
+.woocommerce-MyAccount-content .woocommerce-message a.button,
+.woocommerce-MyAccount-content .woocommerce-info a.button {
+  background: #ff6b1a !important;
+  color: #ffffff !important;
+  border-radius: 8px !important;
+  font-weight: 700 !important;
 }
 html[data-summit-theme="light"] .woocommerce-EditAccountForm fieldset,
 html[data-summit-theme="light"] .summitpro-profile-fieldset {
@@ -219,7 +227,270 @@ html[data-summit-theme="light"] .woocommerce-MyAccount-content .woocommerce-mess
 html[data-summit-theme="light"] .woocommerce-MyAccount-content .woocommerce-info {
   background: #f8fafc !important;
   color: #0f172a !important;
+  border: 1px solid #cbd5e1 !important;
+  border-left: 4px solid #ff6b1a !important;
 }
+
+/* 8. Trang Đơn hàng (Tabs + Card + Stepper giao hàng) */
+.summitpro-orders-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.summitpro-orders-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.32);
+  background: rgba(15, 32, 48, 0.72);
+  color: #cbd5e1;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.summitpro-orders-tab.is-active,
+.summitpro-orders-tab:hover {
+  background: #ff6b1a;
+  border-color: #ff6b1a;
+  color: #ffffff;
+}
+.summitpro-orders-tab-cnt {
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  background: rgba(255, 255, 255, 0.14);
+}
+.summitpro-orders-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.summitpro-order-card {
+  background: rgba(15, 32, 48, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-radius: 16px;
+  padding: 18px 20px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+}
+.summitpro-order-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+}
+.summitpro-order-id {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.summitpro-order-id strong {
+  font-size: 15.5px;
+  color: #ffffff;
+}
+.summitpro-order-id span {
+  font-size: 12px;
+  color: #94a3b8;
+}
+.summitpro-order-badge {
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+}
+.summitpro-order-badge.is-pending { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.5); }
+.summitpro-order-badge.is-processing { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.5); }
+.summitpro-order-badge.is-shipping { background: rgba(255, 107, 26, 0.22); color: #fdba74; border: 1px solid rgba(255, 107, 26, 0.6); }
+.summitpro-order-badge.is-completed { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.55); }
+.summitpro-order-badge.is-cancelled { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.48); }
+
+.summitpro-order-stepper {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 14px 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.55);
+}
+.summitpro-order-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  color: #64748b;
+  font-weight: 600;
+  text-align: center;
+}
+.summitpro-step-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #334155;
+  border: 2px solid #475569;
+}
+.summitpro-order-step.is-done {
+  color: #6ee7b7;
+}
+.summitpro-order-step.is-done .summitpro-step-dot {
+  background: #10b981;
+  border-color: #34d399;
+}
+.summitpro-order-step.is-current {
+  color: #ff8a3d;
+  font-weight: 800;
+}
+.summitpro-order-step.is-current .summitpro-step-dot {
+  background: #ff6b1a;
+  border-color: #fdba74;
+  box-shadow: 0 0 0 4px rgba(255, 107, 26, 0.22);
+}
+
+.summitpro-order-items {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 0;
+}
+.summitpro-order-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+}
+.summitpro-order-item-img-wrap img {
+  width: 54px;
+  height: 54px;
+  border-radius: 8px;
+  object-fit: contain;
+  background: #ffffff;
+  padding: 2px;
+  display: block;
+}
+.summitpro-order-item-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.summitpro-order-item-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #f8fafc !important;
+  text-decoration: none !important;
+}
+.summitpro-order-item-name:hover {
+  color: #ff8a3d !important;
+}
+.summitpro-order-item-qty {
+  font-size: 12px;
+  color: #94a3b8;
+}
+.summitpro-order-item-price {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #e2e8f0;
+  white-space: nowrap;
+}
+
+.summitpro-order-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(148, 163, 184, 0.2);
+}
+.summitpro-order-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12.5px;
+  color: #cbd5e1;
+}
+.summitpro-order-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.summitpro-order-total {
+  font-size: 14px;
+  color: #e2e8f0;
+}
+.summitpro-order-total strong {
+  font-size: 16px;
+  color: #ff8a3d;
+}
+.summitpro-order-btn-view {
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  border-radius: 8px !important;
+  font-weight: 700 !important;
+}
+.summitpro-orders-empty {
+  padding: 28px 20px;
+  text-align: center;
+  border-radius: 14px;
+  background: rgba(15, 32, 48, 0.72);
+  border: 1px dashed rgba(148, 163, 184, 0.35);
+}
+
+html[data-summit-theme="light"] .summitpro-orders-tab {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  color: #334155;
+}
+html[data-summit-theme="light"] .summitpro-orders-tab.is-active,
+html[data-summit-theme="light"] .summitpro-orders-tab:hover {
+  background: #ff6b1a;
+  border-color: #ff6b1a;
+  color: #ffffff;
+}
+html[data-summit-theme="light"] .summitpro-order-card,
+html[data-summit-theme="light"] .summitpro-orders-empty {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
+}
+html[data-summit-theme="light"] .summitpro-order-id strong,
+html[data-summit-theme="light"] .summitpro-order-item-name,
+html[data-summit-theme="light"] .summitpro-order-item-price,
+html[data-summit-theme="light"] .summitpro-order-total {
+  color: #0f172a !important;
+}
+html[data-summit-theme="light"] .summitpro-order-stepper {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+html[data-summit-theme="light"] .summitpro-order-item {
+  background: #f8fafc;
+}
+html[data-summit-theme="light"] .summitpro-order-meta {
+  color: #475569;
+}
+html[data-summit-theme="light"] .summitpro-order-btn-view {
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+html[data-summit-theme="light"] .summitpro-order-badge.is-pending { color: #b45309; background: #fef3c7; }
+html[data-summit-theme="light"] .summitpro-order-badge.is-processing { color: #0369a1; background: #e0f2fe; }
+html[data-summit-theme="light"] .summitpro-order-badge.is-shipping { color: #c2410c; background: #ffedd5; }
+html[data-summit-theme="light"] .summitpro-order-badge.is-completed { color: #047857; background: #d1fae5; }
+html[data-summit-theme="light"] .summitpro-order-badge.is-cancelled { color: #b91c1c; background: #fee2e2; }
 
 .summitpro-profile-passport-box,
 .summitpro-profile-dash-card {

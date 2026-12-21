@@ -689,3 +689,255 @@ function summitpro_auth_vietnamese_privacy_text( $text, $type ) {
 	return $text;
 }
 add_filter( 'woocommerce_get_privacy_policy_text', 'summitpro_auth_vietnamese_privacy_text', 20, 2 );
+
+/**
+ * Đăng ký trạng thái đơn hàng chuẩn "Đang giao hàng" (wc-shipping) trong WooCommerce.
+ */
+function summitpro_orders_register_shipping_status() {
+	register_post_status(
+		'wc-shipping',
+		array(
+			'label'                     => 'Đang giao hàng',
+			'public'                    => true,
+			'exclude_from_search'       => false,
+			'show_in_admin_all_list'    => true,
+			'show_in_admin_status_list' => true,
+			'label_count'               => _n_noop( 'Đang giao hàng <span class="count">(%s)</span>', 'Đang giao hàng <span class="count">(%s)</span>', 'summitpro-account-profile' ),
+		)
+	);
+}
+add_action( 'init', 'summitpro_orders_register_shipping_status' );
+
+/**
+ * Đưa trạng thái "Đang giao hàng" vào danh sách trạng thái đơn hàng WooCommerce.
+ *
+ * @param array $statuses Danh sách trạng thái hiện có.
+ * @return array
+ */
+function summitpro_orders_add_shipping_to_list( $statuses ) {
+	$new = array();
+	foreach ( $statuses as $key => $label ) {
+		if ( 'wc-processing' === $key ) {
+			$new[ $key ]       = 'Đang đóng gói';
+			$new['wc-shipping'] = 'Đang giao hàng';
+		} elseif ( 'wc-completed' === $key ) {
+			$new[ $key ] = 'Đã giao';
+		} elseif ( 'wc-on-hold' === $key || 'wc-pending' === $key ) {
+			$new[ $key ] = 'Chờ xác nhận';
+		} elseif ( 'wc-cancelled' === $key ) {
+			$new[ $key ] = 'Đã hủy';
+		} else {
+			$new[ $key ] = $label;
+		}
+	}
+	return $new;
+}
+add_filter( 'wc_order_statuses', 'summitpro_orders_add_shipping_to_list' );
+
+/**
+ * Thiết kế lại trang Đơn hàng (/my-account/orders/) dạng Tab trạng thái + Card trực quan & chân thật.
+ */
+function summitpro_orders_render_custom_endpoint() {
+	if ( ! is_user_logged_in() || ! function_exists( 'wc_get_orders' ) ) {
+		return;
+	}
+	$user_id = get_current_user_id();
+	$orders  = wc_get_orders(
+		array(
+			'customer_id' => $user_id,
+			'limit'       => 30,
+			'orderby'     => 'date',
+			'order'       => 'DESC',
+		)
+	);
+
+	$map_group = function ( $status ) {
+		if ( in_array( $status, array( 'pending', 'on-hold' ), true ) ) {
+			return 'pending';
+		}
+		if ( 'processing' === $status ) {
+			return 'processing';
+		}
+		if ( 'shipping' === $status ) {
+			return 'shipping';
+		}
+		if ( 'completed' === $status ) {
+			return 'completed';
+		}
+		if ( in_array( $status, array( 'cancelled', 'failed', 'refunded' ), true ) ) {
+			return 'cancelled';
+		}
+		return 'processing';
+	};
+
+	$counts = array(
+		'all'        => count( $orders ),
+		'pending'    => 0,
+		'processing' => 0,
+		'shipping'   => 0,
+		'completed'  => 0,
+		'cancelled'  => 0,
+	);
+	foreach ( $orders as $ord ) {
+		$g = $map_group( $ord->get_status() );
+		$counts[ $g ]++;
+	}
+
+	$tabs = array(
+		'all'        => 'Tất cả',
+		'pending'    => 'Chờ xác nhận',
+		'processing' => 'Đang đóng gói',
+		'shipping'   => 'Đang giao',
+		'completed'  => 'Đã giao',
+		'cancelled'  => 'Đã hủy',
+	);
+	?>
+	<div class="summitpro-orders-app" id="summitpro-orders-app">
+		<div class="summitpro-orders-tabs" role="tablist">
+			<?php foreach ( $tabs as $tkey => $tlabel ) : ?>
+				<button type="button" class="summitpro-orders-tab <?php echo 'all' === $tkey ? 'is-active' : ''; ?>" data-order-tab="<?php echo esc_attr( $tkey ); ?>">
+					<?php echo esc_html( $tlabel ); ?>
+					<span class="summitpro-orders-tab-cnt"><?php echo esc_html( (string) $counts[ $tkey ] ); ?></span>
+				</button>
+			<?php endforeach; ?>
+		</div>
+
+		<?php if ( empty( $orders ) ) : ?>
+			<div class="summitpro-orders-empty">
+				<p>Bạn chưa có đơn hàng nào trong lịch sử.</p>
+				<a class="button summitpro-profile-passport-btn" href="<?php echo esc_url( wc_get_page_permalink( 'shop' ) ); ?>">Khám phá thiết bị leo núi →</a>
+			</div>
+		<?php else : ?>
+			<div class="summitpro-orders-list" id="summitpro-orders-list">
+				<?php
+				foreach ( $orders as $order ) :
+					$oid      = $order->get_id();
+					$st       = $order->get_status();
+					$grp      = $map_group( $st );
+					$date_obj = $order->get_date_created();
+					$date_str = $date_obj ? $date_obj->date_i18n( 'd/m/Y H:i' ) : '';
+					$pay_name = $order->get_payment_method_title() ?: 'Thanh toán khi nhận hàng (COD)';
+					$tracking = $order->get_meta( '_summitpro_tracking_code' );
+					$carrier  = $order->get_meta( '_summitpro_carrier' );
+
+					$st_labels = array(
+						'pending'    => 'Chờ xác nhận',
+						'processing' => 'Đang đóng gói',
+						'shipping'   => 'Đang giao hàng',
+						'completed'  => 'Đã giao thành công',
+						'cancelled'  => 'Đã hủy',
+					);
+					$st_text = $st_labels[ $grp ] ?? 'Đang xử lý';
+					$step_idx = array( 'pending' => 1, 'processing' => 2, 'shipping' => 3, 'completed' => 4, 'cancelled' => 0 );
+					$cur_step = $step_idx[ $grp ] ?? 1;
+					?>
+					<article class="summitpro-order-card" data-order-group="<?php echo esc_attr( $grp ); ?>">
+						<header class="summitpro-order-head">
+							<div class="summitpro-order-id">
+								<strong>Đơn hàng #<?php echo esc_html( $order->get_order_number() ); ?></strong>
+								<span>Đặt lúc <?php echo esc_html( $date_str ); ?></span>
+							</div>
+							<span class="summitpro-order-badge is-<?php echo esc_attr( $grp ); ?>"><?php echo esc_html( $st_text ); ?></span>
+						</header>
+
+						<?php if ( $cur_step > 0 ) : ?>
+							<div class="summitpro-order-stepper" aria-label="Tiến trình giao hàng">
+								<?php
+								$steps = array(
+									1 => 'Đã đặt hàng',
+									2 => 'Đóng gói',
+									3 => 'Đang giao',
+									4 => 'Đã giao',
+								);
+								foreach ( $steps as $snum => $slabel ) :
+									$cls = $snum <= $cur_step ? 'is-done' : '';
+									if ( $snum === $cur_step ) {
+										$cls .= ' is-current';
+									}
+									?>
+									<div class="summitpro-order-step <?php echo esc_attr( $cls ); ?>">
+										<span class="summitpro-step-dot"></span>
+										<span class="summitpro-step-lbl"><?php echo esc_html( $slabel ); ?></span>
+									</div>
+								<?php endforeach; ?>
+							</div>
+						<?php endif; ?>
+
+						<div class="summitpro-order-items">
+							<?php
+							foreach ( $order->get_items() as $item ) :
+								$prod = $item->get_product();
+								$img  = $prod ? wp_get_attachment_image_url( $prod->get_image_id(), 'thumbnail' ) : '';
+								if ( ! $img && function_exists( 'wc_placeholder_img_src' ) ) {
+									$img = wc_placeholder_img_src( 'thumbnail' );
+								}
+								$p_url = $prod ? get_permalink( $prod->get_id() ) : '#';
+								?>
+								<div class="summitpro-order-item">
+									<a href="<?php echo esc_url( $p_url ); ?>" class="summitpro-order-item-img-wrap">
+										<img src="<?php echo esc_url( $img ); ?>" alt="<?php echo esc_attr( $item->get_name() ); ?>" loading="lazy">
+									</a>
+									<div class="summitpro-order-item-info">
+										<a href="<?php echo esc_url( $p_url ); ?>" class="summitpro-order-item-name"><?php echo esc_html( $item->get_name() ); ?></a>
+										<span class="summitpro-order-item-qty">Số lượng: x<?php echo esc_html( (string) $item->get_quantity() ); ?></span>
+									</div>
+									<div class="summitpro-order-item-price"><?php echo wp_kses_post( wc_price( (float) $item->get_total() ) ); ?></div>
+								</div>
+							<?php endforeach; ?>
+						</div>
+
+						<footer class="summitpro-order-foot">
+							<div class="summitpro-order-meta">
+								<span>💳 <?php echo esc_html( $pay_name ); ?></span>
+								<?php if ( $tracking ) : ?>
+									<span>🚚 <?php echo esc_html( ( $carrier ? $carrier . ' • ' : '' ) . 'Mã vận đơn: ' . $tracking ); ?></span>
+								<?php endif; ?>
+							</div>
+							<div class="summitpro-order-actions">
+								<div class="summitpro-order-total">Tổng tiền: <strong><?php echo wp_kses_post( $order->get_formatted_order_total() ); ?></strong></div>
+								<a class="button summitpro-order-btn-view" href="<?php echo esc_url( $order->get_view_order_url() ); ?>">Xem chi tiết</a>
+								<?php if ( 'completed' === $grp ) : ?>
+									<a class="button summitpro-profile-passport-btn" href="<?php echo esc_url( wc_get_page_permalink( 'shop' ) ); ?>">Mua lại</a>
+								<?php endif; ?>
+							</div>
+						</footer>
+					</article>
+				<?php endforeach; ?>
+			</div>
+			<div class="summitpro-orders-empty" id="summitpro-orders-tab-empty" hidden>
+				<p>Không có đơn hàng nào ở trạng thái này.</p>
+			</div>
+		<?php endif; ?>
+	</div>
+	<script>
+	document.addEventListener('DOMContentLoaded', function () {
+		var app = document.getElementById('summitpro-orders-app');
+		if (!app) return;
+		var tabs = app.querySelectorAll('.summitpro-orders-tab');
+		var cards = app.querySelectorAll('.summitpro-order-card');
+		var emptyBox = document.getElementById('summitpro-orders-tab-empty');
+		tabs.forEach(function (tab) {
+			tab.addEventListener('click', function () {
+				var target = tab.getAttribute('data-order-tab');
+				tabs.forEach(function (t) { t.classList.toggle('is-active', t === tab); });
+				var shown = 0;
+				cards.forEach(function (c) {
+					var match = target === 'all' || c.getAttribute('data-order-group') === target;
+					c.style.display = match ? '' : 'none';
+					if (match) shown++;
+				});
+				if (emptyBox) emptyBox.hidden = shown > 0;
+			});
+		});
+	});
+	</script>
+	<?php
+}
+add_action(
+	'init',
+	function () {
+		remove_action( 'woocommerce_account_orders_endpoint', 'woocommerce_account_orders' );
+		add_action( 'woocommerce_account_orders_endpoint', 'summitpro_orders_render_custom_endpoint' );
+	},
+	25
+);
