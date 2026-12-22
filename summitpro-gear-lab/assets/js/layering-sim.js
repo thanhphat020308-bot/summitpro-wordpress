@@ -465,6 +465,56 @@
       poles: { group: 'gear', role: 'Gậy trekking hỗ trợ dốc', kw: 'gay trekking leo nui' }
     };
 
+    function buildFitPool() {
+      var pool = [];
+      var seen = {};
+      if (Array.isArray(allItems)) {
+        allItems.forEach(function (item) {
+          if (!item || !item.id || seen[item.id]) return;
+          seen[item.id] = true;
+          var n = normVi(item.name || '');
+          var grp = 'gear';
+          var kw = '';
+          if (item.filter_group === 'tops' || /\bao\b/.test(n)) {
+            grp = 'apparel';
+            kw = 'ao base mid shell giu nhiet khoac long vu gore tex thun';
+          } else if (item.filter_group === 'bottoms' || /\bquan\b/.test(n)) {
+            grp = 'pants';
+            kw = 'quan trekking leo nui giu nhiet lot ni dai short';
+          } else if (item.filter_group === 'footwear' || /\bgiay\b|\btat\b|\bvo\b/.test(n)) {
+            grp = 'shoe';
+            kw = /\btat\b|\bvo\b/.test(n) ? 'tat vo len merino giay' : 'giay trekking leo nui boot';
+          } else if (/\bdai\b|harness/.test(n)) {
+            grp = 'harness';
+            kw = 'dai an toan harness uiaa ce';
+          } else if (/balo/.test(n)) {
+            grp = 'backpack';
+            kw = 'balo tui deo lung';
+          }
+          pool.push({
+            key: 'item_' + item.id,
+            prod: item,
+            meta: {
+              group: grp,
+              role: item.role || 'Trang bị leo núi',
+              kw: kw
+            }
+          });
+        });
+      }
+      Object.keys(fitSlotMeta).forEach(function (slotKey) {
+        var prod = catalog[slotKey];
+        if (!prod || !prod.id || seen[prod.id]) return;
+        seen[prod.id] = true;
+        pool.push({
+          key: slotKey,
+          prod: prod,
+          meta: fitSlotMeta[slotKey]
+        });
+      });
+      return pool;
+    }
+
     function renderFitTab(heightInput, weightInput, ex, rec) {
       var h = parseFloat(heightInput ? heightInput.value : '170') || 170;
       var w = parseFloat(weightInput ? weightInput.value : '64') || 64;
@@ -472,19 +522,17 @@
 
       var rawQuery = fitSearchEl ? fitSearchEl.value.trim() : '';
       var qNorm = normVi(rawQuery);
+      var fitPool = buildFitPool();
 
       var matches = [];
-      Object.keys(fitSlotMeta).forEach(function (slotKey) {
-        var prod = catalog[slotKey];
-        if (!prod) return;
-        var meta = fitSlotMeta[slotKey];
+      fitPool.forEach(function (entry) {
+        var prod = entry.prod;
+        var meta = entry.meta;
         if (!qNorm) {
-          if (['base', 'shell', 'pants_trek', 'shoe_mid', 'harness', 'backpack'].indexOf(slotKey) !== -1) {
-            matches.push({ key: slotKey, prod: prod, meta: meta });
-          }
+          matches.push(entry);
           return;
         }
-        var hay = normVi(prod.name + ' ' + prod.sku + ' ' + meta.role + ' ' + meta.kw);
+        var hay = normVi((prod.name || '') + ' ' + (prod.sku || '') + ' ' + (meta.role || '') + ' ' + (meta.kw || ''));
         var matched = false;
         if (qNorm.length <= 3) {
           var escQ = qNorm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -493,7 +541,7 @@
           matched = hay.indexOf(qNorm) !== -1;
         }
         if (matched) {
-          matches.push({ key: slotKey, prod: prod, meta: meta });
+          matches.push(entry);
         }
       });
 

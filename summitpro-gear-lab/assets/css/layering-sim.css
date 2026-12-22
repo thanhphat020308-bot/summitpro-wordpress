@@ -1003,28 +1003,38 @@ html:not([data-summit-theme="light"]) .summitpro_lab_svg_stage {
 .summitpro_lab_stage_btn {
   width: 34px;
   height: 34px;
-  border-radius: 50%;
-  border: 1px solid rgba(148, 163, 184, 0.35);
-  background: rgba(255, 255, 255, 0.88);
-  color: #0f172a;
-  display: inline-flex;
+  min-width: 34px;
+  min-height: 34px;
+  padding: 0 !important;
+  margin: 0 !important;
+  line-height: 1 !important;
+  border-radius: 50% !important;
+  border: 1px solid rgba(148, 163, 184, 0.35) !important;
+  background: rgba(255, 255, 255, 0.92) !important;
+  color: #0f172a !important;
+  display: inline-flex !important;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
   box-shadow: 0 4px 10px rgba(15, 23, 42, 0.1);
 }
+.summitpro_lab_stage_btn svg {
+  display: block;
+  stroke: currentColor;
+  flex-shrink: 0;
+}
 .summitpro_lab_stage_btn:hover,
 .summitpro_lab_stage_btn.is-active {
-  background: #ff6b1a;
-  border-color: #ff6b1a;
-  color: #ffffff;
+  background: #ff6b1a !important;
+  border-color: #ff6b1a !important;
+  color: #ffffff !important;
   transform: scale(1.06);
 }
 html:not([data-summit-theme="light"]) .summitpro_lab_stage_btn {
-  background: rgba(15, 23, 42, 0.78);
-  color: #e2e8f0;
-  border-color: rgba(148, 163, 184, 0.25);
+  background: rgba(15, 23, 42, 0.82) !important;
+  color: #e2e8f0 !important;
+  border-color: rgba(148, 163, 184, 0.25) !important;
 }
 .summitpro_lab_hiker_svg {
   transition: transform 0.25s ease;
