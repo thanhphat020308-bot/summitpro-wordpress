@@ -359,7 +359,7 @@ function summitpro_ai_render_widget() {
 
 		var greetings = [
 			'Xin chào! Cần mình tư vấn đồ leo núi không? 👋',
-			'Xem ngay 6 Combo đỉnh núi Việt Nam nhé! ⛰️',
+			'Xem ngay 16 Combo đỉnh núi Việt Nam nhé! ⛰️',
 			'Hỏi mình về mã giảm giá SUMMIT10 nha! 🎁'
 		];
 		var gIdx = 0;
