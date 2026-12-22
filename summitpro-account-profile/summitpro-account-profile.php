@@ -310,35 +310,208 @@ function summitpro_profile_save_account_fields( $user_id ) {
 add_action( 'woocommerce_save_account_details', 'summitpro_profile_save_account_fields' );
 
 /**
- * Hiển thị thẻ liên kết nhanh tới Hồ sơ & Gear Safety Passport trên Dashboard /my-account/.
+ * Dùng ảnh đại diện tùy chỉnh từ user_meta 'summitpro_avatar_id' nếu khách đã tải lên.
+ *
+ * @param array $args       Tham số get_avatar_data.
+ * @param mixed $id_or_email User ID, email hoặc WP_User.
+ * @return array
+ */
+function summitpro_profile_custom_avatar_data( $args, $id_or_email ) {
+	$user_id = 0;
+	if ( is_numeric( $id_or_email ) ) {
+		$user_id = absint( $id_or_email );
+	} elseif ( $id_or_email instanceof WP_User ) {
+		$user_id = (int) $id_or_email->ID;
+	} elseif ( is_string( $id_or_email ) && is_email( $id_or_email ) ) {
+		$u       = get_user_by( 'email', $id_or_email );
+		$user_id = $u ? (int) $u->ID : 0;
+	}
+	if ( $user_id > 0 ) {
+		$att_id = absint( get_user_meta( $user_id, 'summitpro_avatar_id', true ) );
+		if ( $att_id > 0 ) {
+			$url = wp_get_attachment_image_url( $att_id, 'thumbnail' );
+			if ( $url ) {
+				$args['url']          = $url;
+				$args['found_avatar'] = true;
+			}
+		}
+	}
+	return $args;
+}
+add_filter( 'pre_get_avatar_data', 'summitpro_profile_custom_avatar_data', 20, 2 );
+
+/**
+ * AJAX tải lên ảnh đại diện mới cho tài khoản đang đăng nhập.
+ */
+function summitpro_profile_ajax_upload_avatar() {
+	check_ajax_referer( 'summitpro_avatar_nonce', 'nonce' );
+	if ( ! is_user_logged_in() ) {
+		wp_send_json_error( array( 'message' => 'Vui lòng đăng nhập để đổi ảnh đại diện.' ), 401 );
+	}
+	if ( empty( $_FILES['avatar_file'] ) || ! empty( $_FILES['avatar_file']['error'] ) ) {
+		wp_send_json_error( array( 'message' => 'Không nhận được tệp ảnh hợp lệ.' ), 400 );
+	}
+
+	$file = $_FILES['avatar_file']; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+	if ( (int) $file['size'] > 2 * 1024 * 1024 ) {
+		wp_send_json_error( array( 'message' => 'Ảnh vượt quá giới hạn 2MB.' ), 400 );
+	}
+
+	$check = wp_check_filetype( $file['name'] );
+	if ( ! in_array( strtolower( (string) $check['ext'] ), array( 'jpg', 'jpeg', 'png', 'webp' ), true ) ) {
+		wp_send_json_error( array( 'message' => 'Chỉ hỗ trợ ảnh JPG, PNG hoặc WebP.' ), 400 );
+	}
+
+	require_once ABSPATH . 'wp-admin/includes/image.php';
+	require_once ABSPATH . 'wp-admin/includes/file.php';
+	require_once ABSPATH . 'wp-admin/includes/media.php';
+
+	$att_id = media_handle_upload( 'avatar_file', 0 );
+	if ( is_wp_error( $att_id ) ) {
+		wp_send_json_error( array( 'message' => $att_id->get_error_message() ), 500 );
+	}
+
+	$uid = get_current_user_id();
+	update_user_meta( $uid, 'summitpro_avatar_id', $att_id );
+	$url = wp_get_attachment_image_url( $att_id, 'thumbnail' );
+
+	wp_send_json_success( array( 'url' => $url ) );
+}
+add_action( 'wp_ajax_summitpro_upload_avatar', 'summitpro_profile_ajax_upload_avatar' );
+
+/**
+ * Hiển thị Profile Card + Lưới 4 thẻ thống kê nhanh trên Dashboard /my-account/.
  */
 function summitpro_profile_dashboard_links() {
 	if ( ! is_user_logged_in() || ! function_exists( 'wc_get_account_endpoint_url' ) ) {
 		return;
 	}
-	$user = wp_get_current_user();
-	$h    = get_user_meta( $user->ID, 'summitpro_height', true );
-	$w    = get_user_meta( $user->ID, 'summitpro_weight', true );
-	$eu   = get_user_meta( $user->ID, 'summitpro_shoe_eu', true );
+	global $wpdb;
+	$user       = wp_get_current_user();
+	$uid        = (int) $user->ID;
+	$h          = get_user_meta( $uid, 'summitpro_height', true );
+	$w          = get_user_meta( $uid, 'summitpro_weight', true );
+	$eu         = get_user_meta( $uid, 'summitpro_shoe_eu', true );
+	$avatar_url = get_avatar_url( $uid, array( 'size' => 150 ) );
+
+	$orders_count = function_exists( 'wc_get_customer_order_count' ) ? (int) wc_get_customer_order_count( $uid ) : 0;
+	$cart_total   = ( function_exists( 'WC' ) && WC()->cart ) ? wp_strip_all_tags( WC()->cart->get_cart_total() ) : '0 ₫';
+
+	$pass_table = $wpdb->prefix . 'summitpro_passports';
+	$pass_count = 0;
+	if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $pass_table ) ) === $pass_table ) {
+		$pass_count = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$pass_table} WHERE user_id = %d", $uid ) );
+	}
+
+	$edit_url   = wc_get_endpoint_url( 'edit-account', '', wc_get_page_permalink( 'myaccount' ) );
+	$orders_url = wc_get_account_endpoint_url( 'orders' );
+	$pass_url   = wc_get_account_endpoint_url( 'gear-passport' );
+	$cart_url   = function_exists( 'wc_get_cart_url' ) ? wc_get_cart_url() : home_url( '/gio-hang/' );
+	$logout_url = wp_logout_url( wc_get_page_permalink( 'myaccount' ) );
+	$ajax_nonce = wp_create_nonce( 'summitpro_avatar_nonce' );
+	$ajax_url   = admin_url( 'admin-ajax.php', 'relative' );
 	?>
-	<div class="summitpro-profile-dash-card">
-		<div class="summitpro-profile-dash-info">
-			<strong>Hồ sơ leo núi SummitPro: <?php echo esc_html( $user->display_name ); ?></strong>
-			<span>
-				<?php
-				if ( $h || $w || $eu ) {
-					echo esc_html( sprintf( 'Thông số: %scm • %skg • Cỡ chân EU %s', $h ?: '--', $w ?: '--', $eu ?: '--' ) );
-				} else {
-					echo 'Chưa cập nhật thông số chiều cao / cân nặng / cỡ chân để gợi ý size.';
-				}
-				?>
-			</span>
+	<div class="summitpro-profile-hero-card" id="summitpro-profile-hero-card">
+		<div class="summitpro-profile-hero-left">
+			<div class="summitpro-profile-avatar-lg">
+				<?php if ( $avatar_url ) : ?>
+					<img id="summitpro-dash-avatar-img" src="<?php echo esc_url( $avatar_url ); ?>" alt="<?php echo esc_attr( $user->display_name ); ?>">
+				<?php else : ?>
+					<svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+						<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+						<circle cx="12" cy="7" r="4"></circle>
+					</svg>
+				<?php endif; ?>
+			</div>
+			<div class="summitpro-profile-hero-meta">
+				<span class="summitpro-profile-id-pill">ID #SP-<?php echo esc_html( str_pad( (string) $uid, 4, '0', STR_PAD_LEFT ) ); ?></span>
+				<h3><?php echo esc_html( $user->display_name ); ?></h3>
+				<div class="summitpro-profile-sub">
+					<span>@<?php echo esc_html( $user->user_login ); ?></span> &bull;
+					<span><?php echo esc_html( $user->user_email ); ?></span>
+				</div>
+			</div>
 		</div>
-		<div class="summitpro-profile-dash-actions">
-			<a class="button" href="<?php echo esc_url( wc_get_endpoint_url( 'edit-account', '', wc_get_page_permalink( 'myaccount' ) ) ); ?>">Cập nhật hồ sơ</a>
-			<a class="button summitpro-profile-passport-btn" href="<?php echo esc_url( wc_get_account_endpoint_url( 'gear-passport' ) ); ?>">🛡️ Gear Safety Passport</a>
+		<div class="summitpro-profile-hero-actions">
+			<label class="button summitpro-avatar-upload-btn" for="summitpro-avatar-file-input">📷 Đổi ảnh đại diện</label>
+			<input type="file" id="summitpro-avatar-file-input" accept="image/jpeg,image/png,image/webp" hidden>
+			<a class="button summitpro-hero-logout-btn" href="<?php echo esc_url( $logout_url ); ?>">🚪 Đăng xuất</a>
 		</div>
 	</div>
+	<div id="summitpro-avatar-msg" class="summitpro-avatar-msg" hidden></div>
+
+	<div class="summitpro-stats-grid">
+		<a class="summitpro-stat-card" href="<?php echo esc_url( $orders_url ); ?>">
+			<span class="summitpro-stat-lbl">📦 Đơn hàng</span>
+			<strong class="summitpro-stat-val"><?php echo esc_html( (string) $orders_count ); ?> đơn</strong>
+		</a>
+		<a class="summitpro-stat-card" href="<?php echo esc_url( $cart_url ); ?>">
+			<span class="summitpro-stat-lbl">🛒 Giá trị giỏ hàng</span>
+			<strong class="summitpro-stat-val"><?php echo esc_html( $cart_total ); ?></strong>
+		</a>
+		<a class="summitpro-stat-card" href="<?php echo esc_url( $edit_url ); ?>">
+			<span class="summitpro-stat-lbl">📏 Thông số thể chất</span>
+			<strong class="summitpro-stat-val">
+				<?php
+				echo ( $h || $w || $eu )
+					? esc_html( ( $h ?: '--' ) . 'cm / ' . ( $w ?: '--' ) . 'kg / EU ' . ( $eu ?: '--' ) )
+					: 'Chưa cập nhật';
+				?>
+			</strong>
+		</a>
+		<a class="summitpro-stat-card" href="<?php echo esc_url( $pass_url ); ?>">
+			<span class="summitpro-stat-lbl">🛡️ Hộ chiếu Thiết bị</span>
+			<strong class="summitpro-stat-val"><?php echo esc_html( (string) $pass_count ); ?> thiết bị</strong>
+		</a>
+	</div>
+
+	<div class="summitpro-profile-dash-card">
+		<div class="summitpro-profile-dash-info">
+			<strong>Quản lý hồ sơ &amp; Thiết bị an toàn UIAA/CE</strong>
+			<span>Cập nhật thông tin tài khoản hoặc tra cứu/quét QR hộ chiếu thiết bị của bạn.</span>
+		</div>
+		<div class="summitpro-profile-dash-actions">
+			<a class="button" href="<?php echo esc_url( $edit_url ); ?>">Cập nhật hồ sơ</a>
+			<a class="button summitpro-profile-passport-btn" href="<?php echo esc_url( $pass_url ); ?>">🛡️ Gear Safety Passport</a>
+		</div>
+	</div>
+
+	<script>
+	document.addEventListener('DOMContentLoaded', function () {
+		var fileIn = document.getElementById('summitpro-avatar-file-input');
+		var imgEl = document.getElementById('summitpro-dash-avatar-img');
+		var msgEl = document.getElementById('summitpro-avatar-msg');
+		if (!fileIn) return;
+		fileIn.addEventListener('change', function () {
+			if (!fileIn.files || !fileIn.files[0]) return;
+			var fd = new FormData();
+			fd.append('action', 'summitpro_upload_avatar');
+			fd.append('nonce', '<?php echo esc_js( $ajax_nonce ); ?>');
+			fd.append('avatar_file', fileIn.files[0]);
+			if (msgEl) { msgEl.hidden = false; msgEl.textContent = 'Đang tải ảnh đại diện lên...'; }
+
+			fetch('<?php echo esc_js( $ajax_url ); ?>', {
+				method: 'POST',
+				credentials: 'same-origin',
+				body: fd
+			})
+			.then(function (r) { return r.json(); })
+			.then(function (res) {
+				if (res && res.success && res.data && res.data.url) {
+					if (imgEl) imgEl.src = res.data.url;
+					var hdrImg = document.querySelector('.summitpro-header-avatar-img');
+					if (hdrImg) hdrImg.src = res.data.url;
+					if (msgEl) { msgEl.textContent = '✅ Đã cập nhật ảnh đại diện thành công!'; }
+				} else {
+					if (msgEl) { msgEl.textContent = '⚠️ ' + ((res && res.data && res.data.message) || 'Không thể tải ảnh.'); }
+				}
+			})
+			.catch(function () {
+				if (msgEl) { msgEl.textContent = '⚠️ Lỗi mạng khi tải ảnh đại diện.'; }
+			});
+		});
+	});
+	</script>
 	<?php
 }
 add_action( 'woocommerce_account_dashboard', 'summitpro_profile_dashboard_links' );

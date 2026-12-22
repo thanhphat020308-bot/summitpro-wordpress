@@ -1,20 +1,57 @@
 /* SummitPro Account & Profile — Scoped strictly to /my-account/* & [summitpro_auth] */
 
-/* 1. Xóa triệt để glyph Font Awesome lỗi trên menu My Account */
-.woocommerce-MyAccount-navigation ul li a::before,
-.woocommerce-MyAccount-navigation ul li a::after {
-  content: none !important;
-  display: none !important;
+/* 1. Lưới 2 cột chuẩn (260px sidebar + 1fr nội dung) & Xóa glyph lỗi */
+body:not(.summitpro-auth-gate-screen).woocommerce-account .woocommerce {
+  display: grid !important;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
 }
-
-/* 2. Menu điều hướng bên trái /my-account/ */
 .woocommerce-MyAccount-navigation {
+  width: 100% !important;
+  float: none !important;
+  margin: 0 !important;
+  overflow: hidden;
   background: #0f2030;
   border: 1px solid rgba(148, 163, 184, 0.24);
   border-radius: 16px;
   padding: 12px;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.24);
 }
+.woocommerce-MyAccount-content {
+  width: 100% !important;
+  float: none !important;
+  margin: 0 !important;
+  min-width: 0;
+  color: #e2e8f0;
+}
+.woocommerce-MyAccount-navigation ul li a::before,
+.woocommerce-MyAccount-navigation ul li a::after {
+  content: none !important;
+  display: none !important;
+}
+.woocommerce-MyAccount-navigation ul li a {
+  gap: 10px;
+  justify-content: flex-start !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.woocommerce-MyAccount-navigation ul li a::before {
+  content: "" !important;
+  display: inline-block !important;
+  width: 16px !important;
+  height: 16px !important;
+  flex-shrink: 0 !important;
+  background-color: currentColor;
+  -webkit-mask: var(--sp-nav-icon, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3C/svg%3E")) center/contain no-repeat;
+  mask: var(--sp-nav-icon, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3C/svg%3E")) center/contain no-repeat;
+}
+.woocommerce-MyAccount-navigation-link--dashboard a { --sp-nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Crect x='3' y='3' width='7' height='7' rx='1'/%3E%3Crect x='14' y='3' width='7' height='7' rx='1'/%3E%3Crect x='3' y='14' width='7' height='7' rx='1'/%3E%3Crect x='14' y='14' width='7' height='7' rx='1'/%3E%3C/svg%3E"); }
+.woocommerce-MyAccount-navigation-link--orders a { --sp-nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z'/%3E%3C/svg%3E"); }
+.woocommerce-MyAccount-navigation-link--edit-account a { --sp-nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='12' cy='7' r='4'/%3E%3C/svg%3E"); }
+.woocommerce-MyAccount-navigation-link--gear-passport a { --sp-nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'/%3E%3C/svg%3E"); }
+.woocommerce-MyAccount-navigation-link--customer-logout a { --sp-nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4'/%3E%3Cpolyline points='16 17 21 12 16 7'/%3E%3Cline x1='21' y1='12' x2='9' y2='12'/%3E%3C/svg%3E"); }
 .woocommerce-MyAccount-navigation ul {
   list-style: none;
   margin: 0;
@@ -756,6 +793,160 @@ html[data-summit-theme="light"] .woocommerce-account .u-columns.col2-set h2 {
   color: #0f172a;
 }
 
+/* 9. Profile Card & Lưới thống kê nhanh trên Dashboard */
+.summitpro-profile-hero-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 22px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(15, 32, 48, 0.94), rgba(255, 107, 26, 0.14));
+  border: 1px solid rgba(255, 107, 26, 0.38);
+  margin-bottom: 14px;
+}
+.summitpro-profile-hero-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+.summitpro-profile-avatar-lg {
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2.5px solid #ff6b1a;
+  background: rgba(255, 107, 26, 0.15);
+  color: #ff8a3d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.summitpro-profile-avatar-lg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.summitpro-profile-id-pill {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 107, 26, 0.2);
+  color: #fdba74;
+  margin-bottom: 4px;
+}
+.summitpro-profile-hero-meta h3 {
+  margin: 0 0 3px;
+  font-size: 20px;
+  font-weight: 800;
+  color: #ffffff;
+}
+.summitpro-profile-sub {
+  font-size: 13px;
+  color: #cbd5e1;
+  word-break: break-all;
+}
+.summitpro-profile-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.summitpro-avatar-upload-btn {
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  border-radius: 10px !important;
+  font-weight: 700 !important;
+  cursor: pointer;
+}
+.summitpro-hero-logout-btn {
+  background: rgba(239, 68, 68, 0.16) !important;
+  color: #fca5a5 !important;
+  border: 1px solid rgba(239, 68, 68, 0.45) !important;
+  border-radius: 10px !important;
+  font-weight: 700 !important;
+}
+.summitpro-avatar-msg {
+  margin: 0 0 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #6ee7b7;
+}
+.summitpro-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.summitpro-stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(15, 32, 48, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.26);
+  text-decoration: none !important;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+.summitpro-stat-card:hover {
+  transform: translateY(-2px);
+  border-color: #ff6b1a;
+}
+.summitpro-stat-lbl {
+  font-size: 12px;
+  color: #94a3b8;
+  font-weight: 600;
+}
+.summitpro-stat-val {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #ffffff;
+}
+html[data-summit-theme="light"] .summitpro-profile-hero-card {
+  background: linear-gradient(135deg, #ffffff, rgba(255, 107, 26, 0.08));
+}
+html[data-summit-theme="light"] .summitpro-profile-hero-meta h3,
+html[data-summit-theme="light"] .summitpro-stat-val {
+  color: #0f172a;
+}
+html[data-summit-theme="light"] .summitpro-profile-sub,
+html[data-summit-theme="light"] .summitpro-stat-lbl {
+  color: #475569;
+}
+html[data-summit-theme="light"] .summitpro-profile-id-pill {
+  color: #c2410c;
+  background: #ffedd5;
+}
+html[data-summit-theme="light"] .summitpro-stat-card {
+  background: #ffffff;
+  border-color: #cbd5e1;
+}
+html[data-summit-theme="light"] .summitpro-avatar-upload-btn {
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+html[data-summit-theme="light"] .summitpro-hero-logout-btn {
+  background: #fef2f2 !important;
+  color: #dc2626 !important;
+  border-color: #fecaca !important;
+}
+
+@media (max-width: 900px) {
+  body:not(.summitpro-auth-gate-screen).woocommerce-account .woocommerce {
+    grid-template-columns: 1fr;
+  }
+  .summitpro-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 @media (max-width: 768px) {
   .woocommerce-Addresses,
   .woocommerce-account .u-columns.col2-set {
