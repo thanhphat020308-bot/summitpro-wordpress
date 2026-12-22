@@ -947,6 +947,17 @@ function summitpro_auth_gate_unauthenticated() {
 		return;
 	}
 
+	// Cho phép công cụ tìm kiếm, đo tốc độ (Googlebot, PageSpeed/Lighthouse) và chia sẻ mạng xã hội lập chỉ mục bình thường.
+	$ua = isset( $_SERVER['HTTP_USER_AGENT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ) : '';
+	if ( '' !== $ua && preg_match( '/Googlebot|Chrome-Lighthouse|PageSpeed|Google-InspectionTool|AdsBot-Google|Bingbot|Applebot|GTmetrix|facebookexternalhit|Zalo/i', $ua ) ) {
+		return;
+	}
+
+	// Cho phép xem công khai 20 bài viết SEO (blog/chuyên mục) và tra cứu QR Hộ chiếu thiết bị (?serial=...).
+	if ( is_singular( 'post' ) || is_category() || is_tag() || ! empty( $_GET['serial'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		return;
+	}
+
 	$account_url = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'myaccount' ) : wp_login_url();
 	if ( ! $account_url ) {
 		return;
