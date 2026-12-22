@@ -2940,3 +2940,28 @@ html[data-summit-theme="light"] .summit-cart-pay-divider::after {
   content: none !important;
   display: none !important;
 }
+.star-rating,
+.woocommerce .star-rating,
+.star-rating span::before,
+.woocommerce .star-rating span::before,
+.comment-form-rating p.stars a,
+.comment-form-rating p.stars a:hover::before,
+.comment-form-rating p.stars.selected a.active::before,
+.comment-form-rating p.stars.selected a:not(.active)::before {
+  color: #fbbf24 !important;
+}
+.star-rating::before,
+.woocommerce .star-rating::before {
+  color: rgba(251, 191, 36, 0.35) !important;
+}
+html[data-summit-theme="light"] .star-rating,
+html[data-summit-theme="light"] .woocommerce .star-rating,
+html[data-summit-theme="light"] .star-rating span::before,
+html[data-summit-theme="light"] .woocommerce .star-rating span::before,
+html[data-summit-theme="light"] .comment-form-rating p.stars a {
+  color: #f59e0b !important;
+}
+html[data-summit-theme="light"] .star-rating::before,
+html[data-summit-theme="light"] .woocommerce .star-rating::before {
+  color: rgba(217, 119, 6, 0.25) !important;
+}

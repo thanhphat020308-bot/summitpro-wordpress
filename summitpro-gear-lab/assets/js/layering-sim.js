@@ -243,7 +243,7 @@
 
       var warmthBadge = prod.warmth_label ? '<span class="summitpro_lab_warmth_tag">' + esc(prod.warmth_label) + '</span>' : '';
       var ratingHtml = (prod.rating > 0 && prod.review_count > 0)
-        ? ' • <span style="color:#fbbf24;font-weight:700;">★ ' + esc(Number(prod.rating).toFixed(1)) + '</span> (' + esc(prod.review_count) + ')'
+        ? ' • <span class="summitpro_lab_stars">★ ' + esc(Number(prod.rating).toFixed(1)) + '</span> (' + esc(prod.review_count) + ')'
         : '';
       var hintHtml = sizeHint ? '<div class="summitpro_lab_prod_hint">👉 ' + esc(sizeHint) + '</div>' : '';
 

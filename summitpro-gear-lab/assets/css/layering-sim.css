@@ -579,6 +579,14 @@ html[data-summit-theme="light"] .summitpro_lab_warmth_tag {
   background: #ff6b1a;
 }
 
+.summitpro_lab_stars {
+  color: #fbbf24;
+  font-weight: 800;
+}
+html[data-summit-theme="light"] .summitpro_lab_stars {
+  color: #eab308;
+}
+
 @media (max-width: 900px) {
   .summitpro_lab_fit_toolbar {
     grid-template-columns: 1fr;
@@ -771,6 +779,14 @@ html[data-summit-theme="light"] .summitpro_lab_warmth_tag {
 }
 .summitpro_lab_product_list::-webkit-scrollbar-thumb:hover {
   background: #ff6b1a;
+}
+
+.summitpro_lab_stars {
+  color: #fbbf24;
+  font-weight: 800;
+}
+html[data-summit-theme="light"] .summitpro_lab_stars {
+  color: #eab308;
 }
 
 @media (max-width: 900px) {
