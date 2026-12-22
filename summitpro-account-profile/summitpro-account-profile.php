@@ -399,51 +399,47 @@ function summitpro_profile_before_account_nav() {
 	}
 	$role_label = current_user_can( 'manage_options' ) ? 'Quản trị viên VIP' : 'Thành viên SummitPro';
 	?>
-	<div class="summitpro-sb-profile">
-		<div class="summitpro-sb-avatar-wrap">
-			<div class="summitpro-sb-avatar">
-				<?php if ( $avatar_url ) : ?>
-					<img id="summitpro-sb-avatar-img" src="<?php echo esc_url( $avatar_url ); ?>" alt="<?php echo esc_attr( $user->display_name ); ?>">
-				<?php else : ?>
-					<svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-						<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-						<circle cx="12" cy="7" r="4"></circle>
-					</svg>
-				<?php endif; ?>
+	<div class="summitpro-account-sidebar">
+		<div class="summitpro-sb-profile">
+			<div class="summitpro-sb-avatar-wrap">
+				<div class="summitpro-sb-avatar">
+					<?php if ( $avatar_url ) : ?>
+						<img id="summitpro-sb-avatar-img" src="<?php echo esc_url( $avatar_url ); ?>" alt="<?php echo esc_attr( $user->display_name ); ?>">
+					<?php else : ?>
+						<svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+							<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+							<circle cx="12" cy="7" r="4"></circle>
+						</svg>
+					<?php endif; ?>
+				</div>
+				<label class="summitpro-sb-cam-btn" for="summitpro-avatar-file-input" title="Đổi ảnh đại diện" aria-label="Đổi ảnh đại diện">📷</label>
 			</div>
-			<label class="summitpro-sb-cam-btn" for="summitpro-avatar-file-input" title="Đổi ảnh đại diện" aria-label="Đổi ảnh đại diện">📷</label>
-		</div>
-		<strong class="summitpro-sb-name"><?php echo esc_html( $user->display_name ); ?></strong>
-		<span class="summitpro-sb-badge">⭐ <?php echo esc_html( $role_label ); ?></span>
+			<strong class="summitpro-sb-name"><?php echo esc_html( $user->display_name ); ?></strong>
+			<span class="summitpro-sb-badge">⭐ <?php echo esc_html( $role_label ); ?></span>
 
-		<div class="summitpro-sb-mini-stats">
-			<div>
-				<strong><?php echo esc_html( (string) $orders_cnt ); ?></strong>
-				<span>Đơn hàng</span>
-			</div>
-			<div>
-				<strong><?php echo esc_html( (string) $pass_cnt ); ?></strong>
-				<span>Hộ chiếu</span>
+			<div class="summitpro-sb-mini-stats">
+				<div>
+					<strong><?php echo esc_html( (string) $orders_cnt ); ?></strong>
+					<span>Đơn hàng</span>
+				</div>
+				<div>
+					<strong><?php echo esc_html( (string) $pass_cnt ); ?></strong>
+					<span>Hộ chiếu</span>
+				</div>
 			</div>
 		</div>
-	</div>
 	<?php
 }
 add_action( 'woocommerce_before_account_navigation', 'summitpro_profile_before_account_nav' );
 
 /**
- * Render khối thương hiệu nhỏ ở cuối Sidebar My Account.
+ * Đóng khung Sidebar My Account sau menu điều hướng.
  */
 function summitpro_profile_after_account_nav() {
 	if ( ! is_user_logged_in() ) {
 		return;
 	}
-	?>
-	<div class="summitpro-sb-brand-card">
-		<strong>🏔️ SummitPro</strong>
-		<span>Gear up. Go further.</span>
-	</div>
-	<?php
+	echo '</div><!-- /.summitpro-account-sidebar -->';
 }
 add_action( 'woocommerce_after_account_navigation', 'summitpro_profile_after_account_nav' );
 

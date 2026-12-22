@@ -1275,3 +1275,46 @@ html[data-summit-theme="light"] .summitpro-promo-banner { background: linear-gra
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+/* =========================================================
+   UNIFIED LEFT SIDEBAR (AVATAR + MENU) & TOP-ALIGNED CONTENT
+   ========================================================= */
+.summitpro-account-sidebar {
+  width: 100%;
+  background: #0f2030;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  border-radius: 20px;
+  padding: 16px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.24);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+html[data-summit-theme="light"] .summitpro-account-sidebar {
+  background: #ffffff;
+  border-color: #e2e8f0;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+}
+.summitpro-account-sidebar .summitpro-sb-profile {
+  padding: 6px 4px 14px;
+  margin-bottom: 4px;
+}
+.summitpro-account-sidebar .woocommerce-MyAccount-navigation {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+}
+.summitpro-sb-brand-card {
+  display: none !important;
+}
+/* Đẩy tiêu đề "Tài Khoản Của Tôi" lên đầu cột phải (ẩn 2 dòng lời chào mặc định WooCommerce) */
+body:not(.summitpro-auth-gate-screen).woocommerce-account .woocommerce-MyAccount-content:has(.summitpro-dash-header) > p {
+  display: none !important;
+}
+@media (max-width: 1180px) {
+  .summitpro-kpi-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
