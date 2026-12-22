@@ -380,7 +380,75 @@ function summitpro_profile_ajax_upload_avatar() {
 add_action( 'wp_ajax_summitpro_upload_avatar', 'summitpro_profile_ajax_upload_avatar' );
 
 /**
- * Hiển thị Profile Card + Lưới 4 thẻ thống kê nhanh trên Dashboard /my-account/.
+ * Render phần đầu Sidebar My Account (Avatar tròn + nút camera + Tên + Badge + 2 ô thống kê).
+ */
+function summitpro_profile_before_account_nav() {
+	if ( ! is_user_logged_in() ) {
+		return;
+	}
+	global $wpdb;
+	$user       = wp_get_current_user();
+	$uid        = (int) $user->ID;
+	$avatar_url = get_avatar_url( $uid, array( 'size' => 150 ) );
+	$orders_cnt = function_exists( 'wc_get_customer_order_count' ) ? (int) wc_get_customer_order_count( $uid ) : 0;
+
+	$pass_table = $wpdb->prefix . 'summitpro_passports';
+	$pass_cnt   = 0;
+	if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $pass_table ) ) === $pass_table ) {
+		$pass_cnt = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$pass_table} WHERE user_id = %d", $uid ) );
+	}
+	$role_label = current_user_can( 'manage_options' ) ? 'Quản trị viên VIP' : 'Thành viên SummitPro';
+	?>
+	<div class="summitpro-sb-profile">
+		<div class="summitpro-sb-avatar-wrap">
+			<div class="summitpro-sb-avatar">
+				<?php if ( $avatar_url ) : ?>
+					<img id="summitpro-sb-avatar-img" src="<?php echo esc_url( $avatar_url ); ?>" alt="<?php echo esc_attr( $user->display_name ); ?>">
+				<?php else : ?>
+					<svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+						<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+						<circle cx="12" cy="7" r="4"></circle>
+					</svg>
+				<?php endif; ?>
+			</div>
+			<label class="summitpro-sb-cam-btn" for="summitpro-avatar-file-input" title="Đổi ảnh đại diện" aria-label="Đổi ảnh đại diện">📷</label>
+		</div>
+		<strong class="summitpro-sb-name"><?php echo esc_html( $user->display_name ); ?></strong>
+		<span class="summitpro-sb-badge">⭐ <?php echo esc_html( $role_label ); ?></span>
+
+		<div class="summitpro-sb-mini-stats">
+			<div>
+				<strong><?php echo esc_html( (string) $orders_cnt ); ?></strong>
+				<span>Đơn hàng</span>
+			</div>
+			<div>
+				<strong><?php echo esc_html( (string) $pass_cnt ); ?></strong>
+				<span>Hộ chiếu</span>
+			</div>
+		</div>
+	</div>
+	<?php
+}
+add_action( 'woocommerce_before_account_navigation', 'summitpro_profile_before_account_nav' );
+
+/**
+ * Render khối thương hiệu nhỏ ở cuối Sidebar My Account.
+ */
+function summitpro_profile_after_account_nav() {
+	if ( ! is_user_logged_in() ) {
+		return;
+	}
+	?>
+	<div class="summitpro-sb-brand-card">
+		<strong>🏔️ SummitPro</strong>
+		<span>Gear up. Go further.</span>
+	</div>
+	<?php
+}
+add_action( 'woocommerce_after_account_navigation', 'summitpro_profile_after_account_nav' );
+
+/**
+ * Hiển thị Profile Card + 4 KPI + Grid 2 cột + Bảng Đơn hàng gần đây trên Dashboard /my-account/.
  */
 function summitpro_profile_dashboard_links() {
 	if ( ! is_user_logged_in() || ! function_exists( 'wc_get_account_endpoint_url' ) ) {
@@ -389,9 +457,7 @@ function summitpro_profile_dashboard_links() {
 	global $wpdb;
 	$user       = wp_get_current_user();
 	$uid        = (int) $user->ID;
-	$h          = get_user_meta( $uid, 'summitpro_height', true );
-	$w          = get_user_meta( $uid, 'summitpro_weight', true );
-	$eu         = get_user_meta( $uid, 'summitpro_shoe_eu', true );
+	$phone      = get_user_meta( $uid, 'summitpro_phone', true ) ?: get_user_meta( $uid, 'billing_phone', true );
 	$avatar_url = get_avatar_url( $uid, array( 'size' => 150 ) );
 
 	$orders_count = function_exists( 'wc_get_customer_order_count' ) ? (int) wc_get_customer_order_count( $uid ) : 0;
@@ -403,68 +469,179 @@ function summitpro_profile_dashboard_links() {
 		$pass_count = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$pass_table} WHERE user_id = %d", $uid ) );
 	}
 
+	$recent_orders = function_exists( 'wc_get_orders' ) ? wc_get_orders(
+		array(
+			'customer_id' => $uid,
+			'limit'       => 5,
+			'orderby'     => 'date',
+			'order'       => 'DESC',
+		)
+	) : array();
+
 	$edit_url   = wc_get_endpoint_url( 'edit-account', '', wc_get_page_permalink( 'myaccount' ) );
 	$orders_url = wc_get_account_endpoint_url( 'orders' );
 	$pass_url   = wc_get_account_endpoint_url( 'gear-passport' );
 	$cart_url   = function_exists( 'wc_get_cart_url' ) ? wc_get_cart_url() : home_url( '/gio-hang/' );
-	$logout_url = wp_logout_url( wc_get_page_permalink( 'myaccount' ) );
+	$shop_url   = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : home_url( '/cua-hang/' );
+	$joined     = $user->user_registered ? gmdate( 'd/m/Y', strtotime( $user->user_registered ) ) : gmdate( 'd/m/Y' );
+	$role_label = current_user_can( 'manage_options' ) ? 'Quản trị viên VIP' : 'Thành viên SummitPro';
+
 	$ajax_nonce = wp_create_nonce( 'summitpro_avatar_nonce' );
 	$ajax_url   = admin_url( 'admin-ajax.php', 'relative' );
 	?>
-	<div class="summitpro-profile-hero-card" id="summitpro-profile-hero-card">
-		<div class="summitpro-profile-hero-left">
-			<div class="summitpro-profile-avatar-lg">
-				<?php if ( $avatar_url ) : ?>
-					<img id="summitpro-dash-avatar-img" src="<?php echo esc_url( $avatar_url ); ?>" alt="<?php echo esc_attr( $user->display_name ); ?>">
-				<?php else : ?>
-					<svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-						<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-						<circle cx="12" cy="7" r="4"></circle>
-					</svg>
-				<?php endif; ?>
+	<input type="file" id="summitpro-avatar-file-input" accept="image/jpeg,image/png,image/webp" hidden>
+
+	<div class="summitpro-dash-header">
+		<div class="summitpro-dash-title-row">
+			<span class="summitpro-dash-title-icon" aria-hidden="true">👤</span>
+			<div>
+				<h2>Tài Khoản Của Tôi</h2>
+				<p>Quản lý thông tin tài khoản, theo dõi đơn hàng và hộ chiếu thiết bị của bạn</p>
 			</div>
-			<div class="summitpro-profile-hero-meta">
-				<span class="summitpro-profile-id-pill">ID #SP-<?php echo esc_html( str_pad( (string) $uid, 4, '0', STR_PAD_LEFT ) ); ?></span>
-				<h3><?php echo esc_html( $user->display_name ); ?></h3>
-				<div class="summitpro-profile-sub">
-					<span>@<?php echo esc_html( $user->user_login ); ?></span> &bull;
-					<span><?php echo esc_html( $user->user_email ); ?></span>
-				</div>
-			</div>
-		</div>
-		<div class="summitpro-profile-hero-actions">
-			<label class="button summitpro-avatar-upload-btn" for="summitpro-avatar-file-input">📷 Đổi ảnh đại diện</label>
-			<input type="file" id="summitpro-avatar-file-input" accept="image/jpeg,image/png,image/webp" hidden>
-			<a class="button summitpro-hero-logout-btn" href="<?php echo esc_url( $logout_url ); ?>">🚪 Đăng xuất</a>
 		</div>
 	</div>
+
 	<div id="summitpro-avatar-msg" class="summitpro-avatar-msg" hidden></div>
 
-	<div class="summitpro-stats-grid">
-		<a class="summitpro-stat-card" href="<?php echo esc_url( $orders_url ); ?>">
-			<span class="summitpro-stat-lbl">📦 Đơn hàng</span>
-			<strong class="summitpro-stat-val"><?php echo esc_html( (string) $orders_count ); ?> đơn</strong>
+	<!-- Hàng 4 KPI Card -->
+	<div class="summitpro-kpi-row">
+		<a class="summitpro-kpi-card is-blue" href="<?php echo esc_url( $orders_url ); ?>">
+			<div class="summitpro-kpi-ico">🛍️</div>
+			<div class="summitpro-kpi-body">
+				<strong><?php echo esc_html( (string) $orders_count ); ?></strong>
+				<span>Đơn hàng</span>
+			</div>
+			<span class="summitpro-kpi-arrow">→</span>
 		</a>
-		<a class="summitpro-stat-card" href="<?php echo esc_url( $cart_url ); ?>">
-			<span class="summitpro-stat-lbl">🛒 Giá trị giỏ hàng</span>
-			<strong class="summitpro-stat-val"><?php echo esc_html( $cart_total ); ?></strong>
+		<a class="summitpro-kpi-card is-amber" href="<?php echo esc_url( $pass_url ); ?>">
+			<div class="summitpro-kpi-ico">🛡️</div>
+			<div class="summitpro-kpi-body">
+				<strong><?php echo esc_html( (string) $pass_count ); ?></strong>
+				<span>Hộ chiếu PPE</span>
+			</div>
+			<span class="summitpro-kpi-arrow">→</span>
+		</a>
+		<a class="summitpro-kpi-card is-green" href="<?php echo esc_url( $cart_url ); ?>">
+			<div class="summitpro-kpi-ico">💳</div>
+			<div class="summitpro-kpi-body">
+				<strong><?php echo esc_html( $cart_total ); ?></strong>
+				<span>Giỏ hàng</span>
+			</div>
+			<span class="summitpro-kpi-arrow">→</span>
+		</a>
+		<a class="summitpro-kpi-card is-purple" href="<?php echo esc_url( $shop_url ); ?>">
+			<div class="summitpro-kpi-ico">🎁</div>
+			<div class="summitpro-kpi-body">
+				<strong>SUMMIT10</strong>
+				<span>Ưu đãi 10%</span>
+			</div>
+			<span class="summitpro-kpi-arrow">→</span>
 		</a>
 	</div>
 
-	<div class="summitpro-profile-dash-card">
-		<div class="summitpro-profile-dash-info">
-			<strong>Quản lý hồ sơ tài khoản SummitPro</strong>
-			<span>Cập nhật thông tin liên hệ và mật khẩu bảo mật cho tài khoản của bạn.</span>
-		</div>
-		<div class="summitpro-profile-dash-actions">
-			<a class="button summitpro-profile-passport-btn" href="<?php echo esc_url( $edit_url ); ?>">Cập nhật hồ sơ →</a>
-		</div>
+	<!-- Grid 2 cột giữa: Thông tin tài khoản + Truy cập nhanh -->
+	<div class="summitpro-mid-grid">
+		<section class="summitpro-panel-card">
+			<div class="summitpro-panel-head">
+				<h3>👤 Thông tin tài khoản</h3>
+				<a class="summitpro-edit-pill" href="<?php echo esc_url( $edit_url ); ?>">✏️ Chỉnh sửa</a>
+			</div>
+			<div class="summitpro-info-profile">
+				<div class="summitpro-profile-avatar-lg">
+					<?php if ( $avatar_url ) : ?>
+						<img id="summitpro-dash-avatar-img" src="<?php echo esc_url( $avatar_url ); ?>" alt="<?php echo esc_attr( $user->display_name ); ?>">
+					<?php else : ?>
+						<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+							<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+							<circle cx="12" cy="7" r="4"></circle>
+						</svg>
+					<?php endif; ?>
+				</div>
+				<div class="summitpro-info-meta">
+					<strong><?php echo esc_html( $user->display_name ); ?></strong>
+					<span>✉️ <?php echo esc_html( $user->user_email ); ?></span>
+					<span>📞 <?php echo esc_html( $phone ?: 'Chưa cập nhật SĐT' ); ?></span>
+					<span class="summitpro-profile-id-pill">⭐ <?php echo esc_html( $role_label ); ?></span>
+				</div>
+			</div>
+			<div class="summitpro-info-foot">
+				<span>Ngày tham gia</span>
+				<strong>📅 <?php echo esc_html( $joined ); ?></strong>
+			</div>
+		</section>
+
+		<section class="summitpro-panel-card">
+			<div class="summitpro-panel-head">
+				<h3>⚡ Truy cập nhanh</h3>
+			</div>
+			<div class="summitpro-quick-grid">
+				<a href="<?php echo esc_url( $orders_url ); ?>" class="summitpro-quick-tile"><span>🛒</span><small>Đơn hàng</small></a>
+				<a href="<?php echo esc_url( $edit_url ); ?>" class="summitpro-quick-tile"><span>⚙️</span><small>Hồ sơ</small></a>
+				<a href="<?php echo esc_url( $pass_url ); ?>" class="summitpro-quick-tile"><span>🛡️</span><small>Hộ chiếu</small></a>
+				<a href="<?php echo esc_url( $cart_url ); ?>" class="summitpro-quick-tile"><span>🎒</span><small>Giỏ hàng</small></a>
+			</div>
+			<div class="summitpro-promo-banner">
+				<div>
+					<strong>Ưu đãi dành riêng cho bạn!</strong>
+					<span>Nhập mã <code>SUMMIT10</code> giảm ngay 10% đơn hàng</span>
+				</div>
+				<a class="summitpro-promo-btn" href="<?php echo esc_url( $shop_url ); ?>">Khám phá ngay →</a>
+			</div>
+		</section>
 	</div>
+
+	<!-- Bảng Đơn hàng gần đây -->
+	<section class="summitpro-panel-card summitpro-recent-orders-card">
+		<div class="summitpro-panel-head">
+			<h3>📦 Đơn hàng gần đây</h3>
+			<a class="summitpro-view-all-link" href="<?php echo esc_url( $orders_url ); ?>">Xem tất cả →</a>
+		</div>
+		<?php if ( empty( $recent_orders ) ) : ?>
+			<p class="summitpro-recent-empty">Bạn chưa có đơn hàng nào gần đây.</p>
+		<?php else : ?>
+			<div class="summitpro-table-scroll">
+				<table class="summitpro-recent-table">
+					<thead>
+						<tr>
+							<th>Mã đơn hàng</th>
+							<th>Ngày đặt</th>
+							<th>Tổng tiền</th>
+							<th>Trạng thái</th>
+						</tr>
+					</thead>
+					<tbody>
+						<?php
+						$st_map = array(
+							'pending'    => 'Chờ xác nhận',
+							'on-hold'    => 'Chờ xác nhận',
+							'processing' => 'Đang đóng gói',
+							'shipping'   => 'Đang giao hàng',
+							'completed'  => 'Đã giao',
+							'cancelled'  => 'Đã hủy',
+						);
+						foreach ( $recent_orders as $ord ) :
+							$st_key = $ord->get_status();
+							$st_lbl = $st_map[ $st_key ] ?? wc_get_order_status_name( $st_key );
+							$d_obj  = $ord->get_date_created();
+							?>
+							<tr>
+								<td><a href="<?php echo esc_url( $ord->get_view_order_url() ); ?>">#<?php echo esc_html( $ord->get_order_number() ); ?></a></td>
+								<td><?php echo esc_html( $d_obj ? $d_obj->date_i18n( 'd/m/Y' ) : '' ); ?></td>
+								<td><strong><?php echo wp_kses_post( $ord->get_formatted_order_total() ); ?></strong></td>
+								<td><span class="summitpro-order-badge is-<?php echo esc_attr( 'on-hold' === $st_key ? 'pending' : $st_key ); ?>"><?php echo esc_html( $st_lbl ); ?></span></td>
+							</tr>
+						<?php endforeach; ?>
+					</tbody>
+				</table>
+			</div>
+		<?php endif; ?>
+	</section>
 
 	<script>
 	document.addEventListener('DOMContentLoaded', function () {
 		var fileIn = document.getElementById('summitpro-avatar-file-input');
 		var imgEl = document.getElementById('summitpro-dash-avatar-img');
+		var sbImgEl = document.getElementById('summitpro-sb-avatar-img');
 		var msgEl = document.getElementById('summitpro-avatar-msg');
 		if (!fileIn) return;
 		fileIn.addEventListener('change', function () {
@@ -484,6 +661,7 @@ function summitpro_profile_dashboard_links() {
 			.then(function (res) {
 				if (res && res.success && res.data && res.data.url) {
 					if (imgEl) imgEl.src = res.data.url;
+					if (sbImgEl) sbImgEl.src = res.data.url;
 					var hdrImg = document.querySelector('.summitpro-header-avatar-img');
 					if (hdrImg) hdrImg.src = res.data.url;
 					if (msgEl) { msgEl.textContent = '✅ Đã cập nhật ảnh đại diện thành công!'; }
