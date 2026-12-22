@@ -403,14 +403,71 @@ function summitpro_lab_layering_shortcode() {
 
 	ob_start();
 	?>
+	<div class="summitpro_lab_hero_banner" aria-label="SummitPro Gear Lab Hero">
+		<svg class="summitpro_lab_hero_bg" viewBox="0 0 1200 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+			<defs>
+				<linearGradient id="spHeroSky" x1="0" y1="0" x2="1" y2="1">
+					<stop offset="0%" stop-color="#cfe4f7"/>
+					<stop offset="50%" stop-color="#e8f2fc"/>
+					<stop offset="100%" stop-color="#c7dff4"/>
+				</linearGradient>
+				<radialGradient id="spHeroSun" cx="62%" cy="32%" r="38%">
+					<stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+					<stop offset="45%" stop-color="#fde68a" stop-opacity="0.35"/>
+					<stop offset="100%" stop-color="#cfe4f7" stop-opacity="0"/>
+				</radialGradient>
+			</defs>
+			<rect width="1200" height="220" fill="url(#spHeroSky)"/>
+			<rect width="1200" height="220" fill="url(#spHeroSun)"/>
+			<polygon points="0,220 140,95 280,175 430,75 610,220" fill="#94b8d7" opacity="0.48"/>
+			<polygon points="140,95 190,130 155,132 120,115" fill="#ffffff" opacity="0.72"/>
+			<polygon points="430,75 495,128 450,124 415,108" fill="#ffffff" opacity="0.78"/>
+			<polygon points="490,220 680,110 830,178 990,62 1200,195 1200,220" fill="#648eb5" opacity="0.52"/>
+			<polygon points="990,62 1062,115 1012,112 975,92" fill="#ffffff" opacity="0.82"/>
+			<polygon points="620,220 790,135 920,220" fill="#3b5f82" opacity="0.65"/>
+			<g transform="translate(776, 86)" fill="#1e293b" opacity="0.85">
+				<circle cx="14" cy="8" r="5"/>
+				<path d="M8 14 L20 14 L22 32 L17 32 L15 48 L10 48 L11 32 L7 32 Z"/>
+				<rect x="3" y="14" width="6" height="14" rx="2" fill="#ea580c"/>
+				<line x1="25" y1="16" x2="27" y2="49" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
+			</g>
+		</svg>
+		<div class="summitpro_lab_hero_inner">
+			<div class="summitpro_lab_hero_brand">
+				<div class="summitpro_lab_hero_emblem" aria-hidden="true">
+					<svg viewBox="0 0 64 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+						<path d="M4 42L22 10L34 29L43 16L60 42H4Z" fill="#0f2942"/>
+						<path d="M22 10L28 20L23 22L18 17L22 10Z" fill="#ffffff"/>
+						<path d="M43 16L49 25L44 26L40 21L43 16Z" fill="#38bdf8"/>
+					</svg>
+				</div>
+				<div>
+					<h2 class="summitpro_lab_hero_title">SummitPro Gear Lab</h2>
+					<p class="summitpro_lab_hero_sub">— Công Cụ Kỹ Thuật Leo Núi —</p>
+					<p class="summitpro_lab_hero_slogan">Thiết kế trang bị &bull; Mô phỏng thực tế &bull; Nâng tầm trải nghiệm</p>
+				</div>
+			</div>
+			<div class="summitpro_lab_hero_tagline">Reach Higher</div>
+		</div>
+	</div>
+
 	<section class="sp-lab-card summitpro_lab_card_compact" id="summitpro-layering-app" data-catalog="<?php echo esc_attr( wp_json_encode( $catalog ) ); ?>" data-items="<?php echo esc_attr( wp_json_encode( $wearable_items ) ); ?>">
 		<div class="summitpro_lab_top_bar">
-			<div>
-				<span class="sp-lab-badge">LAYERING &amp; FIT SIMULATOR</span>
-				<h3>Mô Phỏng Trang Phục &amp; Gợi Ý Đồ Theo Thời Tiết</h3>
+			<div class="summitpro_lab_top_left">
+				<div class="summitpro_lab_top_meta">
+					<span class="sp-lab-badge">LAYERING &amp; FIT SIMULATOR</span>
+					<span class="summitpro_lab_breadcrumb_inline">Trang chủ &rsaquo; SummitPro Gear Lab — Công Cụ Kỹ Thuật Leo Núi</span>
+				</div>
+				<h3 class="summitpro_lab_main_heading">
+					<svg class="summitpro_lab_heading_icon" viewBox="0 0 28 20" fill="none" aria-hidden="true">
+						<path d="M2 18L10 4L16 13L20 7L26 18H2Z" fill="currentColor"/>
+						<path d="M10 4L13 9L10.5 10L8 7.5L10 4Z" fill="#38bdf8"/>
+					</svg>
+					<span>Mô Phỏng Trang Phục &amp; Gợi Ý Đồ Theo Thời Tiết</span>
+				</h3>
 			</div>
 			<div class="summitpro_lab_top_actions">
-				<button type="button" class="summitpro_lab_preset_btn" id="sp-lay-reset-btn">↺ Đặt lại</button>
+				<button type="button" class="summitpro_lab_preset_btn" id="sp-lay-reset-btn">↻ Cài đặt lại</button>
 			</div>
 		</div>
 
@@ -418,15 +475,30 @@ function summitpro_lab_layering_shortcode() {
 			<!-- CỘT TRÁI: NHÂN VẬT 2D GIẢI PHẪU NGƯỜI THẬT + THANH NHIỆT KẾ -->
 			<div class="summitpro_lab_stage_col">
 				<div class="summitpro_lab_svg_stage" id="sp-lay-svg-stage">
+					<span class="summitpro_lab_badge_360" title="Mô phỏng trực quan 2D/3D">
+						<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a9 9 0 0 1-9 9m9-9a9 9 0 0 0-9-9m9 9H3m9 9a9 9 0 0 1-9-9m9 9c1.66 0 3-4.03 3-9s-1.34-9-3-9m0 18c-1.66 0-3-4.03-3-9s1.34-9 3-9"/></svg>
+						<span>360°</span>
+					</span>
+					<div class="summitpro_lab_stage_tools" aria-label="Công cụ khung mô phỏng">
+						<button type="button" class="summitpro_lab_stage_btn" data-stage-action="zoom" title="Phóng to / Thu gọn">
+							<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+						</button>
+						<button type="button" class="summitpro_lab_stage_btn" data-stage-action="layers" title="Làm nổi bật lớp áo">
+							<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>
+						</button>
+						<button type="button" class="summitpro_lab_stage_btn" data-stage-action="print" title="In / Lưu cấu hình">
+							<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+						</button>
+					</div>
 					<svg class="summitpro_lab_hiker_svg" viewBox="0 0 280 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Nhân vật 2D mô phỏng trang phục leo núi">
 						<defs>
 							<linearGradient id="spSkinGrad" x1="0" y1="0" x2="0" y2="1">
-								<stop offset="0%" stop-color="#f6c79e"/>
-								<stop offset="100%" stop-color="#e3a476"/>
+								<stop offset="0%" stop-color="#f7caa4"/>
+								<stop offset="100%" stop-color="#df9c6c"/>
 							</linearGradient>
 							<linearGradient id="spBaseGrad" x1="0" y1="0" x2="0" y2="1">
 								<stop offset="0%" stop-color="#38bdf8"/>
-								<stop offset="100%" stop-color="#0284c7"/>
+								<stop offset="100%" stop-color="#0369a1"/>
 							</linearGradient>
 							<linearGradient id="spMidGrad" x1="0" y1="0" x2="0" y2="1">
 								<stop offset="0%" stop-color="#fbbf24"/>
@@ -436,15 +508,33 @@ function summitpro_lab_layering_shortcode() {
 								<stop offset="0%" stop-color="#ff6b1a"/>
 								<stop offset="100%" stop-color="#c2410c"/>
 							</linearGradient>
+							<linearGradient id="spTeeGrad" x1="0" y1="0" x2="0" y2="1">
+								<stop offset="0%" stop-color="#f8fafc"/>
+								<stop offset="100%" stop-color="#e2e8f0"/>
+							</linearGradient>
+							<linearGradient id="spShortGrad" x1="0" y1="0" x2="0" y2="1">
+								<stop offset="0%" stop-color="#64748b"/>
+								<stop offset="100%" stop-color="#475569"/>
+							</linearGradient>
+							<radialGradient id="spFloorHalo" cx="50%" cy="50%" r="50%">
+								<stop offset="0%" stop-color="#38bdf8" stop-opacity="0.35"/>
+								<stop offset="70%" stop-color="#0ea5e9" stop-opacity="0.12"/>
+								<stop offset="100%" stop-color="#0ea5e9" stop-opacity="0"/>
+							</radialGradient>
 							<filter id="spLabShadow" x="-15%" y="-10%" width="130%" height="125%">
-								<feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#000000" flood-opacity="0.35"/>
+								<feDropShadow dx="0" dy="6" stdDeviation="4.5" flood-color="#0f172a" flood-opacity="0.28"/>
 							</filter>
 						</defs>
 
-						<!-- Nền địa hình núi -->
-						<polygon points="0,320 75,180 155,320" fill="rgba(148,163,184,0.12)"/>
-						<polygon points="115,320 205,150 280,320" fill="rgba(148,163,184,0.18)"/>
-						<ellipse cx="140" cy="298" rx="68" ry="8" fill="rgba(15,23,42,0.35)"/>
+						<!-- Nền địa hình núi tuyết & vòng sáng chân đế -->
+						<polygon points="0,320 65,172 145,320" fill="rgba(100,142,181,0.20)"/>
+						<polygon points="65,172 95,212 72,216 52,194" fill="rgba(255,255,255,0.45)"/>
+						<polygon points="118,320 212,144 280,280 280,320" fill="rgba(100,142,181,0.25)"/>
+						<polygon points="212,144 244,186 216,190 194,168" fill="rgba(255,255,255,0.52)"/>
+						<path d="M0 288 Q140 272 280 288 L280 320 L0 320 Z" fill="rgba(241,245,249,0.55)"/>
+						<ellipse cx="140" cy="296" rx="82" ry="14" fill="url(#spFloorHalo)"/>
+						<ellipse cx="140" cy="296" rx="74" ry="11" fill="none" stroke="rgba(56,189,248,0.55)" stroke-width="1.6"/>
+						<ellipse cx="140" cy="296" rx="54" ry="7" fill="rgba(15,23,42,0.25)"/>
 
 						<!-- Thời tiết: Nắng / Gió / Tuyết -->
 						<g id="sp-lay-fx-sun" style="display:none;">
@@ -462,112 +552,126 @@ function summitpro_lab_layering_shortcode() {
 							<circle cx="228" cy="78" r="2.5" fill="#ffffff"/>
 						</g>
 
-						<!-- Nhân vật giải phẫu 2D -->
+						<!-- Nhân vật giải phẫu 2D tỷ lệ cân đối -->
 						<g id="sp-lay-hiker-body" class="summitpro_lab_hiker_body" filter="url(#spLabShadow)">
 							<!-- Balo sau lưng -->
-							<path d="M104 92 C94 94, 92 162, 104 168 L176 168 C188 162, 186 94, 176 92 Z" fill="#1e293b" stroke="#0f172a" stroke-width="1.4"/>
-							<rect x="108" y="84" width="64" height="14" rx="6" fill="#334155" stroke="#0f172a" stroke-width="1.2"/>
+							<path d="M106 88 C95 92, 93 158, 105 166 L175 166 C187 158, 185 92, 174 88 Z" fill="#1e293b" stroke="#0f172a" stroke-width="1.2"/>
+							<rect x="110" y="81" width="60" height="12" rx="5" fill="#334155" stroke="#0f172a" stroke-width="1.1"/>
 
-							<!-- Cổ & Đầu -->
-							<rect x="132" y="66" width="16" height="18" rx="6" fill="url(#spSkinGrad)"/>
-							<path d="M122 44 C122 25, 158 25, 158 44 C158 59, 150 69, 140 69 C130 69, 122 59, 122 44 Z" fill="url(#spSkinGrad)" stroke="#0f172a" stroke-width="1.2"/>
-							<!-- Tóc -->
-							<path d="M121 42 C121 24, 159 24, 159 42 C154 33, 126 33, 121 42 Z" fill="#1e293b"/>
-							<!-- Mắt & Miệng -->
-							<circle cx="134" cy="46" r="1.6" fill="#0f172a"/>
-							<circle cx="146" cy="46" r="1.6" fill="#0f172a"/>
-							<path d="M135 56 Q140 59 145 56" stroke="#7c2d12" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+							<!-- Cổ & Vai cơ bắp -->
+							<path d="M132 64 L148 64 L151 81 L129 81 Z" fill="url(#spSkinGrad)"/>
+							<path d="M126 78 Q140 73 154 78 L168 85 L112 85 Z" fill="url(#spSkinGrad)"/>
+							<!-- Đầu & Quai hàm -->
+							<path d="M124 41 C124 24, 156 24, 156 41 C156 54, 149 66, 140 66 C131 66, 124 54, 124 41 Z" fill="url(#spSkinGrad)" stroke="#9a6440" stroke-width="0.9"/>
+							<!-- Tai -->
+							<ellipse cx="123" cy="44" rx="2.5" ry="4.5" fill="#e5a779"/>
+							<ellipse cx="157" cy="44" rx="2.5" ry="4.5" fill="#e5a779"/>
+							<!-- Tóc nam gọn gàng -->
+							<path d="M123 40 C122 22, 158 21, 157 40 C154 31, 145 29, 138 31 C131 32, 126 35, 123 40 Z" fill="#1e293b"/>
+							<!-- Lông mày, Mắt, Mũi & Miệng -->
+							<path d="M130 41 Q134 39 137 41" stroke="#1e293b" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+							<path d="M143 41 Q146 39 150 41" stroke="#1e293b" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+							<circle cx="134" cy="44.5" r="1.5" fill="#0f172a"/>
+							<circle cx="146" cy="44.5" r="1.5" fill="#0f172a"/>
+							<path d="M140 45 L139 50 L141 51" stroke="#b4754a" stroke-width="1" fill="none" stroke-linecap="round"/>
+							<path d="M136 55 Q140 57.5 144 55" stroke="#8c3b1e" stroke-width="1.3" fill="none" stroke-linecap="round"/>
 
 							<!-- Kính mát (Trời nóng) -->
 							<g id="sp-lay-svg-glasses" style="display:none;">
-								<rect x="128" y="42" width="10" height="6" rx="2" fill="#0f172a"/>
-								<rect x="142" y="42" width="10" height="6" rx="2" fill="#0f172a"/>
-								<line x1="138" y1="45" x2="142" y2="45" stroke="#0f172a" stroke-width="1.5"/>
+								<rect x="128" y="41" width="10" height="6" rx="2" fill="#0f172a"/>
+								<rect x="142" y="41" width="10" height="6" rx="2" fill="#0f172a"/>
+								<line x1="138" y1="44" x2="142" y2="44" stroke="#0f172a" stroke-width="1.5"/>
 							</g>
 							<!-- Mũ rộng vành (Nóng) -->
 							<g id="sp-lay-svg-sunhat" style="display:none;">
-								<ellipse cx="140" cy="33" rx="28" ry="5" fill="#d97706" stroke="#0f172a" stroke-width="1.2"/>
-								<path d="M124 33 C124 20, 156 20, 156 33 Z" fill="#f59e0b" stroke="#0f172a" stroke-width="1.2"/>
+								<ellipse cx="140" cy="31" rx="28" ry="5" fill="#d97706" stroke="#0f172a" stroke-width="1.1"/>
+								<path d="M124 31 C124 18, 156 18, 156 31 Z" fill="#f59e0b" stroke="#0f172a" stroke-width="1.1"/>
 							</g>
 							<!-- Mũ len (Lạnh) -->
 							<g id="sp-lay-svg-beanie" style="display:none;">
-								<path d="M121 39 C121 20, 159 20, 159 39 Z" fill="#dc2626" stroke="#0f172a" stroke-width="1.2"/>
-								<rect x="120" y="34" width="40" height="7" rx="3" fill="#991b1b" stroke="#0f172a" stroke-width="1"/>
+								<path d="M122 37 C122 19, 158 19, 158 37 Z" fill="#dc2626" stroke="#0f172a" stroke-width="1.1"/>
+								<rect x="121" y="32" width="38" height="7" rx="3" fill="#991b1b" stroke="#0f172a" stroke-width="1"/>
 							</g>
 
 							<!-- Khói thở lạnh & Giọt mồ hôi -->
 							<g id="sp-lay-fx-breath" class="summitpro_lab_fx_breath">
-								<circle cx="160" cy="56" r="4" fill="#ffffff"/>
-								<circle cx="169" cy="51" r="5.5" fill="#e0f2fe"/>
+								<circle cx="160" cy="54" r="4" fill="#ffffff"/>
+								<circle cx="169" cy="49" r="5.5" fill="#e0f2fe"/>
 							</g>
 							<g id="sp-lay-fx-sweat" class="summitpro_lab_fx_sweat">
-								<path d="M120 46 C117 52, 123 52, 120 46 Z" fill="#38bdf8"/>
-								<path d="M160 44 C157 50, 163 50, 160 44 Z" fill="#38bdf8"/>
+								<path d="M120 44 C117 50, 123 50, 120 44 Z" fill="#38bdf8"/>
+								<path d="M160 42 C157 48, 163 48, 160 42 Z" fill="#38bdf8"/>
 							</g>
 
-							<!-- Cánh tay & Bàn tay (nền da) -->
-							<path d="M111 86 L96 132 L94 166" stroke="url(#spSkinGrad)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-							<path d="M169 86 L184 132 L186 166" stroke="url(#spSkinGrad)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-							<circle cx="94" cy="170" r="6" fill="url(#spSkinGrad)"/>
-							<circle cx="186" cy="170" r="6" fill="url(#spSkinGrad)"/>
+							<!-- Cánh tay & Bàn tay (giải phẫu tự nhiên) -->
+							<path d="M112 85 L98 130 L96 164" stroke="url(#spSkinGrad)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+							<path d="M168 85 L182 130 L184 164" stroke="url(#spSkinGrad)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+							<ellipse cx="96" cy="170" rx="5" ry="7" fill="url(#spSkinGrad)"/>
+							<ellipse cx="184" cy="170" rx="5" ry="7" fill="url(#spSkinGrad)"/>
 
 							<!-- Găng tay (khi lạnh) -->
 							<g id="sp-lay-svg-gloves" style="display:none;">
-								<circle cx="94" cy="170" r="7.5" fill="#1e293b" stroke="#0f172a" stroke-width="1.2"/>
-								<circle cx="186" cy="170" r="7.5" fill="#1e293b" stroke="#0f172a" stroke-width="1.2"/>
+								<circle cx="96" cy="170" r="7.5" fill="#1e293b" stroke="#0f172a" stroke-width="1.2"/>
+								<circle cx="184" cy="170" r="7.5" fill="#1e293b" stroke="#0f172a" stroke-width="1.2"/>
 							</g>
 
 							<!-- Chân & Đầu gối (nền da) -->
-							<path d="M126 172 L123 230 L122 276" stroke="url(#spSkinGrad)" stroke-width="16" stroke-linecap="round" fill="none"/>
-							<path d="M154 172 L157 230 L158 276" stroke="url(#spSkinGrad)" stroke-width="16" stroke-linecap="round" fill="none"/>
+							<path d="M127 170 L124 228 L123 276" stroke="url(#spSkinGrad)" stroke-width="15.5" stroke-linecap="round" fill="none"/>
+							<path d="M153 170 L156 228 L157 276" stroke="url(#spSkinGrad)" stroke-width="15.5" stroke-linecap="round" fill="none"/>
 
 							<!-- TRANG PHỤC MẶC ĐỊNH: ÁO PHÔNG + QUẦN ĐÙI + GIÀY THƯỜNG -->
 							<g id="sp-lay-casual-shorts">
-								<path d="M114 168 L166 168 L169 212 L145 212 L140 190 L135 212 L111 212 Z" fill="#64748b" stroke="#0f172a" stroke-width="1.3"/>
+								<path d="M115 166 L165 166 L169 214 L145 214 L140 189 L135 214 L111 214 Z" fill="url(#spShortGrad)" stroke="#1e293b" stroke-width="1.2"/>
+								<line x1="115" y1="173" x2="165" y2="173" stroke="#334155" stroke-width="1.2"/>
 							</g>
 							<g id="sp-lay-casual-shoes">
-								<path d="M111 278 L133 278 L135 292 L106 292 Q106 284 111 278 Z" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.2"/>
-								<path d="M147 278 L169 278 Q174 284 174 292 L145 292 Z" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.2"/>
+								<path d="M112 277 L133 277 L135 292 L106 292 Q106 284 112 277 Z" fill="#e2e8f0" stroke="#334155" stroke-width="1.2"/>
+								<path d="M147 277 L168 277 Q174 284 174 292 L145 292 Z" fill="#e2e8f0" stroke="#334155" stroke-width="1.2"/>
+								<rect x="106" y="289" width="29" height="3" rx="1.5" fill="#94a3b8"/>
+								<rect x="145" y="289" width="29" height="3" rx="1.5" fill="#94a3b8"/>
 							</g>
 							<g id="sp-lay-casual-tee">
-								<path d="M112 82 Q140 77 168 82 L166 170 L114 170 Z" fill="#f1f5f9" stroke="#0f172a" stroke-width="1.3"/>
-								<path d="M112 84 L99 112 M168 84 L181 112" stroke="#cbd5e1" stroke-width="14" stroke-linecap="round" fill="none"/>
+								<path d="M113 82 Q140 77 167 82 L164 168 L116 168 Z" fill="url(#spTeeGrad)" stroke="#334155" stroke-width="1.2"/>
+								<path d="M131 80 Q140 87 149 80" stroke="#94a3b8" stroke-width="1.4" fill="none"/>
+								<path d="M113 84 L100 112 M167 84 L180 112" stroke="#cbd5e1" stroke-width="13.5" stroke-linecap="round" fill="none"/>
 							</g>
 
 							<!-- TẤT LEN MERINO (Hiện khi Mặc tất) -->
 							<g id="sp-lay-svg-sock" style="display:none;">
-								<rect x="115" y="252" width="14" height="28" rx="3" fill="#0f766e" stroke="#0f172a" stroke-width="1.1"/>
-								<rect x="151" y="252" width="14" height="28" rx="3" fill="#0f766e" stroke="#0f172a" stroke-width="1.1"/>
+								<rect x="116" y="252" width="14" height="28" rx="3" fill="#0f766e" stroke="#0f172a" stroke-width="1.1"/>
+								<rect x="150" y="252" width="14" height="28" rx="3" fill="#0f766e" stroke="#0f172a" stroke-width="1.1"/>
 							</g>
 
 							<!-- QUẦN DÀI / GIỮ NHIỆT (Hiện khi Mặc quần) -->
 							<g id="sp-lay-svg-pants-long" style="display:none;">
-								<path d="M114 168 L166 168 L168 274 L147 274 L140 202 L133 274 L112 274 Z" fill="#334155" stroke="#0f172a" stroke-width="1.3"/>
+								<path d="M114 166 L166 166 L168 274 L147 274 L140 198 L133 274 L112 274 Z" fill="#475569" stroke="#0f172a" stroke-width="1.2"/>
+								<rect x="114" y="212" width="13" height="20" rx="2" fill="#334155" opacity="0.65"/>
+								<rect x="153" y="212" width="13" height="20" rx="2" fill="#334155" opacity="0.65"/>
 							</g>
 							<g id="sp-lay-svg-pants-therm" style="display:none;">
-								<path d="M113 168 L167 168 L169 276 L146 276 L140 200 L134 276 L111 276 Z" fill="#1e293b" stroke="#38bdf8" stroke-width="1.4"/>
+								<path d="M114 166 L166 166 L169 276 L146 276 L140 198 L134 276 L111 276 Z" fill="#1e293b" stroke="#38bdf8" stroke-width="1.3"/>
 							</g>
 
 							<!-- GIÀY TREKKING (Hiện khi Mặc giày) -->
 							<g id="sp-lay-svg-boots" style="display:none;">
-								<path d="M110 272 L134 272 L136 293 L104 293 Q104 282 110 272 Z" fill="#78350f" stroke="#0f172a" stroke-width="1.3"/>
-								<path d="M146 272 L170 272 Q176 282 176 293 L144 293 Z" fill="#78350f" stroke="#0f172a" stroke-width="1.3"/>
-								<rect x="103" y="291" width="34" height="5" rx="2" fill="#0f172a"/>
-								<rect x="143" y="291" width="34" height="5" rx="2" fill="#0f172a"/>
+								<path d="M110 272 L134 272 L136 293 L104 293 Q104 282 110 272 Z" fill="#78350f" stroke="#0f172a" stroke-width="1.2"/>
+								<path d="M146 272 L170 272 Q176 282 176 293 L144 293 Z" fill="#78350f" stroke="#0f172a" stroke-width="1.2"/>
+								<rect x="103" y="290" width="34" height="5" rx="2" fill="#0f172a"/>
+								<rect x="143" y="290" width="34" height="5" rx="2" fill="#0f172a"/>
 							</g>
 
 							<!-- LỚP 1: BASE LAYER -->
 							<g id="sp-lay-svg-base" class="summitpro_lab_svg_layer" style="display:none;">
 								<title>Bấm để Mặc/Cởi Base Layer</title>
-								<path d="M112 82 Q140 76 168 82 L166 170 L114 170 Z" fill="url(#spBaseGrad)" stroke="#0f172a" stroke-width="1.3"/>
-								<path id="sp-lay-base-sleeves" d="M112 84 L96 132 L94 162 M168 84 L184 132 L186 162" stroke="#0284c7" stroke-width="14" stroke-linecap="round" fill="none"/>
+								<path d="M112 81 Q140 76 168 81 L165 168 L115 168 Z" fill="url(#spBaseGrad)" stroke="#0f172a" stroke-width="1.2"/>
+								<path id="sp-lay-base-sleeves" d="M112 84 L98 130 L96 161 M168 84 L182 130 L184 161" stroke="#0284c7" stroke-width="13.5" stroke-linecap="round" fill="none"/>
 							</g>
 
 							<!-- LỚP 2: MID LAYER -->
 							<g id="sp-lay-svg-mid" class="summitpro_lab_svg_layer" style="display:none;">
 								<title>Bấm để Mặc/Cởi Mid Layer</title>
-								<path d="M108 80 Q140 74 172 80 L170 168 L110 168 Z" fill="url(#spMidGrad)" stroke="#0f172a" stroke-width="1.3"/>
-								<path d="M109 84 L95 132 L94 160 M171 84 L185 132 L186 160" stroke="#d97706" stroke-width="16" stroke-linecap="round" fill="none"/>
+								<path d="M108 79 Q140 73 172 79 L169 167 L111 167 Z" fill="url(#spMidGrad)" stroke="#0f172a" stroke-width="1.2"/>
+								<path d="M109 84 L97 130 L96 159 M171 84 L183 130 L184 159" stroke="#d97706" stroke-width="15.5" stroke-linecap="round" fill="none"/>
 								<line x1="112" y1="104" x2="168" y2="104" stroke="#fef3c7" stroke-width="1.1" opacity="0.6"/>
 								<line x1="111" y1="126" x2="169" y2="126" stroke="#fef3c7" stroke-width="1.1" opacity="0.6"/>
 								<line x1="111" y1="148" x2="169" y2="148" stroke="#fef3c7" stroke-width="1.1" opacity="0.6"/>
@@ -576,9 +680,9 @@ function summitpro_lab_layering_shortcode() {
 							<!-- LỚP 3: OUTER SHELL -->
 							<g id="sp-lay-svg-shell" class="summitpro_lab_svg_layer" style="display:none;">
 								<title>Bấm để Mặc/Cởi Outer Shell</title>
-								<path d="M105 78 Q140 70 175 78 L174 173 Q140 177 106 173 Z" fill="url(#spShellGrad)" stroke="#0f172a" stroke-width="1.4"/>
-								<path d="M106 83 L92 132 L92 162 M174 83 L188 132 L188 162" stroke="#c2410c" stroke-width="18" stroke-linecap="round" fill="none"/>
-								<line x1="140" y1="74" x2="140" y2="174" stroke="#ffffff" stroke-width="1.8"/>
+								<path d="M105 77 Q140 69 175 77 L173 172 Q140 176 107 172 Z" fill="url(#spShellGrad)" stroke="#0f172a" stroke-width="1.3"/>
+								<path d="M106 83 L94 130 L94 160 M174 83 L186 130 L186 160" stroke="#c2410c" stroke-width="17.5" stroke-linecap="round" fill="none"/>
+								<line x1="140" y1="73" x2="140" y2="173" stroke="#ffffff" stroke-width="1.8"/>
 							</g>
 						</g>
 					</svg>
@@ -635,10 +739,22 @@ function summitpro_lab_layering_shortcode() {
 					<div class="summitpro_lab_alert" id="sp-lay-alert" role="status"></div>
 
 					<div class="summitpro_lab_cat_filters" id="sp-lay-cat-filters" role="group" aria-label="Lọc nhóm trang bị">
-						<button type="button" class="summitpro_lab_cat_btn is-active" data-filter="all">Tất cả</button>
-						<button type="button" class="summitpro_lab_cat_btn" data-filter="tops">Áo</button>
-						<button type="button" class="summitpro_lab_cat_btn" data-filter="bottoms">Quần</button>
-						<button type="button" class="summitpro_lab_cat_btn" data-filter="footwear">Giày &amp; Tất</button>
+						<button type="button" class="summitpro_lab_cat_btn is-active" data-filter="all">
+							<svg viewBox="0 0 16 16" width="13" height="13" fill="currentColor" aria-hidden="true"><rect x="1" y="1" width="6" height="6" rx="1.5"/><rect x="9" y="1" width="6" height="6" rx="1.5"/><rect x="1" y="9" width="6" height="6" rx="1.5"/><rect x="9" y="9" width="6" height="6" rx="1.5"/></svg>
+							<span>Tất cả</span>
+						</button>
+						<button type="button" class="summitpro_lab_cat_btn" data-filter="tops">
+							<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>
+							<span>Áo</span>
+						</button>
+						<button type="button" class="summitpro_lab_cat_btn" data-filter="bottoms">
+							<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h12l1 18h-5l-2-10-2 10H5L6 3z"/></svg>
+							<span>Quần</span>
+						</button>
+						<button type="button" class="summitpro_lab_cat_btn" data-filter="footwear">
+							<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 17h16v3H4zM6 17V9l5 3 4-4 3 5v4"/></svg>
+							<span>Giày &amp; Tất</span>
+						</button>
 					</div>
 
 					<div class="summitpro_lab_product_list" id="sp-lay-product-list"></div>
@@ -685,6 +801,27 @@ function summitpro_lab_layering_shortcode() {
 			</div>
 		</div>
 	</section>
+	<script>
+	document.addEventListener('DOMContentLoaded', function () {
+		var stage = document.getElementById('sp-lay-svg-stage');
+		if (!stage) return;
+		var btns = stage.querySelectorAll('.summitpro_lab_stage_btn');
+		btns.forEach(function (btn) {
+			btn.addEventListener('click', function () {
+				var act = btn.getAttribute('data-stage-action');
+				if (act === 'zoom') {
+					stage.classList.toggle('is-zoomed');
+					btn.classList.toggle('is-active');
+				} else if (act === 'layers') {
+					stage.classList.toggle('is-layer-highlight');
+					btn.classList.toggle('is-active');
+				} else if (act === 'print') {
+					window.print();
+				}
+			});
+		});
+	});
+	</script>
 	<?php
 	return ob_get_clean();
 }
