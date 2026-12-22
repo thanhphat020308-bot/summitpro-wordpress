@@ -190,21 +190,40 @@ function summitpro_lab_enrich_passport_row( $row ) {
 	$weight_txt = '' !== (string) $weight_raw ? $weight_raw . ' ' . get_option( 'woocommerce_weight_unit', 'kg' ) : 'Theo thông số NSX';
 
 	$attr_parts = array();
-	if ( $prod ) {
-		foreach ( array( 'pa_size', 'pa_color', 'pa_material' ) as $tax ) {
-			$val = $prod->get_attribute( $tax );
-			if ( '' !== (string) $val ) {
-				$attr_parts[] = $val;
-			}
-		}
-		if ( empty( $attr_parts ) ) {
-			$dims = $prod->get_dimensions( false );
-			if ( ! empty( $dims['length'] ) ) {
-				$attr_parts[] = $dims['length'] . '×' . $dims['width'] . '×' . $dims['height'] . ' ' . get_option( 'woocommerce_dimension_unit', 'cm' );
+	$notes_str  = (string) ( $row['notes'] ?? '' );
+	if ( preg_match( '/Size\s*[:\-]?\s*([A-Za-z0-9]+)/iu', $notes_str, $sm ) ) {
+		$attr_parts[] = 'Size ' . strtoupper( $sm[1] );
+	} elseif ( ! empty( $row['order_id'] ) && function_exists( 'wc_get_order' ) ) {
+		$ord = wc_get_order( (int) $row['order_id'] );
+		if ( $ord ) {
+			foreach ( $ord->get_items() as $oitem ) {
+				if ( (int) $oitem->get_product_id() === $pid ) {
+					$sz = $oitem->get_meta( 'pa_size' );
+					if ( $sz ) {
+						$attr_parts[] = 'Size ' . strtoupper( $sz );
+						break;
+					}
+				}
 			}
 		}
 	}
-	$specs_summary = ! empty( $attr_parts ) ? implode( ' • ', $attr_parts ) : 'Tiêu chuẩn hãng SummitPro';
+	if ( empty( $attr_parts ) && $prod ) {
+		$sz_raw = $prod->get_attribute( 'pa_size' );
+		if ( '' !== (string) $sz_raw ) {
+			$sz_list = array_values( array_filter( array_map( 'trim', explode( ',', $sz_raw ) ) ) );
+			if ( in_array( 'M', $sz_list, true ) || in_array( 'm', $sz_list, true ) ) {
+				$attr_parts[] = 'Size M';
+			} elseif ( in_array( '41', $sz_list, true ) ) {
+				$attr_parts[] = 'Size 41 EU';
+			} elseif ( ! empty( $sz_list ) ) {
+				$attr_parts[] = 'Size ' . strtoupper( $sz_list[0] );
+			}
+		}
+	}
+	if ( empty( $attr_parts ) ) {
+		$attr_parts[] = 'Tiêu chuẩn hãng SummitPro';
+	}
+	$specs_summary = implode( ' • ', $attr_parts );
 
 	if ( 'safe' === $status_code ) {
 		$auth_badge = 'Chính hãng — Đã xác thực';
@@ -545,14 +564,15 @@ function summitpro_lab_public_serial_lookup_page() {
 
 				<div class="sp-pub-grid">
 					<div class="sp-pub-cell"><span>SKU / Chuẩn an toàn</span><strong><?php echo esc_html( $data['sku'] . ' • ' . $data['safety_std'] ); ?></strong></div>
-					<div class="sp-pub-cell"><span>Trọng lượng / Quy cách</span><strong><?php echo esc_html( $data['weight'] . ' • ' . $data['specs_summary'] ); ?></strong></div>
+					<div class="sp-pub-cell"><span>Trọng lượng / Size</span><strong><?php echo esc_html( $data['weight'] . ' • ' . $data['specs_summary'] ); ?></strong></div>
 					<div class="sp-pub-cell"><span>Ngày sản xuất / Kích hoạt</span><strong><?php echo esc_html( $data['mfg_date'] ); ?></strong></div>
 					<div class="sp-pub-cell"><span>Bảo hành (<?php echo esc_html( (string) $data['warranty_months'] ); ?> tháng)</span><strong><?php echo esc_html( $data['warranty_end_date'] . ' — ' . $data['warranty_remain_txt'] ); ?></strong></div>
-					<div class="sp-pub-cell">
-						<span><?php echo 'ppe' === $data['gear_category'] ? 'Kiểm định tiếp theo' : 'Loại thiết bị'; ?></span>
-						<strong><?php echo 'ppe' === $data['gear_category'] ? esc_html( $data['next_inspect_date'] ) : 'Phụ kiện / Trang phục'; ?></strong>
-					</div>
-					<div class="sp-pub-cell"><span>Nhật ký dùng / Sự cố</span><strong><?php echo esc_html( $data['usage_count'] . ' lần • Sự cố: ' . $data['incident_count'] ); ?></strong></div>
+					<?php if ( 'ppe' === $data['gear_category'] ) : ?>
+						<div class="sp-pub-cell" style="grid-column: 1 / -1;">
+							<span>Kiểm định tiếp theo (+6 tháng)</span>
+							<strong><?php echo esc_html( $data['next_inspect_date'] ); ?></strong>
+						</div>
+					<?php endif; ?>
 				</div>
 			<?php endif; ?>
 

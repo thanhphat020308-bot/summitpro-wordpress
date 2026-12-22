@@ -253,8 +253,8 @@
       var authBadge = row.auth_badge || (row.status_code === 'safe' ? 'Chính hãng — Đã xác thực' : 'Cần đối chiếu / Kiểm định lại');
       var remainTxt = row.warranty_remain_txt || (Number(row.warranty_days_left) >= 0 ? ('Còn ' + row.warranty_days_left + ' ngày') : 'Đã hết hạn');
       var inspectHtml = row.next_inspect_date
-        ? '<div class="sp-pass-meta-cell"><span>Kiểm định định kỳ (+6 tháng)</span><strong>' + esc(row.next_inspect_date) + '</strong></div>'
-        : '<div class="sp-pass-meta-cell"><span>Chuẩn an toàn</span><strong>' + esc(row.safety_std || 'Standard Outdoor') + '</strong></div>';
+        ? '<div class="sp-pass-meta-cell" style="grid-column: 1 / -1;"><span>Kiểm định định kỳ (+6 tháng)</span><strong>' + esc(row.next_inspect_date) + '</strong></div>'
+        : '';
 
       var qrUrl = row.public_url || (window.location.origin + '/gear-lab/?serial=' + encodeURIComponent(row.serial_code));
       var qrSvg = buildRealQrSvg(qrUrl, row.qr_svg);
@@ -264,8 +264,7 @@
         : '';
 
       var logButtons = row.can_log
-        ? '<button type="button" class="sp-lab-btn-secondary" data-pass-log="usage" data-serial="' + esc(row.serial_code) + '">+1 Lần dùng</button>' +
-          '<button type="button" class="sp-lab-btn-secondary sp-pass-btn-danger" data-pass-log="incident" data-serial="' + esc(row.serial_code) + '">Báo cáo sự cố rơi ngã</button>'
+        ? '<button type="button" class="sp-lab-btn-secondary sp-pass-btn-danger" data-pass-log="incident" data-serial="' + esc(row.serial_code) + '">Báo cáo sự cố rơi ngã</button>'
         : '';
 
       resEl.innerHTML =
@@ -284,11 +283,10 @@
           '<div class="sp-pass-status-badge ' + statusClass + '">' + statusIcon + '<strong>' + esc(authBadge) + '</strong> &mdash; ' + esc(row.status_label) + '</div>' +
           '<div class="sp-pass-meta-grid">' +
             '<div class="sp-pass-meta-cell"><span>Chuẩn an toàn &amp; Trọng lượng</span><strong>' + esc((row.safety_std || 'Standard Outdoor') + ' • ' + (row.weight || 'Theo NSX')) + '</strong></div>' +
-            '<div class="sp-pass-meta-cell"><span>Chất liệu / Màu / Size</span><strong>' + esc(row.specs_summary || 'Tiêu chuẩn hãng') + '</strong></div>' +
+            '<div class="sp-pass-meta-cell"><span>Size / Quy cách đã mua</span><strong>' + esc(row.specs_summary || 'Tiêu chuẩn hãng') + '</strong></div>' +
             '<div class="sp-pass-meta-cell"><span>Ngày sản xuất / Kích hoạt</span><strong>' + esc(row.mfg_date) + '</strong></div>' +
             '<div class="sp-pass-meta-cell"><span>Bảo hành (' + esc(row.warranty_months) + ' tháng): ' + esc(row.warranty_end_date) + '</span><strong>' + esc(remainTxt) + '</strong></div>' +
             inspectHtml +
-            '<div class="sp-pass-meta-cell"><span>Nhật ký sử dụng &amp; Sự cố</span><strong>' + esc(row.usage_count) + ' lần dùng • Sự cố: ' + esc(row.incident_count) + '</strong></div>' +
           '</div>' +
           '<div class="sp-pass-actions">' +
             viewProdBtn +
