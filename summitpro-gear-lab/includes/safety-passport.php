@@ -184,12 +184,49 @@ function summitpro_lab_enrich_passport_row( $row ) {
 	$row_uid     = (int) ( $row['user_id'] ?? 0 );
 	$can_log     = is_user_logged_in() && ( current_user_can( 'manage_options' ) || 0 === $row_uid || $row_uid === $current_uid );
 
+	// Lấy thêm SKU, trọng lượng, chất liệu/màu/size từ WooCommerce (có fallback an toàn).
+	$sku        = $prod ? ( $prod->get_sku() ?: 'SP-' . $pid ) : ( $row['serial_code'] ?? 'N/A' );
+	$weight_raw = $prod ? $prod->get_weight() : '';
+	$weight_txt = '' !== (string) $weight_raw ? $weight_raw . ' ' . get_option( 'woocommerce_weight_unit', 'kg' ) : 'Theo thông số NSX';
+
+	$attr_parts = array();
+	if ( $prod ) {
+		foreach ( array( 'pa_size', 'pa_color', 'pa_material' ) as $tax ) {
+			$val = $prod->get_attribute( $tax );
+			if ( '' !== (string) $val ) {
+				$attr_parts[] = $val;
+			}
+		}
+		if ( empty( $attr_parts ) ) {
+			$dims = $prod->get_dimensions( false );
+			if ( ! empty( $dims['length'] ) ) {
+				$attr_parts[] = $dims['length'] . '×' . $dims['width'] . '×' . $dims['height'] . ' ' . get_option( 'woocommerce_dimension_unit', 'cm' );
+			}
+		}
+	}
+	$specs_summary = ! empty( $attr_parts ) ? implode( ' • ', $attr_parts ) : 'Tiêu chuẩn hãng SummitPro';
+
+	if ( 'safe' === $status_code ) {
+		$auth_badge = 'Chính hãng — Đã xác thực';
+	} else {
+		$auth_badge = 'Cần đối chiếu / Kiểm định lại';
+	}
+
+	$months_left = max( 0, (int) floor( $days_left / 30 ) );
+	$rem_days    = max( 0, $days_left % 30 );
+	$remain_text = $days_left >= 0
+		? ( $months_left > 0 ? "Còn {$months_left} tháng {$rem_days} ngày ({$days_left} ngày)" : "Còn {$days_left} ngày" )
+		: 'Đã hết hạn bảo hành';
+
 	// Bảo vệ quyền riêng tư: không trả user_id, order_id, email/SĐT khi chưa đăng nhập đúng chủ sở hữu.
 	return array(
 		'product_id'         => $pid,
 		'product_name'       => $row['product_name'] ?? '',
 		'product_image'      => $img_url ?: $placeholder,
-		'product_url'        => $prod ? get_permalink( $pid ) : '',
+		'product_url'        => $prod ? get_permalink( $pid ) : home_url( '/cua-hang/' ),
+		'sku'                => $sku,
+		'weight'             => $weight_txt,
+		'specs_summary'      => $specs_summary,
 		'gear_category'      => $gear_cat,
 		'category_label'     => 'ppe' === $gear_cat ? 'PPE Kiểm định bắt buộc' : 'Phụ kiện / Bảo hành',
 		'safety_std'         => $class['safety_std'],
@@ -198,12 +235,14 @@ function summitpro_lab_enrich_passport_row( $row ) {
 		'warranty_months'    => $w_months,
 		'warranty_end_date'  => $w_end_date,
 		'warranty_days_left' => $days_left,
+		'warranty_remain_txt'=> $remain_text,
 		'next_inspect_date'  => 'ppe' === $gear_cat ? $next_inspect : '',
 		'usage_count'        => (int) ( $row['usage_count'] ?? 0 ),
 		'incident_count'     => $incidents,
 		'safety_status'      => $status,
 		'status_code'        => $status_code,
 		'status_label'       => $status_label,
+		'auth_badge'         => $auth_badge,
 		'public_url'         => summitpro_lab_get_passport_public_url( $row['serial_code'] ?? '' ),
 		'qr_svg'             => summitpro_lab_render_serial_qr_svg( $row['serial_code'] ?? '' ),
 		'can_log'            => $can_log,
@@ -501,19 +540,19 @@ function summitpro_lab_public_serial_lookup_page() {
 				</div>
 
 				<div class="sp-pub-status is-<?php echo esc_attr( $data['status_code'] ); ?>">
-					<?php echo esc_html( $data['status_label'] ); ?>
+					<strong><?php echo esc_html( $data['auth_badge'] ); ?></strong> — <?php echo esc_html( $data['status_label'] ); ?>
 				</div>
 
 				<div class="sp-pub-grid">
-					<div class="sp-pub-cell"><span>Chuẩn an toàn</span><strong><?php echo esc_html( $data['safety_std'] ); ?></strong></div>
-					<div class="sp-pub-cell"><span>Ngày sản xuất / Mua</span><strong><?php echo esc_html( $data['mfg_date'] ); ?></strong></div>
-					<div class="sp-pub-cell"><span>Hạn bảo hành (<?php echo esc_html( (string) $data['warranty_months'] ); ?> tháng)</span><strong><?php echo esc_html( $data['warranty_end_date'] ); ?></strong></div>
+					<div class="sp-pub-cell"><span>SKU / Chuẩn an toàn</span><strong><?php echo esc_html( $data['sku'] . ' • ' . $data['safety_std'] ); ?></strong></div>
+					<div class="sp-pub-cell"><span>Trọng lượng / Quy cách</span><strong><?php echo esc_html( $data['weight'] . ' • ' . $data['specs_summary'] ); ?></strong></div>
+					<div class="sp-pub-cell"><span>Ngày sản xuất / Kích hoạt</span><strong><?php echo esc_html( $data['mfg_date'] ); ?></strong></div>
+					<div class="sp-pub-cell"><span>Bảo hành (<?php echo esc_html( (string) $data['warranty_months'] ); ?> tháng)</span><strong><?php echo esc_html( $data['warranty_end_date'] . ' — ' . $data['warranty_remain_txt'] ); ?></strong></div>
 					<div class="sp-pub-cell">
 						<span><?php echo 'ppe' === $data['gear_category'] ? 'Kiểm định tiếp theo' : 'Loại thiết bị'; ?></span>
 						<strong><?php echo 'ppe' === $data['gear_category'] ? esc_html( $data['next_inspect_date'] ) : 'Phụ kiện / Trang phục'; ?></strong>
 					</div>
-					<div class="sp-pub-cell"><span>Số lần sử dụng</span><strong><?php echo esc_html( (string) $data['usage_count'] ); ?> lần</strong></div>
-					<div class="sp-pub-cell"><span>Sự cố rơi ngã</span><strong><?php echo esc_html( (string) $data['incident_count'] ); ?> lần</strong></div>
+					<div class="sp-pub-cell"><span>Nhật ký dùng / Sự cố</span><strong><?php echo esc_html( $data['usage_count'] . ' lần • Sự cố: ' . $data['incident_count'] ); ?></strong></div>
 				</div>
 			<?php endif; ?>
 
@@ -535,105 +574,26 @@ add_action( 'template_redirect', 'summitpro_lab_public_serial_lookup_page', 0 );
 function summitpro_lab_passport_shortcode() {
 	summitpro_lab_enqueue_assets();
 
-	$ppe_items = array();
-	$acc_items = array();
-
-	if ( function_exists( 'wc_get_products' ) ) {
-		$all_prods = wc_get_products(
-			array(
-				'status'  => 'publish',
-				'limit'   => -1,
-				'orderby' => 'title',
-				'order'   => 'ASC',
-			)
-		);
-		foreach ( $all_prods as $p ) {
-			if ( ! $p instanceof WC_Product ) {
-				continue;
-			}
-			$class = summitpro_lab_classify_passport_product( $p );
-			$entry = array(
-				'id'       => $p->get_id(),
-				'name'     => $p->get_name(),
-				'std'      => $class['safety_std'],
-				'category' => $class['category'],
-				'warranty' => $class['default_warranty'],
-			);
-			if ( 'ppe' === $class['category'] ) {
-				$ppe_items[] = $entry;
-			} else {
-				$acc_items[] = $entry;
-			}
-		}
-	}
-
 	$prefill_serial = isset( $_GET['serial'] ) ? strtoupper( sanitize_text_field( wp_unslash( $_GET['serial'] ) ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 
 	ob_start();
 	?>
-	<section class="sp-lab-card" id="summitpro-passport-app" data-prefill-serial="<?php echo esc_attr( $prefill_serial ); ?>">
+	<section class="sp-lab-card sp-pass-single-wrap" id="summitpro-passport-app" data-prefill-serial="<?php echo esc_attr( $prefill_serial ); ?>">
 		<div class="sp-lab-head">
 			<span class="sp-lab-badge">GEAR SAFETY PASSPORT</span>
-			<h3>Hộ Chiếu Thiết Bị An Toàn &amp; Nhắc Kiểm Định UIAA/CE</h3>
-			<p>Tra cứu / Quét QR mã Serial, quản lý thời hạn bảo hành, lịch kiểm định định kỳ PPE (+6 tháng) và ghi nhận nhật ký sử dụng.</p>
+			<h3>Xác Thực Chính Hãng &amp; Kiểm Định Thiết Bị UIAA/CE</h3>
+			<p>Nhập mã Serial hoặc quét mã QR trên thiết bị để xác thực hàng chính hãng SummitPro, kiểm tra thời hạn bảo hành còn lại và lịch kiểm định an toàn.</p>
 		</div>
 
-		<div class="sp-lab-passport-cols">
-			<div class="sp-lab-subpanel">
-				<h4>1. Tra cứu &amp; Quét mã QR</h4>
-				<div class="sp-lab-inline-form">
-					<input type="text" id="sp-pass-lookup-input" value="<?php echo esc_attr( $prefill_serial ); ?>" placeholder="Nhập mã Serial (VD: SP-PASS-XXXXXX)">
-					<button type="button" class="sp-lab-btn-secondary" id="sp-pass-lookup-btn">Tra cứu</button>
-					<button type="button" class="sp-lab-btn-secondary" id="sp-pass-scan-btn">📷 Quét QR</button>
-				</div>
-				<div id="sp-pass-scan-notice" class="sp-pass-notice" hidden></div>
-				<div id="sp-pass-result" class="sp-pass-card-view"></div>
+		<div class="sp-lab-subpanel sp-pass-single-col">
+			<h4>Tra cứu &amp; Quét mã QR xác thực</h4>
+			<div class="sp-lab-inline-form">
+				<input type="text" id="sp-pass-lookup-input" value="<?php echo esc_attr( $prefill_serial ); ?>" placeholder="Nhập mã Serial (VD: SP-PASS-XXXXXX)">
+				<button type="button" class="sp-lab-btn-primary" id="sp-pass-lookup-btn">Tra cứu</button>
+				<button type="button" class="sp-lab-btn-secondary" id="sp-pass-scan-btn">📷 Quét QR</button>
 			</div>
-
-			<div class="sp-lab-subpanel">
-				<h4>2. Cấp Hộ chiếu mới cho Thiết bị</h4>
-				<label class="sp-lab-field">
-					<span>Chọn thiết bị trong danh mục SummitPro</span>
-					<select id="sp-pass-product">
-						<?php if ( ! empty( $ppe_items ) ) : ?>
-							<optgroup label="Thiết bị bảo hộ PPE (Bắt buộc kiểm định UIAA/CE)">
-								<?php foreach ( $ppe_items as $item ) : ?>
-									<option value="<?php echo esc_attr( $item['id'] ); ?>" data-cat="ppe" data-warranty="<?php echo esc_attr( $item['warranty'] ); ?>">
-										<?php echo esc_html( $item['name'] . ' [' . $item['std'] . ']' ); ?>
-									</option>
-								<?php endforeach; ?>
-							</optgroup>
-						<?php endif; ?>
-						<?php if ( ! empty( $acc_items ) ) : ?>
-							<optgroup label="Trang phục &amp; Phụ kiện (Lưu bảo hành &amp; ngày mua)">
-								<?php foreach ( $acc_items as $item ) : ?>
-									<option value="<?php echo esc_attr( $item['id'] ); ?>" data-cat="accessory" data-warranty="<?php echo esc_attr( $item['warranty'] ); ?>">
-										<?php echo esc_html( $item['name'] ); ?>
-									</option>
-								<?php endforeach; ?>
-							</optgroup>
-						<?php endif; ?>
-					</select>
-				</label>
-
-				<div class="sp-pass-form-grid">
-					<label class="sp-lab-field">
-						<span>Ngày sản xuất / Mua hàng</span>
-						<input type="date" id="sp-pass-mfg" value="<?php echo esc_attr( gmdate( 'Y-m-d' ) ); ?>">
-					</label>
-					<label class="sp-lab-field">
-						<span>Thời hạn bảo hành</span>
-						<select id="sp-pass-warranty">
-							<option value="6">6 tháng</option>
-							<option value="12">12 tháng</option>
-							<option value="24" selected>24 tháng (Chuẩn PPE)</option>
-							<option value="36">36 tháng</option>
-						</select>
-					</label>
-				</div>
-
-				<button type="button" class="sp-lab-btn-primary" id="sp-pass-create-btn">🪪 Cấp mã Serial &amp; QR kiểm định</button>
-			</div>
+			<div id="sp-pass-scan-notice" class="sp-pass-notice" hidden></div>
+			<div id="sp-pass-result" class="sp-pass-card-view"></div>
 		</div>
 
 		<!-- Modal Quét QR bằng Camera -->

@@ -284,7 +284,13 @@ html[data-summit-theme="light"] .sp-lab-pin-item {
   border-color: #fed7aa;
   color: #0f2436 !important;
 }
-/* Gear Safety Passport nâng cấp */
+/* Gear Safety Passport nâng cấp (1 cột rộng rãi) */
+.sp-pass-single-wrap {
+  max-width: 100%;
+}
+.sp-pass-single-col {
+  width: 100%;
+}
 .sp-pass-form-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;

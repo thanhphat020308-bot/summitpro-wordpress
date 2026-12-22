@@ -240,19 +240,28 @@
     function renderPassport(row) {
       if (!resEl) return;
       if (!row || row.error) {
-        resEl.innerHTML = '<div class="sp-pass-result-card"><p style="color:#f87171;margin:0;">' + esc((row && row.error) || 'Không có dữ liệu.') + '</p></div>';
+        resEl.innerHTML =
+          '<div class="sp-pass-result-card">' +
+            '<div class="sp-pass-status-badge is-danger">🚫 Không tìm thấy / Cảnh báo mã giả</div>' +
+            '<p style="margin:6px 0 0;">' + esc((row && row.error) || 'Mã Serial này không tồn tại trên hệ thống SummitPro. Vui lòng kiểm tra lại tem chống giả.') + '</p>' +
+          '</div>';
         return;
       }
 
       var statusClass = row.status_code === 'danger' ? 'is-danger' : (row.status_code === 'warning' ? 'is-warning' : 'is-safe');
       var statusIcon = row.status_code === 'danger' ? '🛑 ' : (row.status_code === 'warning' ? '⚠️ ' : '✅ ');
-      var daysTxt = Number(row.warranty_days_left) >= 0 ? ('còn ' + row.warranty_days_left + ' ngày') : 'đã hết hạn';
+      var authBadge = row.auth_badge || (row.status_code === 'safe' ? 'Chính hãng — Đã xác thực' : 'Cần đối chiếu / Kiểm định lại');
+      var remainTxt = row.warranty_remain_txt || (Number(row.warranty_days_left) >= 0 ? ('Còn ' + row.warranty_days_left + ' ngày') : 'Đã hết hạn');
       var inspectHtml = row.next_inspect_date
-        ? '<div class="sp-pass-meta-cell"><span>Kiểm định tiếp theo (+6 tháng)</span><strong>' + esc(row.next_inspect_date) + '</strong></div>'
-        : '<div class="sp-pass-meta-cell"><span>Chuẩn kiểm định</span><strong>' + esc(row.safety_std || 'Standard Outdoor') + '</strong></div>';
+        ? '<div class="sp-pass-meta-cell"><span>Kiểm định định kỳ (+6 tháng)</span><strong>' + esc(row.next_inspect_date) + '</strong></div>'
+        : '<div class="sp-pass-meta-cell"><span>Chuẩn an toàn</span><strong>' + esc(row.safety_std || 'Standard Outdoor') + '</strong></div>';
 
       var qrUrl = row.public_url || (window.location.origin + '/gear-lab/?serial=' + encodeURIComponent(row.serial_code));
       var qrSvg = buildRealQrSvg(qrUrl, row.qr_svg);
+
+      var viewProdBtn = row.product_url
+        ? '<a class="sp-lab-btn-primary" style="text-decoration:none;" href="' + esc(row.product_url) + '">Xem sản phẩm →</a>'
+        : '';
 
       var logButtons = row.can_log
         ? '<button type="button" class="sp-lab-btn-secondary" data-pass-log="usage" data-serial="' + esc(row.serial_code) + '">+1 Lần dùng</button>' +
@@ -267,22 +276,25 @@
               '<div>' +
                 '<span class="sp-pass-cat-pill">' + esc(row.category_label || 'PPE') + '</span>' +
                 '<div><strong>' + esc(row.product_name) + '</strong></div>' +
-                '<div style="font-size:12px;margin-top:2px;">Serial: <code>' + esc(row.serial_code) + '</code> • ' + esc(row.safety_std || '') + '</div>' +
+                '<div style="font-size:12px;margin-top:2px;">Serial: <code>' + esc(row.serial_code) + '</code> &bull; SKU: <code>' + esc(row.sku || 'N/A') + '</code></div>' +
               '</div>' +
             '</div>' +
             '<div class="sp-pass-qr-box" id="sp-pass-qr-box">' + qrSvg + '</div>' +
           '</div>' +
-          '<div class="sp-pass-status-badge ' + statusClass + '">' + statusIcon + esc(row.status_label) + '</div>' +
+          '<div class="sp-pass-status-badge ' + statusClass + '">' + statusIcon + '<strong>' + esc(authBadge) + '</strong> &mdash; ' + esc(row.status_label) + '</div>' +
           '<div class="sp-pass-meta-grid">' +
-            '<div class="sp-pass-meta-cell"><span>Ngày sản xuất / Mua hàng</span><strong>' + esc(row.mfg_date) + '</strong></div>' +
-            '<div class="sp-pass-meta-cell"><span>Hạn bảo hành (' + esc(row.warranty_months) + ' tháng)</span><strong>' + esc(row.warranty_end_date) + ' (' + esc(daysTxt) + ')</strong></div>' +
+            '<div class="sp-pass-meta-cell"><span>Chuẩn an toàn &amp; Trọng lượng</span><strong>' + esc((row.safety_std || 'Standard Outdoor') + ' • ' + (row.weight || 'Theo NSX')) + '</strong></div>' +
+            '<div class="sp-pass-meta-cell"><span>Chất liệu / Màu / Size</span><strong>' + esc(row.specs_summary || 'Tiêu chuẩn hãng') + '</strong></div>' +
+            '<div class="sp-pass-meta-cell"><span>Ngày sản xuất / Kích hoạt</span><strong>' + esc(row.mfg_date) + '</strong></div>' +
+            '<div class="sp-pass-meta-cell"><span>Bảo hành (' + esc(row.warranty_months) + ' tháng): ' + esc(row.warranty_end_date) + '</span><strong>' + esc(remainTxt) + '</strong></div>' +
             inspectHtml +
-            '<div class="sp-pass-meta-cell"><span>Nhật ký sử dụng</span><strong>' + esc(row.usage_count) + ' lần • Sự cố: ' + esc(row.incident_count) + '</strong></div>' +
+            '<div class="sp-pass-meta-cell"><span>Nhật ký sử dụng &amp; Sự cố</span><strong>' + esc(row.usage_count) + ' lần dùng • Sự cố: ' + esc(row.incident_count) + '</strong></div>' +
           '</div>' +
           '<div class="sp-pass-actions">' +
-            logButtons +
+            viewProdBtn +
+            '<button type="button" class="sp-lab-btn-secondary" data-pass-print="1">🖨 In / Lưu biên bản kiểm định</button>' +
             '<button type="button" class="sp-lab-btn-secondary" data-pass-download-qr="1">⬇ Tải ảnh QR (PNG)</button>' +
-            '<button type="button" class="sp-lab-btn-secondary" data-pass-print="1">🖨 In thẻ</button>' +
+            logButtons +
           '</div>' +
         '</div>';
 
@@ -299,17 +311,30 @@
 
     function performLookup(serialVal) {
       var s = (serialVal || (lookupIn ? lookupIn.value : '')).trim().toUpperCase();
-      if (!s || !cfg.restUrl) return;
+      if (!s) {
+        showScanNotice('Vui lòng nhập mã Serial (VD: SP-PASS-XXXXXX) hoặc bấm Quét QR.');
+        if (lookupIn) lookupIn.focus();
+        return;
+      }
+      if (!cfg.restUrl) return;
       if (lookupIn) lookupIn.value = s;
       showScanNotice('');
       fetch(cfg.restUrl + '/passport/lookup?serial=' + encodeURIComponent(s))
         .then(function (r) { return r.json(); })
         .then(renderPassport)
-        .catch(function () { renderPassport({ error: 'Lỗi tra cứu Serial.' }); });
+        .catch(function () { renderPassport({ error: 'Lỗi kết nối tra cứu Serial.' }); });
     }
 
     if (lookupBtn) {
       lookupBtn.addEventListener('click', function () { performLookup(); });
+    }
+    if (lookupIn) {
+      lookupIn.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          performLookup();
+        }
+      });
     }
 
     if (createBtn) {
