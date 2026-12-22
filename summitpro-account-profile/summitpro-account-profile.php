@@ -449,30 +449,15 @@ function summitpro_profile_dashboard_links() {
 			<span class="summitpro-stat-lbl">🛒 Giá trị giỏ hàng</span>
 			<strong class="summitpro-stat-val"><?php echo esc_html( $cart_total ); ?></strong>
 		</a>
-		<a class="summitpro-stat-card" href="<?php echo esc_url( $edit_url ); ?>">
-			<span class="summitpro-stat-lbl">📏 Thông số thể chất</span>
-			<strong class="summitpro-stat-val">
-				<?php
-				echo ( $h || $w || $eu )
-					? esc_html( ( $h ?: '--' ) . 'cm / ' . ( $w ?: '--' ) . 'kg / EU ' . ( $eu ?: '--' ) )
-					: 'Chưa cập nhật';
-				?>
-			</strong>
-		</a>
-		<a class="summitpro-stat-card" href="<?php echo esc_url( $pass_url ); ?>">
-			<span class="summitpro-stat-lbl">🛡️ Hộ chiếu Thiết bị</span>
-			<strong class="summitpro-stat-val"><?php echo esc_html( (string) $pass_count ); ?> thiết bị</strong>
-		</a>
 	</div>
 
 	<div class="summitpro-profile-dash-card">
 		<div class="summitpro-profile-dash-info">
-			<strong>Quản lý hồ sơ &amp; Thiết bị an toàn UIAA/CE</strong>
-			<span>Cập nhật thông tin tài khoản hoặc tra cứu/quét QR hộ chiếu thiết bị của bạn.</span>
+			<strong>Quản lý hồ sơ tài khoản SummitPro</strong>
+			<span>Cập nhật thông tin liên hệ và mật khẩu bảo mật cho tài khoản của bạn.</span>
 		</div>
 		<div class="summitpro-profile-dash-actions">
-			<a class="button" href="<?php echo esc_url( $edit_url ); ?>">Cập nhật hồ sơ</a>
-			<a class="button summitpro-profile-passport-btn" href="<?php echo esc_url( $pass_url ); ?>">🛡️ Gear Safety Passport</a>
+			<a class="button summitpro-profile-passport-btn" href="<?php echo esc_url( $edit_url ); ?>">Cập nhật hồ sơ →</a>
 		</div>
 	</div>
 
