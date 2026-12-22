@@ -167,6 +167,22 @@
     compute();
   }
 
+  function loadExternalScriptOnce(id, src) {
+    return new Promise(function (resolve, reject) {
+      if (document.getElementById(id)) {
+        resolve();
+        return;
+      }
+      var s = document.createElement('script');
+      s.id = id;
+      s.src = src;
+      s.async = true;
+      s.onload = resolve;
+      s.onerror = reject;
+      document.head.appendChild(s);
+    });
+  }
+
   function initPassportApp() {
     var app = document.getElementById('summitpro-passport-app');
     if (!app) return;
@@ -174,79 +190,326 @@
     var cfg = window.summitProLabConfig || {};
     var lookupIn = document.getElementById('sp-pass-lookup-input');
     var lookupBtn = document.getElementById('sp-pass-lookup-btn');
+    var scanBtn = document.getElementById('sp-pass-scan-btn');
+    var scanNotice = document.getElementById('sp-pass-scan-notice');
     var createBtn = document.getElementById('sp-pass-create-btn');
     var prodSel = document.getElementById('sp-pass-product');
     var mfgIn = document.getElementById('sp-pass-mfg');
+    var warSel = document.getElementById('sp-pass-warranty');
     var resEl = document.getElementById('sp-pass-result');
+
+    var modalEl = document.getElementById('sp-pass-qr-modal');
+    var scanCloseBtn = document.getElementById('sp-pass-scan-close');
+    var videoEl = document.getElementById('sp-pass-video');
+    var modalStatus = document.getElementById('sp-pass-modal-status');
+    var mediaStream = null;
+    var scanRafId = 0;
+
+    if (prodSel && warSel) {
+      prodSel.addEventListener('change', function () {
+        var opt = prodSel.options[prodSel.selectedIndex];
+        var w = opt ? opt.getAttribute('data-warranty') : '';
+        if (w) warSel.value = w;
+      });
+    }
+
+    function showScanNotice(msg) {
+      if (!scanNotice) return;
+      if (!msg) {
+        scanNotice.hidden = true;
+        scanNotice.textContent = '';
+      } else {
+        scanNotice.hidden = false;
+        scanNotice.textContent = msg;
+      }
+    }
+
+    function buildRealQrSvg(text, fallbackSvg) {
+      try {
+        if (typeof window.qrcode === 'function') {
+          var qr = window.qrcode(0, 'M');
+          qr.addData(text);
+          qr.make();
+          var svgStr = qr.createSvgTag({ cellSize: 4, margin: 3 });
+          return svgStr.replace('<svg ', '<svg class="sp-lab-qr-svg" aria-label="QR ' + esc(text) + '" ');
+        }
+      } catch (e) {}
+      return fallbackSvg || '';
+    }
 
     function renderPassport(row) {
       if (!resEl) return;
       if (!row || row.error) {
-        resEl.innerHTML = '<p style="color:#f87171;">' + esc((row && row.error) || 'Không có dữ liệu.') + '</p>';
+        resEl.innerHTML = '<div class="sp-pass-result-card"><p style="color:#f87171;margin:0;">' + esc((row && row.error) || 'Không có dữ liệu.') + '</p></div>';
         return;
       }
-      var statusLabel = row.safety_status === 'verified' ? '✅ Đạt chuẩn an toàn' :
-        (row.safety_status === 'due_soon' ? '⚠️ Sắp đến hạn kiểm định' : '🛑 Cần ngừng dùng & kiểm định');
+
+      var statusClass = row.status_code === 'danger' ? 'is-danger' : (row.status_code === 'warning' ? 'is-warning' : 'is-safe');
+      var statusIcon = row.status_code === 'danger' ? '🛑 ' : (row.status_code === 'warning' ? '⚠️ ' : '✅ ');
+      var daysTxt = Number(row.warranty_days_left) >= 0 ? ('còn ' + row.warranty_days_left + ' ngày') : 'đã hết hạn';
+      var inspectHtml = row.next_inspect_date
+        ? '<div class="sp-pass-meta-cell"><span>Kiểm định tiếp theo (+6 tháng)</span><strong>' + esc(row.next_inspect_date) + '</strong></div>'
+        : '<div class="sp-pass-meta-cell"><span>Chuẩn kiểm định</span><strong>' + esc(row.safety_std || 'Standard Outdoor') + '</strong></div>';
+
+      var qrUrl = row.public_url || (window.location.origin + '/gear-lab/?serial=' + encodeURIComponent(row.serial_code));
+      var qrSvg = buildRealQrSvg(qrUrl, row.qr_svg);
+
+      var logButtons = row.can_log
+        ? '<button type="button" class="sp-lab-btn-secondary" data-pass-log="usage" data-serial="' + esc(row.serial_code) + '">+1 Lần dùng</button>' +
+          '<button type="button" class="sp-lab-btn-secondary sp-pass-btn-danger" data-pass-log="incident" data-serial="' + esc(row.serial_code) + '">Báo cáo sự cố rơi ngã</button>'
+        : '';
 
       resEl.innerHTML =
-        '<div class="sp-lab-qr-wrap">' + (row.qr_svg || '') +
-          '<div><strong>' + esc(row.product_name) + '</strong><div>Serial: <code>' + esc(row.serial_code) + '</code></div><div>Trạng thái: <strong>' + esc(statusLabel) + '</strong></div></div>' +
-        '</div>' +
-        '<div>NSX: ' + esc(row.mfg_date) + ' • Hạn kiểm định tiếp theo: <strong>' + esc(row.next_inspect_date) + '</strong></div>' +
-        '<div>Số lần sử dụng: <strong>' + esc(row.usage_count) + '</strong> • Sự cố: <strong>' + esc(row.incident_count) + '</strong></div>' +
-        '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">' +
-          '<button type="button" class="sp-lab-btn-secondary" data-pass-log="usage" data-serial="' + esc(row.serial_code) + '">+1 Lần sử dụng</button>' +
-          '<button type="button" class="sp-lab-btn-secondary" data-pass-log="incident" data-serial="' + esc(row.serial_code) + '">Báo cáo sự cố / rơi ngã</button>' +
+        '<div class="sp-pass-result-card" id="sp-pass-printable-card" data-serial="' + esc(row.serial_code) + '" data-name="' + esc(row.product_name) + '">' +
+          '<div class="sp-pass-result-top">' +
+            '<div class="sp-pass-prod-box">' +
+              (row.product_image ? '<img class="sp-pass-thumb" src="' + esc(row.product_image) + '" alt="' + esc(row.product_name) + '">' : '') +
+              '<div>' +
+                '<span class="sp-pass-cat-pill">' + esc(row.category_label || 'PPE') + '</span>' +
+                '<div><strong>' + esc(row.product_name) + '</strong></div>' +
+                '<div style="font-size:12px;margin-top:2px;">Serial: <code>' + esc(row.serial_code) + '</code> • ' + esc(row.safety_std || '') + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="sp-pass-qr-box" id="sp-pass-qr-box">' + qrSvg + '</div>' +
+          '</div>' +
+          '<div class="sp-pass-status-badge ' + statusClass + '">' + statusIcon + esc(row.status_label) + '</div>' +
+          '<div class="sp-pass-meta-grid">' +
+            '<div class="sp-pass-meta-cell"><span>Ngày sản xuất / Mua hàng</span><strong>' + esc(row.mfg_date) + '</strong></div>' +
+            '<div class="sp-pass-meta-cell"><span>Hạn bảo hành (' + esc(row.warranty_months) + ' tháng)</span><strong>' + esc(row.warranty_end_date) + ' (' + esc(daysTxt) + ')</strong></div>' +
+            inspectHtml +
+            '<div class="sp-pass-meta-cell"><span>Nhật ký sử dụng</span><strong>' + esc(row.usage_count) + ' lần • Sự cố: ' + esc(row.incident_count) + '</strong></div>' +
+          '</div>' +
+          '<div class="sp-pass-actions">' +
+            logButtons +
+            '<button type="button" class="sp-lab-btn-secondary" data-pass-download-qr="1">⬇ Tải ảnh QR (PNG)</button>' +
+            '<button type="button" class="sp-lab-btn-secondary" data-pass-print="1">🖨 In thẻ</button>' +
+          '</div>' +
         '</div>';
+
+      // Nâng cấp QR SVG chuẩn nếu qrcode-generator chưa kịp tải
+      if (typeof window.qrcode !== 'function') {
+        loadExternalScriptOnce('sp-qrcode-gen-lib', 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js')
+          .then(function () {
+            var box = document.getElementById('sp-pass-qr-box');
+            if (box) box.innerHTML = buildRealQrSvg(qrUrl, row.qr_svg);
+          })
+          .catch(function () {});
+      }
+    }
+
+    function performLookup(serialVal) {
+      var s = (serialVal || (lookupIn ? lookupIn.value : '')).trim().toUpperCase();
+      if (!s || !cfg.restUrl) return;
+      if (lookupIn) lookupIn.value = s;
+      showScanNotice('');
+      fetch(cfg.restUrl + '/passport/lookup?serial=' + encodeURIComponent(s))
+        .then(function (r) { return r.json(); })
+        .then(renderPassport)
+        .catch(function () { renderPassport({ error: 'Lỗi tra cứu Serial.' }); });
     }
 
     if (lookupBtn) {
-      lookupBtn.addEventListener('click', function () {
-        var s = lookupIn ? lookupIn.value.trim() : '';
-        if (!s || !cfg.restUrl) return;
-        fetch(cfg.restUrl + '/passport/lookup?serial=' + encodeURIComponent(s))
-          .then(function (r) { return r.json(); })
-          .then(renderPassport)
-          .catch(function () { renderPassport({ error: 'Lỗi tra cứu Serial.' }); });
-      });
+      lookupBtn.addEventListener('click', function () { performLookup(); });
     }
 
     if (createBtn) {
       createBtn.addEventListener('click', function () {
         if (!cfg.restUrl) return;
+        createBtn.disabled = true;
         fetch(cfg.restUrl + '/passport/register', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': cfg.nonce || '' },
           body: JSON.stringify({
             product_id: prodSel ? prodSel.value : 0,
-            mfg_date: mfgIn ? mfgIn.value : ''
+            mfg_date: mfgIn ? mfgIn.value : '',
+            warranty_months: warSel ? warSel.value : 24
           })
         })
         .then(function (r) { return r.json(); })
         .then(function (data) {
+          createBtn.disabled = false;
           if (data && data.serial_code && lookupIn) lookupIn.value = data.serial_code;
           renderPassport(data);
         })
-        .catch(function () { renderPassport({ error: 'Không thể cấp hộ chiếu mới.' }); });
+        .catch(function () {
+          createBtn.disabled = false;
+          renderPassport({ error: 'Không thể cấp hộ chiếu mới.' });
+        });
       });
     }
 
     if (resEl) {
       resEl.addEventListener('click', function (e) {
         var btn = e.target.closest('[data-pass-log]');
-        if (!btn || !cfg.restUrl) return;
-        fetch(cfg.restUrl + '/passport/log', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': cfg.nonce || '' },
-          body: JSON.stringify({
-            serial: btn.getAttribute('data-serial'),
-            event_type: btn.getAttribute('data-pass-log')
+        if (btn && cfg.restUrl) {
+          fetch(cfg.restUrl + '/passport/log', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': cfg.nonce || '' },
+            body: JSON.stringify({
+              serial: btn.getAttribute('data-serial'),
+              event_type: btn.getAttribute('data-pass-log')
+            })
           })
-        })
-        .then(function (r) { return r.json(); })
-        .then(renderPassport)
-        .catch(function () {});
+          .then(function (r) { return r.json(); })
+          .then(renderPassport)
+          .catch(function () {});
+          return;
+        }
+
+        var dlBtn = e.target.closest('[data-pass-download-qr]');
+        if (dlBtn) {
+          var card = document.getElementById('sp-pass-printable-card');
+          var svgEl = card ? card.querySelector('.sp-lab-qr-svg') : null;
+          if (!svgEl) return;
+          var serialTxt = card.getAttribute('data-serial') || 'SP-PASS';
+          var nameTxt = card.getAttribute('data-name') || 'SummitPro Gear';
+          var svgXml = new XMLSerializer().serializeToString(svgEl);
+          var img = new Image();
+          img.onload = function () {
+            var canvas = document.createElement('canvas');
+            canvas.width = 360;
+            canvas.height = 420;
+            var ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 50, 24, 260, 260);
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold 20px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(serialTxt, 180, 322);
+            ctx.fillStyle = '#475569';
+            ctx.font = '14px sans-serif';
+            ctx.fillText(nameTxt.slice(0, 38), 180, 354);
+            ctx.fillStyle = '#ff6b1a';
+            ctx.font = 'bold 12px sans-serif';
+            ctx.fillText('SUMMITPRO GEAR SAFETY PASSPORT', 180, 388);
+            var a = document.createElement('a');
+            a.download = serialTxt + '-QR.png';
+            a.href = canvas.toDataURL('image/png');
+            a.click();
+          };
+          img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgXml);
+          return;
+        }
+
+        var printBtn = e.target.closest('[data-pass-print]');
+        if (printBtn) {
+          var pCard = document.getElementById('sp-pass-printable-card');
+          if (!pCard) return;
+          var w = window.open('', '_blank', 'width=520,height=640');
+          if (!w) return;
+          w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>In Hộ Chiếu Thiết Bị</title><style>body{font-family:system-ui,sans-serif;padding:20px;color:#0f172a}.sp-pass-actions{display:none!important}.sp-pass-meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.sp-pass-meta-cell{border:1px solid #cbd5e1;padding:8px;border-radius:6px}.sp-pass-thumb{width:56px;height:56px;object-fit:contain}</style></head><body>' + pCard.outerHTML + '</body></html>');
+          w.document.close();
+          setTimeout(function () { w.focus(); w.print(); }, 250);
+        }
       });
+    }
+
+    function stopCamera() {
+      if (scanRafId) { cancelAnimationFrame(scanRafId); scanRafId = 0; }
+      if (mediaStream) {
+        mediaStream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} });
+        mediaStream = null;
+      }
+      if (videoEl) videoEl.srcObject = null;
+      if (modalEl) modalEl.hidden = true;
+    }
+
+    function extractSerialFromQr(raw) {
+      var str = String(raw || '').trim();
+      var m = str.match(/serial=([A-Z0-9\-]+)/i);
+      if (m && m[1]) return m[1].toUpperCase();
+      var m2 = str.match(/(SP-[A-Z0-9\-]{4,40})/i);
+      return m2 ? m2[1].toUpperCase() : str.toUpperCase();
+    }
+
+    if (scanCloseBtn) scanCloseBtn.addEventListener('click', stopCamera);
+
+    if (scanBtn) {
+      scanBtn.addEventListener('click', function () {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showScanNotice('Trình duyệt hoặc thiết bị này không hỗ trợ camera. Vui lòng nhập mã Serial trực tiếp vào ô bên trên.');
+          if (lookupIn) lookupIn.focus();
+          return;
+        }
+        showScanNotice('');
+        if (modalEl) modalEl.hidden = false;
+        if (modalStatus) modalStatus.textContent = 'Đang xin quyền truy cập camera...';
+
+        navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+          .then(function (stream) {
+            mediaStream = stream;
+            if (videoEl) {
+              videoEl.srcObject = stream;
+              videoEl.play();
+            }
+            if (modalStatus) modalStatus.textContent = 'Đang quét mã QR...';
+
+            var hasNative = typeof window.BarcodeDetector === 'function';
+            var detector = hasNative ? new window.BarcodeDetector({ formats: ['qr_code'] }) : null;
+            var canvas = document.createElement('canvas');
+            var ctx = canvas.getContext('2d');
+
+            var startLoop = function () {
+              var tick = function () {
+                if (!mediaStream || !videoEl || videoEl.readyState < 2) {
+                  scanRafId = requestAnimationFrame(tick);
+                  return;
+                }
+                if (detector) {
+                  detector.detect(videoEl).then(function (codes) {
+                    if (codes && codes.length > 0 && codes[0].rawValue) {
+                      var serial = extractSerialFromQr(codes[0].rawValue);
+                      stopCamera();
+                      performLookup(serial);
+                    } else if (mediaStream) {
+                      scanRafId = requestAnimationFrame(tick);
+                    }
+                  }).catch(function () {
+                    if (mediaStream) scanRafId = requestAnimationFrame(tick);
+                  });
+                } else if (typeof window.jsQR === 'function') {
+                  canvas.width = videoEl.videoWidth || 320;
+                  canvas.height = videoEl.videoHeight || 240;
+                  ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
+                  var imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                  var code = window.jsQR(imgData.data, imgData.width, imgData.height);
+                  if (code && code.data) {
+                    var serial2 = extractSerialFromQr(code.data);
+                    stopCamera();
+                    performLookup(serial2);
+                    return;
+                  }
+                  scanRafId = requestAnimationFrame(tick);
+                }
+              };
+              scanRafId = requestAnimationFrame(tick);
+            };
+
+            if (hasNative) {
+              startLoop();
+            } else {
+              loadExternalScriptOnce('sp-jsqr-lib', 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js')
+                .then(startLoop)
+                .catch(function () {
+                  stopCamera();
+                  showScanNotice('Không thể tải bộ đọc QR camera. Vui lòng nhập mã Serial trực tiếp.');
+                  if (lookupIn) lookupIn.focus();
+                });
+            }
+          })
+          .catch(function () {
+            stopCamera();
+            showScanNotice('Không thể mở camera (bạn đã từ chối quyền hoặc máy không có webcam). Vui lòng nhập mã Serial vào ô tra cứu.');
+            if (lookupIn) lookupIn.focus();
+          });
+      });
+    }
+
+    // Tự tra cứu nếu có ?serial= sẵn trên URL
+    var prefill = app.getAttribute('data-prefill-serial') || '';
+    if (prefill) {
+      performLookup(prefill);
     }
   }
 

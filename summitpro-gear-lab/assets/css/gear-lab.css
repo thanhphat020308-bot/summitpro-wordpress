@@ -284,10 +284,190 @@ html[data-summit-theme="light"] .sp-lab-pin-item {
   border-color: #fed7aa;
   color: #0f2436 !important;
 }
+/* Gear Safety Passport nâng cấp */
+.sp-pass-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.sp-pass-notice {
+  margin: 0 0 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  color: #fde68a;
+}
+html[data-summit-theme="light"] .sp-pass-notice {
+  color: #92400e;
+  background: #fef3c7;
+}
+.sp-pass-result-card {
+  border-radius: 14px;
+  padding: 14px;
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+}
+html[data-summit-theme="light"] .sp-pass-result-card {
+  background: #ffffff;
+  border-color: #cbd5e1;
+}
+.sp-pass-result-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.sp-pass-prod-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+}
+.sp-pass-thumb {
+  width: 60px;
+  height: 60px;
+  border-radius: 10px;
+  object-fit: contain;
+  background: #ffffff;
+  padding: 3px;
+  flex-shrink: 0;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+}
+.sp-pass-cat-pill {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(255, 107, 26, 0.18);
+  color: #fdba74;
+  margin-bottom: 4px;
+}
+html[data-summit-theme="light"] .sp-pass-cat-pill {
+  color: #c2410c;
+  background: #ffedd5;
+}
+.sp-pass-status-badge {
+  margin: 10px 0;
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-weight: 800;
+  font-size: 13px;
+}
+.sp-pass-status-badge.is-safe { background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.5); color: #6ee7b7; }
+.sp-pass-status-badge.is-warning { background: rgba(245, 158, 11, 0.18); border: 1px solid rgba(245, 158, 11, 0.55); color: #fde68a; }
+.sp-pass-status-badge.is-danger { background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.6); color: #fca5a5; }
+html[data-summit-theme="light"] .sp-pass-status-badge.is-safe { color: #047857; }
+html[data-summit-theme="light"] .sp-pass-status-badge.is-warning { color: #b45309; }
+html[data-summit-theme="light"] .sp-pass-status-badge.is-danger { color: #b91c1c; }
+
+.sp-pass-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 10px 0;
+}
+.sp-pass-meta-cell {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 12.5px;
+}
+html[data-summit-theme="light"] .sp-pass-meta-cell {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+}
+.sp-pass-meta-cell span {
+  display: block;
+  font-size: 11px;
+  color: #94a3b8;
+}
+.sp-pass-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.sp-pass-btn-danger {
+  border-color: rgba(239, 68, 68, 0.55) !important;
+  color: #fca5a5 !important;
+}
+html[data-summit-theme="light"] .sp-pass-btn-danger {
+  color: #dc2626 !important;
+  background: #fef2f2 !important;
+}
+
+.sp-pass-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: rgba(2, 6, 23, 0.78);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.sp-pass-modal[hidden] { display: none !important; }
+.sp-pass-modal-box {
+  width: 100%;
+  max-width: 420px;
+  background: #0f2030;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 16px;
+  padding: 16px;
+  color: #f8fafc;
+}
+html[data-summit-theme="light"] .sp-pass-modal-box {
+  background: #ffffff;
+  color: #0f172a;
+}
+.sp-pass-modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.sp-pass-video-wrap {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: #020617;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 2px solid #ff6b1a;
+}
+.sp-pass-video-wrap video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.sp-pass-modal-hint {
+  margin: 10px 0 0;
+  font-size: 12.5px;
+  text-align: center;
+  color: #94a3b8;
+}
+
 @media (max-width: 768px) {
   .sp-lab-controls,
   .sp-lab-controls--4,
-  .sp-lab-summary {
+  .sp-lab-summary,
+  .sp-pass-form-grid,
+  .sp-pass-meta-grid {
     grid-template-columns: 1fr;
+  }
+  .sp-lab-inline-form {
+    flex-wrap: wrap;
+  }
+  .sp-lab-inline-form input {
+    width: 100%;
+    flex: 1 1 100%;
   }
 }

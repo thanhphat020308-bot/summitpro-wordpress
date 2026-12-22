@@ -41,17 +41,20 @@ register_deactivation_hook( __FILE__, 'summitpro_lab_deactivate' );
  * Đăng ký asset CSS/JS và chỉ tải có điều kiện trên trang sử dụng mô-đun.
  */
 function summitpro_lab_register_assets() {
+	$css_ver = SUMMITPRO_LAB_VERSION . '.' . ( file_exists( SUMMITPRO_LAB_PATH . 'assets/css/gear-lab.css' ) ? filemtime( SUMMITPRO_LAB_PATH . 'assets/css/gear-lab.css' ) : '2' );
+	$js_ver  = SUMMITPRO_LAB_VERSION . '.' . ( file_exists( SUMMITPRO_LAB_PATH . 'assets/js/gear-lab.js' ) ? filemtime( SUMMITPRO_LAB_PATH . 'assets/js/gear-lab.js' ) : '2' );
+
 	wp_register_style(
 		'summitpro-lab-css',
 		SUMMITPRO_LAB_URL . 'assets/css/gear-lab.css',
 		array(),
-		SUMMITPRO_LAB_VERSION
+		$css_ver
 	);
 	wp_register_script(
 		'summitpro-lab-js',
 		SUMMITPRO_LAB_URL . 'assets/js/gear-lab.js',
 		array(),
-		SUMMITPRO_LAB_VERSION,
+		$js_ver,
 		true
 	);
 	wp_localize_script(
