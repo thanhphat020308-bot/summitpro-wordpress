@@ -511,9 +511,9 @@
 
 
 
-/* 5. Cụm nút chuyển chế độ Sáng / Tối / Tự động (không đè lên Topbar/Showroom) */
+/* 5. Cụm nút chuyển chế độ Sáng / Tối / Tự động (gắn cố định tại 1 vị trí trên trang, không trôi theo khi cuộn) */
 .summit-theme-switcher {
-  position: fixed;
+  position: absolute;
   top: 175px;
   right: 18px;
   z-index: 9992;
@@ -570,8 +570,8 @@ html[data-summit-theme="light"] .summit-mode-btn.is-active {
 }
 @media (max-width: 900px) {
   .summit-theme-switcher {
-    top: auto;
-    bottom: 120px;
+    top: 128px;
+    bottom: auto;
     right: 10px;
   }
   .summit-mode-txt {
