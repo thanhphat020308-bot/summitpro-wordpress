@@ -361,9 +361,11 @@ $summit_combos = array(
 				<p>Mỗi combo đính kèm gợi ý trang phục &amp; thiết bị theo độ cao, thời tiết thực tế của từng ngọn núi — mở danh sách xem chi tiết hoặc Chọn Mua Combo</p>
 			</div>
 
-			<div class="summit-combos-grid">
+			<div class="summit-combos-grid" id="summit-combos-grid">
 				<?php
-				foreach ( $summit_combos as $combo_cfg ) :
+				$total_combos = count( $summit_combos );
+				foreach ( $summit_combos as $combo_idx => $combo_cfg ) :
+					$is_extra   = ( $combo_idx >= 3 );
 					$combo_post = get_page_by_path( $combo_cfg['slug'], OBJECT, 'product' );
 					$combo_prod = ( $combo_post && function_exists( 'wc_get_product' ) ) ? wc_get_product( $combo_post->ID ) : null;
 					$combo_id   = $combo_prod ? $combo_prod->get_id() : 0;
@@ -386,7 +388,7 @@ $summit_combos = array(
 						}
 					}
 					?>
-					<article class="summit-combo-card">
+					<article class="summit-combo-card<?php echo $is_extra ? ' is-extra-combo' : ''; ?>">
 						<a href="<?php echo esc_url( $combo_url ); ?>" class="summit-combo-img">
 							<img src="<?php echo esc_url( $thumb_url ); ?>" alt="<?php echo esc_attr( $combo_name ); ?>" loading="lazy" decoding="async">
 							<span class="summit-combo-badge"><?php echo esc_html( $combo_cfg['badge'] ); ?></span>
@@ -448,6 +450,86 @@ $summit_combos = array(
 					</article>
 				<?php endforeach; ?>
 			</div>
+
+			<?php if ( $total_combos > 3 ) : ?>
+				<div class="summit-combos-toggle-wrap">
+					<button type="button" class="summit-combos-toggle-btn" id="summit-combos-toggle-btn" aria-expanded="false" aria-controls="summit-combos-grid">
+						<span id="summit-combos-toggle-label">Xem thêm <?php echo esc_html( $total_combos - 3 ); ?> combo đỉnh núi khác</span>
+						<svg class="summit-combos-toggle-arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<polyline points="6 9 12 15 18 9"></polyline>
+						</svg>
+					</button>
+				</div>
+				<style>
+					.summit-combos-grid:not(.is-expanded) .summit-combo-card.is-extra-combo {
+						display: none !important;
+					}
+					.summit-combos-toggle-wrap {
+						display: flex;
+						justify-content: center;
+						margin-top: 22px;
+					}
+					.summit-combos-toggle-btn {
+						display: inline-flex;
+						align-items: center;
+						gap: 8px;
+						padding: 10px 22px;
+						border-radius: 999px;
+						border: 1px solid rgba(255, 107, 26, 0.55);
+						background: rgba(15, 32, 48, 0.85);
+						color: #f8fafc;
+						font-size: 13.5px;
+						font-weight: 700;
+						cursor: pointer;
+						transition: all 0.2s ease;
+						box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+					}
+					.summit-combos-toggle-btn:hover {
+						background: #ff6b1a;
+						border-color: #ff6b1a;
+						color: #ffffff;
+						transform: translateY(-1px);
+					}
+					.summit-combos-toggle-arrow {
+						transition: transform 0.22s ease;
+						flex-shrink: 0;
+					}
+					.summit-combos-toggle-btn[aria-expanded="true"] .summit-combos-toggle-arrow {
+						transform: rotate(180deg);
+					}
+					html[data-summit-theme="light"] .summit-combos-toggle-btn {
+						background: #ffffff;
+						color: #0f172a;
+						border-color: #cbd5e1;
+						box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+					}
+					html[data-summit-theme="light"] .summit-combos-toggle-btn:hover {
+						background: #ff6b1a;
+						border-color: #ff6b1a;
+						color: #ffffff;
+					}
+				</style>
+				<script>
+				document.addEventListener('DOMContentLoaded', function () {
+					var grid = document.getElementById('summit-combos-grid');
+					var btn = document.getElementById('summit-combos-toggle-btn');
+					var lbl = document.getElementById('summit-combos-toggle-label');
+					if (!grid || !btn || !lbl) return;
+					var moreText = lbl.textContent;
+					btn.addEventListener('click', function () {
+						var expanded = grid.classList.toggle('is-expanded');
+						btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+						lbl.textContent = expanded ? 'Thu gọn danh sách combo' : moreText;
+						if (!expanded) {
+							var sec = document.getElementById('featured-combos');
+							if (sec && sec.scrollIntoView) {
+								sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+							}
+						}
+					});
+				});
+				</script>
+			<?php endif; ?>
 		</section>
 
 		<!-- 4. SẢN PHẨM NỔI BẬT -->
