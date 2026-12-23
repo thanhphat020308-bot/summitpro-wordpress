@@ -659,3 +659,51 @@ function summitpro_clear_failed_login( $user_login, $user ) {
 	delete_transient( summitpro_login_ip_key() );
 }
 add_action( 'wp_login', 'summitpro_clear_failed_login', 10, 2 );
+
+/**
+ * 10. Hiển thị số lượng tồn kho trên trang chi tiết sản phẩm (ngay dưới giá tiền).
+ */
+function summitpro_core_render_stock_badge() {
+	global $product;
+	if ( ! $product || ! is_a( $product, 'WC_Product' ) ) {
+		return;
+	}
+	if ( $product->is_type( 'grouped' ) ) {
+		return;
+	}
+
+	$managing = $product->managing_stock();
+	$stock    = $managing ? (int) $product->get_stock_quantity() : ( $product->is_in_stock() ? 10 : 0 );
+
+	if ( ! $product->is_in_stock() || $stock <= 0 ) {
+		$cls  = 'is-out';
+		$icon = '✕';
+		$text = 'Tạm hết hàng';
+	} elseif ( $stock <= 5 ) {
+		$cls  = 'is-low';
+		$icon = '⚠';
+		$text = sprintf( 'Chỉ còn %d sản phẩm (Sắp hết hàng)', $stock );
+	} else {
+		$cls  = 'is-in';
+		$icon = '✓';
+		$text = sprintf( 'Còn %d sản phẩm trong kho', $stock );
+	}
+
+	echo '<div class="summit-stock-wrap"><span class="summit-stock-badge ' . esc_attr( $cls ) . '"><span class="summit-stock-ico" aria-hidden="true">' . esc_html( $icon ) . '</span><span>' . esc_html( $text ) . '</span></span></div>';
+}
+add_action( 'woocommerce_single_product_summary', 'summitpro_core_render_stock_badge', 15 );
+
+/**
+ * Ẩn dòng tồn kho mặc định của WooCommerce trong form thêm giỏ để tránh trùng lặp với badge ở trên.
+ *
+ * @param string     $html    HTML tồn kho mặc định.
+ * @param WC_Product $product Sản phẩm hiện tại.
+ * @return string
+ */
+function summitpro_core_filter_default_stock_html( $html, $product ) {
+	if ( is_product() && $product && ! $product->is_type( 'variation' ) ) {
+		return '';
+	}
+	return $html;
+}
+add_filter( 'woocommerce_get_stock_html', 'summitpro_core_filter_default_stock_html', 20, 2 );
