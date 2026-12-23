@@ -475,10 +475,6 @@ function summitpro_lab_layering_shortcode() {
 			<!-- CỘT TRÁI: NHÂN VẬT 2D GIẢI PHẪU NGƯỜI THẬT + THANH NHIỆT KẾ -->
 			<div class="summitpro_lab_stage_col">
 				<div class="summitpro_lab_svg_stage" id="sp-lay-svg-stage">
-					<span class="summitpro_lab_badge_360" title="Mô phỏng trực quan 2D/3D">
-						<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a9 9 0 0 1-9 9m9-9a9 9 0 0 0-9-9m9 9H3m9 9a9 9 0 0 1-9-9m9 9c1.66 0 3-4.03 3-9s-1.34-9-3-9m0 18c-1.66 0-3-4.03-3-9s1.34-9 3-9"/></svg>
-						<span>360°</span>
-					</span>
 					<div class="summitpro_lab_stage_tools" aria-label="Công cụ khung mô phỏng">
 						<button type="button" class="summitpro_lab_stage_btn" data-stage-action="zoom" title="Phóng to / Thu gọn">
 							<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
