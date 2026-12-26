@@ -368,7 +368,7 @@
       if (alertEl) {
         alertEl.classList.remove('is-cold-warn', 'is-hot-warn');
         var conflictBanner = slotConflictMsg
-          ? '<div style="margin-bottom:6px;padding:6px 10px;border-radius:8px;background:rgba(245,158,11,0.22);border:1px solid rgba(245,158,11,0.6);color:#fde68a;"><strong>🚫 ' + esc(slotConflictMsg) + '</strong></div>'
+          ? '<div class="summitpro_lab_conflict_banner"><strong>🚫 ' + esc(slotConflictMsg) + '</strong></div>'
           : '';
         if (slotConflictMsg) {
           alertEl.classList.add('is-hot-warn');

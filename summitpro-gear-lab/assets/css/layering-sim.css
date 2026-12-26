@@ -1119,3 +1119,19 @@ html:not([data-summit-theme="light"]) .summitpro_lab_stage_btn {
     font-size: 12px;
   }
 }
+
+.summitpro_lab_conflict_banner {
+  margin-bottom: 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: rgba(245, 158, 11, 0.22);
+  border: 1px solid rgba(245, 158, 11, 0.65);
+  color: #fef3c7;
+  font-size: 13px;
+  line-height: 1.5;
+}
+html[data-summit-theme="light"] .summitpro_lab_conflict_banner {
+  background: #ffedd5;
+  border-color: #f97316;
+  color: #7c2d12;
+}
